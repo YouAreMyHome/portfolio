@@ -43,14 +43,14 @@ function FloorDetails() {
             <meshStandardMaterial color="#faf8f5" roughness={0.7} />
           </mesh>
           {/* Layout ảnh trên trang trái */}
-          <mesh position={[0, 0.004, -0.04]}>
-            <planeGeometry args={[0.16, 0.14]} rotation={[-Math.PI / 2, 0, 0]} />
+          <mesh position={[0, 0.004, -0.04]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.16, 0.14]} />
             <meshStandardMaterial color="#2d3748" roughness={0.4} />
           </mesh>
           {/* Các dòng text tượng trưng */}
           {[-0.04, 0.02, 0.08].map((tz, ti) => (
-            <mesh key={ti} position={[0, 0.004, 0.05 + tz * 0.5]}>
-              <planeGeometry args={[0.15, 0.01]} rotation={[-Math.PI / 2, 0, 0]} />
+            <mesh key={ti} position={[0, 0.004, 0.05 + tz * 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.15, 0.01]} />
               <meshBasicMaterial color="#a0aec0" />
             </mesh>
           ))}
@@ -63,8 +63,8 @@ function FloorDetails() {
             <meshStandardMaterial color="#faf8f5" roughness={0.7} />
           </mesh>
           {/* Layout ảnh nghệ thuật trang phải */}
-          <mesh position={[0, 0.004, 0.02]}>
-            <planeGeometry args={[0.16, 0.2]} rotation={[-Math.PI / 2, 0, 0]} />
+          <mesh position={[0, 0.004, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.16, 0.2]} />
             <meshStandardMaterial color="#dd6b20" roughness={0.5} />
           </mesh>
         </group>
@@ -164,15 +164,17 @@ function FloorDetails() {
               <meshStandardMaterial color="#d4c8b8" roughness={0.8} />
             </RoundedBox>
             {/* Lớp lót lông cừu bên trong */}
-            <mesh position={[0, 0.008, 0]}>
-              <planeGeometry args={[0.08, 0.2]} rotation={[-Math.PI / 2, 0, 0]} />
+            <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.08, 0.2]} />
               <meshStandardMaterial color="#f7f5f0" roughness={0.95} />
             </mesh>
             {/* Quai vòm bọc lông mềm phía trên (Fleece Upper) */}
-            <mesh position={[0, 0.032, -0.03]} rotation={[0.4, 0, 0]} castShadow>
-              <cylinderGeometry args={[0.048, 0.052, 0.12, 14, 1, false, 0, Math.PI]} rotation={[0, 0, -Math.PI / 2]} />
-              <meshStandardMaterial color="#e5d0be" roughness={0.95} side={2} />
-            </mesh>
+            <group position={[0, 0.032, -0.03]} rotation={[0.4, 0, 0]}>
+              <mesh rotation={[0, 0, -Math.PI / 2]} castShadow>
+                <cylinderGeometry args={[0.048, 0.052, 0.12, 14, 1, false, 0, Math.PI]} />
+                <meshStandardMaterial color="#e5d0be" roughness={0.95} side={2} />
+              </mesh>
+            </group>
           </group>
         ))}
       </group>

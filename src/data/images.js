@@ -32,11 +32,11 @@ export const IMAGES = {
     `${CL},w_1200/v1772959565/frame1_dwfxqr.jpg`,
   ],
 
-  // ── Projects (PlanBoard / Portfolio panel) ────────────────────────────────
-  project1: `${CL}/PASTE_project1_ID.png`,
-  project2: `${CL}/PASTE_project2_ID.png`,
-  project3: `${CL}/PASTE_project3_ID.png`,
-  project4: `${CL}/PASTE_project4_ID.png`,
+  // ── Projects (Zero-404 crisp SVG previews, overrideable via Admin CMS) ──
+  project1: '/assets/img/projects/shn-gear.svg',
+  project2: '/assets/img/projects/hotel-booking.svg',
+  project3: '/assets/img/projects/portfolio-web.svg',
+  project4: '/assets/img/projects/pixel-room-3d.svg',
 }
 
 export default IMAGES

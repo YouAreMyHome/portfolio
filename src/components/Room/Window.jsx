@@ -312,8 +312,66 @@ function createSceneryTexture(preset) {
   return texture
 }
 
-// Module-level cache to eliminate GPU memory leaks and texture recreations on preset changes
+// Module-level cache & zero-allocation Flyweight Geometries / Materials
 const _sceneryTextureCache = new Map()
+const _rainDummy = new THREE.Object3D()
+const _starDummy = new THREE.Object3D()
+
+const RAIN_COUNT = 32
+const STAR_COUNT = 18
+
+const rainDropGeo = new THREE.PlaneGeometry(0.0042, 0.064)
+const rainDropMat = new THREE.MeshBasicMaterial({
+  color: '#bae6fd',
+  transparent: true,
+  opacity: 0.42,
+  depthWrite: false,
+})
+
+const starGeo = new THREE.CircleGeometry(0.011, 6)
+const starMat = new THREE.MeshBasicMaterial({
+  color: '#fef9c3',
+  transparent: true,
+  opacity: 0.9,
+  depthWrite: false,
+  toneMapped: false,
+})
+
+const cloudPuffGeo = new THREE.CircleGeometry(0.055, 14)
+const cloudMatMorning = new THREE.MeshBasicMaterial({
+  color: '#ffffff',
+  transparent: true,
+  opacity: 0.56,
+  depthWrite: false,
+})
+const cloudMatSunset = new THREE.MeshBasicMaterial({
+  color: '#fed7aa',
+  transparent: true,
+  opacity: 0.45,
+  depthWrite: false,
+})
+
+const birdWingGeo = new THREE.BoxGeometry(0.022, 0.0035, 0.002)
+const birdMat = new THREE.MeshBasicMaterial({
+  color: '#334155',
+  transparent: true,
+  opacity: 0.72,
+  depthWrite: false,
+})
+
+const shootingStarGeo = new THREE.PlaneGeometry(0.14, 0.005)
+const auroraRibbonGeo = new THREE.PlaneGeometry(1.12, 0.24)
+const lightningPaneGeo = new THREE.PlaneGeometry(1.16, 1.50)
+
+const curtainGeo = new THREE.PlaneGeometry(0.18, 1.50)
+const curtainMat = new THREE.MeshStandardMaterial({
+  color: '#faf6ef',
+  roughness: 0.92,
+  transparent: true,
+  opacity: 0.48,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+})
 
 function getSceneryTexture(preset) {
   if (!_sceneryTextureCache.has(preset)) {
@@ -322,46 +380,249 @@ function getSceneryTexture(preset) {
   return _sceneryTextureCache.get(preset)
 }
 
-// ─── Animated Raindrops on Glass Pane (Rainy Preset) ─────────────────────────
+// ─── Instanced Raindrops on Glass Pane (1 Draw Call, Zero GC) ────────────────
 function RainGlassDrops() {
-  const dropsRef = useRef()
+  const meshRef = useRef()
   const drops = useMemo(() => {
-    return Array.from({ length: 28 }, (_, i) => ({
-      x: (((i * 37) % 100 - 50) / 100) * 1.08,
-      speed: 0.35 + ((i * 19) % 50) / 70,
-      offset: (i * 0.23) % 2.0,
-      length: 0.04 + ((i * 13) % 40) / 500,
-      width: 0.0035 + (i % 3) * 0.0012,
-      opacity: 0.35 + ((i * 7) % 40) / 100,
+    return Array.from({ length: RAIN_COUNT }, (_, i) => ({
+      x: (((i * 37) % 100 - 50) / 100) * 1.04,
+      speed: 0.36 + ((i * 19) % 50) / 70,
+      offset: (i * 0.23) % 2.1,
+      sx: 0.85 + (i % 3) * 0.22,
+      sy: 0.72 + ((i * 13) % 40) / 55,
     }))
   }, [])
 
   useFrame((state) => {
-    if (!dropsRef.current) return
+    if (!meshRef.current) return
     const t = state.clock.elapsedTime
-    dropsRef.current.children.forEach((mesh, i) => {
+    for (let i = 0; i < RAIN_COUNT; i++) {
       const d = drops[i]
-      if (!d) return
-      const cycle = (t * d.speed + d.offset) % 2.2
-      // Slides down from top of window Y=0.76 to bottom Y=-0.72
-      mesh.position.y = 0.76 - cycle * 0.68
-      mesh.material.opacity =
+      const cycle = (t * d.speed + d.offset) % 2.15
+      const y = 0.72 - cycle * 0.67
+      const edgeFade =
         cycle < 0.2
-          ? (cycle / 0.2) * d.opacity
-          : cycle > 1.9
-          ? ((2.2 - cycle) / 0.3) * d.opacity
-          : d.opacity
-    })
+          ? cycle / 0.2
+          : cycle > 1.85
+          ? (2.15 - cycle) / 0.3
+          : 1
+      _rainDummy.position.set(d.x, y, 0)
+      _rainDummy.scale.set(d.sx, d.sy * Math.max(0.001, edgeFade), 1)
+      _rainDummy.updateMatrix()
+      meshRef.current.setMatrixAt(i, _rainDummy.matrix)
+    }
+    meshRef.current.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <group ref={dropsRef} position={[0, 0.04, 0.046]}>
-      {drops.map((d, i) => (
-        <mesh key={i} position={[d.x, 0, 0]}>
-          <planeGeometry args={[d.width, d.length]} />
-          <meshBasicMaterial color="#bae6fd" transparent opacity={0.4} depthWrite={false} />
+    <instancedMesh
+      ref={meshRef}
+      args={[rainDropGeo, rainDropMat, RAIN_COUNT]}
+      position={[0, 0.04, 0.046]}
+      frustumCulled={false}
+    />
+  )
+}
+
+// ─── Window Living Scenery: Clouds, Birds, Instanced Stars, Shooting Star, Lightning ───
+function WindowLivingScenery({ activePreset }) {
+  const cloudsRef = useRef()
+  const birdsRef = useRef()
+  const starsRef = useRef()
+  const shootingStarRef = useRef()
+  const shootingStarMatRef = useRef()
+  const auroraRef = useRef()
+  const auroraMatRef = useRef()
+  const lightningMatRef = useRef()
+
+  const starsData = useMemo(() => {
+    return Array.from({ length: STAR_COUNT }, (_, i) => ({
+      x: (((i * 73 + 17) % 100) / 100 - 0.5) * 0.98,
+      y: 0.04 + (((i * 41 + 9) % 100) / 100) * 0.62,
+      baseScale: 0.6 + (i % 4) * 0.22,
+      speed: 1.6 + (i % 5) * 0.55,
+      phase: i * 1.17,
+    }))
+  }, [])
+
+  const isDayOrSunset = activePreset === 'morning' || activePreset === 'sunset'
+  const isNightOrAurora = activePreset === 'night' || activePreset === 'aurora'
+  const isRainy = activePreset === 'rainy'
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+
+    // Drifting clouds & soaring birds (Morning / Sunset)
+    if (isDayOrSunset) {
+      if (cloudsRef.current) {
+        const children = cloudsRef.current.children
+        for (let i = 0; i < children.length; i++) {
+          const speed = i === 0 ? 0.022 : 0.015
+          const offset = i === 0 ? 0.1 : 0.62
+          const norm = (t * speed + offset) % 1
+          const x = -0.44 + norm * 0.88
+          const edgeFade = Math.sin(norm * Math.PI)
+          const baseScale = i === 0 ? 1.0 : 0.78
+          children[i].position.x = x
+          children[i].scale.setScalar(Math.max(0.001, baseScale * Math.min(1, edgeFade * 2.2)))
+        }
+      }
+
+      if (birdsRef.current) {
+        const birds = birdsRef.current.children
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i]
+          const speed = 0.055 + i * 0.012
+          const norm = (t * speed + i * 0.34) % 1
+          const x = -0.46 + norm * 0.92
+          const edgeFade = Math.sin(norm * Math.PI)
+          b.position.x = x
+          b.position.y = 0.34 + i * 0.1 + Math.sin(t * 1.4 + i * 2.1) * 0.025
+          b.scale.setScalar(Math.max(0.001, Math.min(1, edgeFade * 3.0)))
+          const flap = Math.sin(t * 7.5 + i * 1.9) * 0.48
+          if (b.children[0]) b.children[0].rotation.z = flap
+          if (b.children[1]) b.children[1].rotation.z = -flap
+        }
+      }
+    }
+
+    // Twinkling instanced starfield + periodic shooting star + aurora shimmer
+    if (isNightOrAurora) {
+      if (starsRef.current) {
+        for (let i = 0; i < STAR_COUNT; i++) {
+          const st = starsData[i]
+          const twinkle = 0.55 + 0.5 * Math.sin(t * st.speed + st.phase)
+          _starDummy.position.set(st.x, st.y, 0)
+          _starDummy.scale.setScalar(st.baseScale * twinkle)
+          _starDummy.updateMatrix()
+          starsRef.current.setMatrixAt(i, _starDummy.matrix)
+        }
+        starsRef.current.instanceMatrix.needsUpdate = true
+      }
+
+      if (shootingStarRef.current && shootingStarMatRef.current) {
+        const period = 9.0
+        const cycle = t % period
+        if (cycle < 0.55) {
+          const p = cycle / 0.55
+          shootingStarRef.current.visible = true
+          shootingStarRef.current.position.set(-0.35 + p * 0.72, 0.56 - p * 0.28, 0.001)
+          shootingStarMatRef.current.opacity = Math.sin(p * Math.PI) * 0.9
+        } else {
+          shootingStarRef.current.visible = false
+        }
+      }
+
+      if (activePreset === 'aurora' && auroraRef.current && auroraMatRef.current) {
+        auroraRef.current.position.y = 0.26 + Math.sin(t * 0.45) * 0.03
+        auroraMatRef.current.opacity = 0.2 + Math.sin(t * 0.9) * 0.08
+      }
+    }
+
+    // Subtle distant lightning sheet flash (Rainy)
+    if (isRainy && lightningMatRef.current) {
+      const cycle = t % 12.5
+      let flash = 0
+      if (cycle > 1.2 && cycle < 1.34) flash = 0.2
+      else if (cycle > 1.42 && cycle < 1.54) flash = 0.14
+      lightningMatRef.current.opacity = flash
+    }
+  })
+
+  const cloudMat = activePreset === 'sunset' ? cloudMatSunset : cloudMatMorning
+
+  return (
+    <group position={[0, 0.04, 0.041]}>
+      {isDayOrSunset && (
+        <>
+          <group ref={cloudsRef}>
+            {[0.38, 0.50].map((cy, idx) => (
+              <group key={idx} position={[0, cy, 0]}>
+                <mesh position={[0, 0, 0]} geometry={cloudPuffGeo} material={cloudMat} />
+                <mesh position={[-0.042, -0.012, 0]} scale={0.75} geometry={cloudPuffGeo} material={cloudMat} />
+                <mesh position={[0.044, -0.01, 0]} scale={0.72} geometry={cloudPuffGeo} material={cloudMat} />
+              </group>
+            ))}
+          </group>
+
+          <group ref={birdsRef}>
+            {[0, 1, 2].map((bIdx) => (
+              <group key={bIdx} position={[0, 0.36, 0.001]}>
+                <mesh position={[-0.009, 0, 0]} geometry={birdWingGeo} material={birdMat} />
+                <mesh position={[0.009, 0, 0]} geometry={birdWingGeo} material={birdMat} />
+              </group>
+            ))}
+          </group>
+        </>
+      )}
+
+      {isNightOrAurora && (
+        <>
+          <instancedMesh
+            ref={starsRef}
+            args={[starGeo, starMat, STAR_COUNT]}
+            frustumCulled={false}
+          />
+          <mesh ref={shootingStarRef} rotation={[0, 0, -0.36]} visible={false} geometry={shootingStarGeo}>
+            <meshBasicMaterial
+              ref={shootingStarMatRef}
+              color="#fef9c3"
+              transparent
+              opacity={0}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+          {activePreset === 'aurora' && (
+            <mesh ref={auroraRef} position={[0, 0.26, 0.001]} geometry={auroraRibbonGeo}>
+              <meshBasicMaterial
+                ref={auroraMatRef}
+                color="#67e8f9"
+                transparent
+                opacity={0.22}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          )}
+        </>
+      )}
+
+      {isRainy && (
+        <mesh position={[0, 0, 0.001]} geometry={lightningPaneGeo}>
+          <meshBasicMaterial
+            ref={lightningMatRef}
+            color="#e0f2fe"
+            transparent
+            opacity={0}
+            depthWrite={false}
+          />
         </mesh>
-      ))}
+      )}
+    </group>
+  )
+}
+
+// ─── Gently Swaying Sheer Linen Curtains ─────────────────────────────────────
+function CurtainSway({ activePreset }) {
+  const leftRef = useRef()
+  const rightRef = useRef()
+
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime
+    const amp = activePreset === 'rainy' ? 0.045 : 0.025
+    if (leftRef.current) {
+      leftRef.current.rotation.y = 0.06 + Math.sin(t * 1.15) * amp
+    }
+    if (rightRef.current) {
+      rightRef.current.rotation.y = -0.06 - Math.sin(t * 1.15 + 0.7) * amp
+    }
+  })
+
+  return (
+    <group position={[0, 0.04, 0.056]}>
+      <mesh ref={leftRef} position={[-0.50, 0, 0]} geometry={curtainGeo} material={curtainMat} />
+      <mesh ref={rightRef} position={[0.50, 0, 0]} geometry={curtainGeo} material={curtainMat} />
     </group>
   )
 }
@@ -440,6 +701,9 @@ function Window() {
       {/* ── 2. TRANH PHONG CẢNH THIÊN NHIÊN HOÀN HẢO (100% Inset Scenic Backdrop) ── */}
       <ScenicBackdrop activePreset={activePreset} />
 
+      {/* ── 2B. THẾ GIỚI SỐNG ĐỘNG SAU KHUNG KÍNH (Clouds, Birds, Stars, Lightning) ── */}
+      <WindowLivingScenery activePreset={activePreset} />
+
       {/* ── 3. MẶT KÍNH CỬA SỔ TRONG SUỐT NHẸ NHÀNG (Lightweight Standard Glass Pane) ── */}
       <mesh position={[0, 0.04, 0.045]}>
         <planeGeometry args={[1.18, 1.52]} />
@@ -466,6 +730,8 @@ function Window() {
       )}
 
       {/* ── 4. KHUNG GỖ CỬA SỔ SƠN TRẮNG BẮC ÂU (Moulded Window Casement) ── */}
+      <CurtainSway activePreset={activePreset} />
+
       {/* Khung viền ngoài - Đỉnh */}
       <RoundedBox args={[1.34, 0.055, 0.06]} radius={0.008} smoothness={4} position={[0, 0.81, 0.065]}>
         <meshStandardMaterial color="#f8fafc" roughness={0.65} />

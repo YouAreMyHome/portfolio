@@ -35,6 +35,8 @@ export const playerState = {
   catMode: 'sleep', // 'sleep' | 'follow' | 'chase' | 'petted'
   yarnPos: new THREE.Vector3(0.85, 0.075, -0.15),
   yarnSpeed: 0,
+  laserActive: false,
+  laserPos: new THREE.Vector3(0.2, 0.02, 0.4),
 }
 
 export function setPlayerClickPath(path, targetPos = null, options = {}) {

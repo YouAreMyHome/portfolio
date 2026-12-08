@@ -925,9 +925,8 @@
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(12px);
+  background: rgba(15, 18, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-family: 'Space Grotesk', sans-serif;
   font-size: 10.5px;
   font-weight: 600;
@@ -961,14 +960,13 @@
   gap: 5px;
   padding: 6px 10px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 18, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   color: #cbd5e1;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transition: all 0.2s ease;
 }
 
@@ -987,14 +985,12 @@
 .welcome-card {
   position: relative;
   width: 100%;
-  background: rgba(13, 16, 38, 0.72);
+  background: rgba(13, 16, 38, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 
     0 20px 50px rgba(0, 0, 0, 0.6),
     0 0 40px rgba(99, 102, 241, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border-radius: 20px;
   padding: 34px 38px 28px;
   text-align: center;

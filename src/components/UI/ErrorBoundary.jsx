@@ -1,5 +1,6 @@
-import { Component } from 'react'
-import { RefreshCw, Home, AlertTriangle, Cpu } from 'lucide-react'
+import { Component, useState, useEffect, useMemo } from 'react'
+import { RefreshCw, Home, Cpu, FileText } from 'lucide-react'
+import useStore from '../../store/useStore'
 import './ErrorBoundary.css'
 
 /**
@@ -30,9 +31,9 @@ const DEV_TIPS = [
 ]
 
 function CountdownBar({ seconds, onDone }) {
-  const [remaining, setRemaining] = React.useState(seconds)
+  const [remaining, setRemaining] = useState(seconds)
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (remaining <= 0) {
       onDone()
       return
@@ -55,20 +56,24 @@ function CountdownBar({ seconds, onDone }) {
   )
 }
 
-// Cần import React thủ công vì dùng React.useState trong function component nằm trong file này
-import React from 'react'
-
 // ─── Fallback UI ────────────────────────────────────────────────────────────
 
 function ErrorFallback({ error, errorInfo, isWebGL, onReset }) {
-  const [autoReload] = React.useState(!isWebGL)
-  const tipIdx = React.useMemo(
+  const [autoReload] = useState(!isWebGL)
+  const tipIdx = useMemo(
     () => Math.floor(Math.random() * DEV_TIPS.length),
     []
   )
 
   const handleReload = () => window.location.reload()
   const handleHome = () => { window.location.href = '/' }
+  const handleOpenQuickCV = () => {
+    if (isWebGL) {
+      useStore.getState().openQuickCV()
+    } else {
+      window.location.href = '/?cv=1'
+    }
+  }
 
   const errorName = error?.name || 'UnknownError'
   const errorMsg =
@@ -126,10 +131,24 @@ function ErrorFallback({ error, errorInfo, isWebGL, onReset }) {
 
         {/* Action buttons */}
         <div className="error-actions">
-          <button className="error-btn error-btn-primary" onClick={handleReload}>
+          {isWebGL && (
+            <button className="error-btn error-btn-primary" onClick={handleOpenQuickCV}>
+              <FileText size={14} />
+              Xem Hồ Sơ 2D (Quick-CV / PDF)
+            </button>
+          )}
+
+          <button className={`error-btn ${isWebGL ? 'error-btn-secondary' : 'error-btn-primary'}`} onClick={handleReload}>
             <RefreshCw size={14} />
             Tải lại trang
           </button>
+
+          {!isWebGL && (
+            <button className="error-btn error-btn-secondary" onClick={handleOpenQuickCV}>
+              <FileText size={14} />
+              Quick-CV 2D
+            </button>
+          )}
 
           {onReset && (
             <button className="error-btn error-btn-secondary" onClick={onReset}>
@@ -147,7 +166,7 @@ function ErrorFallback({ error, errorInfo, isWebGL, onReset }) {
 
       {/* Footer */}
       <div className="error-footer">
-        <div>Nghia&apos;s Room v1.0</div>
+        <div>Nghia&apos;s Room v5.1</div>
         <div>Stop code: {errorName.toUpperCase().replace(/\s/g, '_')}</div>
         <div>© {new Date().getFullYear()}</div>
       </div>

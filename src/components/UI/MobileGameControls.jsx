@@ -5,6 +5,12 @@ import useStore from '../../store/useStore'
 import playerState, { triggerRadarPulse } from '../../utils/playerState'
 import { eventBus, APP_EVENTS, emitRadarPulse, emitSound, emitVfxBurst } from '../../utils/eventBus'
 
+const vibrate = (ms) => {
+  try {
+    navigator.vibrate?.(ms)
+  } catch {}
+}
+
 function MobileGameControls({ isTouchDevice = false }) {
   const { t } = useTranslation()
   const gameMode = useStore((state) => state.gameMode)
@@ -15,6 +21,7 @@ function MobileGameControls({ isTouchDevice = false }) {
   const nearestLandmarkId = useStore((state) => state.nearestLandmarkId)
 
   const baseRef = useRef(null)
+  const activeTouchIdRef = useRef(null)
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 })
 
   if (
@@ -49,25 +56,53 @@ function MobileGameControls({ isTouchDevice = false }) {
   }
 
   const resetStick = () => {
+    activeTouchIdRef.current = null
     setKnobOffset({ x: 0, y: 0 })
     playerState.joystick.x = 0
     playerState.joystick.y = 0
     playerState.joystick.active = false
   }
 
+  const handleStickStart = (e) => {
+    if (activeTouchIdRef.current !== null) return
+    const touch = e.changedTouches?.[0] || e.touches?.[0]
+    if (!touch) return
+    activeTouchIdRef.current = touch.identifier
+    vibrate(8)
+    updateStick(touch.clientX, touch.clientY)
+  }
+
+  const handleStickMove = (e) => {
+    if (activeTouchIdRef.current === null) return
+    const touches = e.changedTouches || e.touches || []
+    for (let i = 0; i < touches.length; i++) {
+      if (touches[i].identifier === activeTouchIdRef.current) {
+        updateStick(touches[i].clientX, touches[i].clientY)
+        return
+      }
+    }
+  }
+
+  const handleStickEnd = (e) => {
+    if (activeTouchIdRef.current === null) return
+    const touches = e.changedTouches || []
+    for (let i = 0; i < touches.length; i++) {
+      if (touches[i].identifier === activeTouchIdRef.current) {
+        resetStick()
+        return
+      }
+    }
+  }
+
   return (
     <>
-      {/* Left Virtual Joystick */}
+      {/* Left Multi-Touch Virtual Joystick */}
       <div
         ref={baseRef}
-        onTouchStart={(e) => {
-          if (e.touches[0]) updateStick(e.touches[0].clientX, e.touches[0].clientY)
-        }}
-        onTouchMove={(e) => {
-          if (e.touches[0]) updateStick(e.touches[0].clientX, e.touches[0].clientY)
-        }}
-        onTouchEnd={resetStick}
-        onTouchCancel={resetStick}
+        onTouchStart={handleStickStart}
+        onTouchMove={handleStickMove}
+        onTouchEnd={handleStickEnd}
+        onTouchCancel={handleStickEnd}
         style={{
           position: 'fixed',
           left: 20,
@@ -75,9 +110,8 @@ function MobileGameControls({ isTouchDevice = false }) {
           width: 92,
           height: 92,
           borderRadius: '50%',
-          background: 'rgba(15, 23, 42, 0.45)',
-          border: '2px solid rgba(255, 255, 255, 0.22)',
-          backdropFilter: 'blur(8px)',
+          background: 'rgba(15, 23, 42, 0.72)',
+          border: '2px solid rgba(255, 255, 255, 0.24)',
           zIndex: 55,
           touchAction: 'none',
           display: 'flex',
@@ -113,6 +147,7 @@ function MobileGameControls({ isTouchDevice = false }) {
         <button
           type="button"
           onClick={() => {
+            vibrate(18)
             triggerRadarPulse()
             emitRadarPulse()
             emitSound('radarPing')
@@ -137,6 +172,7 @@ function MobileGameControls({ isTouchDevice = false }) {
           type="button"
           onClick={() => {
             if (!playerState.isJumping) {
+              vibrate(14)
               playerState.isJumping = true
               playerState.jumpVel = 5.4
               emitSound('jump')
@@ -167,7 +203,10 @@ function MobileGameControls({ isTouchDevice = false }) {
         {nearestLandmarkId && (
           <button
             type="button"
-            onClick={() => eventBus.emit(APP_EVENTS.GAME_INTERACT_NEAREST)}
+            onClick={() => {
+              vibrate(12)
+              eventBus.emit(APP_EVENTS.GAME_INTERACT_NEAREST)
+            }}
             style={{
               height: 48,
               padding: '0 15px',

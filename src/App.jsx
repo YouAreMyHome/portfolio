@@ -44,6 +44,9 @@ const AdminIndex = lazy(() => import('./components/Admin/index'))
 const ExplorationJournal = lazy(() => import('./components/UI/ExplorationJournal'))
 const CustomizerModal = lazy(() => import('./components/UI/CustomizerModal'))
 const SocialDock = lazy(() => import('./components/UI/SocialDock'))
+const AICompanionModal = lazy(() => import('./components/UI/AICompanionModal'))
+const QuickCVOverlay = lazy(() => import('./components/UI/QuickCVOverlay'))
+const CommandPalette = lazy(() => import('./components/UI/CommandPalette'))
 
 /**
  * THE DEV'S PIXEL ROOM
@@ -338,11 +341,74 @@ function AppContent() {
         import('./components/UI/ExplorationJournal')
         import('./components/UI/CustomizerModal')
         import('./components/UI/SocialDock')
+        import('./components/UI/QuickCVOverlay')
+        import('./components/UI/CommandPalette')
       })
     }, 1200)
 
     return () => clearTimeout(timer)
   }, [hasEnteredRoom])
+
+  // Direct ?cv=1 entry + Global Ctrl+K Command Palette & prioritized Escape handler
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const cvFlag = params.get('cv') || params.get('mode')
+      if (cvFlag === '1' || cvFlag === 'cv' || cvFlag === 'true') {
+        useStore.getState().openQuickCV()
+      }
+    } catch { }
+
+    const onGlobalKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        e.stopPropagation()
+        useStore.getState().toggleCommandPalette()
+        return
+      }
+
+      if (e.key !== 'Escape') return
+      const s = useStore.getState()
+      let handled = false
+
+      if (s.showCommandPalette) {
+        s.closeCommandPalette()
+        handled = true
+      } else if (s.showQuickCV) {
+        s.closeQuickCV()
+        handled = true
+      } else if (s.showCustomizer) {
+        s.closeCustomizer()
+        handled = true
+      } else if (s.showAICompanion) {
+        s.closeAICompanion()
+        handled = true
+      } else if (s.showSocialPanel) {
+        s.closeSocialPanel()
+        handled = true
+      } else if (s.showGuestbook) {
+        s.closeGuestbook()
+        handled = true
+      } else if (s.showLeaderboard) {
+        s.closeLeaderboard()
+        handled = true
+      } else if (s.activeDialogue) {
+        s.closeDialogue()
+        handled = true
+      } else if (s.activePanel && s.activePanel !== 'playground' && s.activePanel !== 'projects') {
+        s.closePanel()
+        handled = true
+      }
+
+      if (handled) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    }
+
+    window.addEventListener('keydown', onGlobalKeyDown, true)
+    return () => window.removeEventListener('keydown', onGlobalKeyDown, true)
+  }, [])
 
   const activePreset = isNightMode ? 'night' : (lightingPreset || 'morning')
   const currentBgColor = AMBIENT_BG_COLORS[activePreset] || AMBIENT_BG_COLORS.morning
@@ -415,6 +481,15 @@ function AppContent() {
 
         {/* Live Cloud & Social Room Dock */}
         <SocialDock />
+
+        {/* AI Portfolio Companion */}
+        <AICompanionModal />
+
+        {/* Recruiter Quick-CV 2D Mode */}
+        <QuickCVOverlay />
+
+        {/* Global Ctrl+K Command Palette */}
+        <CommandPalette />
       </Suspense>
 
       {/* Architectural Procedural Genesis HUD */}

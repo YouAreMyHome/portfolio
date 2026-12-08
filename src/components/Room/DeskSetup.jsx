@@ -1,4 +1,5 @@
 import { useRef, useMemo, useEffect, useState, memo, lazy, Suspense } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { RoundedBox, ContactShadows, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
@@ -716,6 +717,133 @@ const DESK_LED_HEX = {
   emerald: '#34d399',
 }
 
+// Module-level zero-allocation scratch objects & Flyweight assets
+const _steamDummy = new THREE.Object3D()
+const STEAM_COUNT = 12
+const steamPuffGeo = new THREE.SphereGeometry(0.0085, 8, 8)
+const steamPuffMat = new THREE.MeshBasicMaterial({
+  color: '#f8fafc',
+  transparent: true,
+  opacity: 0.28,
+  depthWrite: false,
+})
+const fanBladeGeo = new THREE.BoxGeometry(0.003, 0.068, 0.014)
+const fanHubGeo = new THREE.CylinderGeometry(0.011, 0.011, 0.01, 10)
+const fanRingGeo = new THREE.TorusGeometry(0.044, 0.0035, 6, 20)
+const fanBladeMat = new THREE.MeshStandardMaterial({
+  color: '#1e293b',
+  roughness: 0.4,
+  metalness: 0.3,
+})
+
+function CoffeeSteamInstanced() {
+  const meshRef = useRef()
+
+  useFrame(({ clock }) => {
+    if (!meshRef.current) return
+    const t = clock.elapsedTime
+    for (let i = 0; i < STEAM_COUNT; i++) {
+      const p = (t * 0.36 + i / STEAM_COUNT) % 1
+      const rise = p * 0.145
+      const curlX = Math.sin(p * 5.2 + i * 1.3) * 0.014
+      const curlZ = Math.cos(p * 4.4 + i * 0.9) * 0.012
+      const scale = Math.sin(p * Math.PI) * (0.55 + p * 0.78)
+      _steamDummy.position.set(curlX, rise, curlZ)
+      _steamDummy.scale.setScalar(Math.max(0.001, scale))
+      _steamDummy.updateMatrix()
+      meshRef.current.setMatrixAt(i, _steamDummy.matrix)
+    }
+    meshRef.current.instanceMatrix.needsUpdate = true
+  })
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[steamPuffGeo, steamPuffMat, STEAM_COUNT]}
+      position={[0, 0.09, 0]}
+      frustumCulled={false}
+    />
+  )
+}
+
+function PCRigCoolingFans({ ledHex }) {
+  const fan0Ref = useRef()
+  const fan1Ref = useRef()
+  const fan2Ref = useRef()
+  const hddMatRef = useRef()
+
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05)
+    const rotStep = dt * 7.2
+    if (fan0Ref.current) fan0Ref.current.rotation.x += rotStep
+    if (fan1Ref.current) fan1Ref.current.rotation.x += rotStep * 0.94
+    if (fan2Ref.current) fan2Ref.current.rotation.x += rotStep * 1.06
+    if (hddMatRef.current) {
+      const t = clock.elapsedTime
+      const blink = Math.sin(t * 9.5) * Math.sin(t * 3.7) > 0.32
+      hddMatRef.current.opacity = blink ? 0.95 : 0.12
+    }
+  })
+
+  const fanRefs = [fan0Ref, fan1Ref, fan2Ref]
+  const fanY = [0.14, 0.26, 0.38]
+
+  return (
+    <>
+      {/* 3 Illuminated Internal PC Fans visible behind glass panel */}
+      {fanY.map((fy, idx) => (
+        <group key={idx} position={[-0.105, fy, 0.13]} rotation={[0, Math.PI / 2, 0]}>
+          <mesh geometry={fanRingGeo}>
+            <meshBasicMaterial color={ledHex} transparent opacity={0.78} toneMapped={false} />
+          </mesh>
+          <group ref={fanRefs[idx]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh geometry={fanHubGeo} material={fanBladeMat} />
+            {[0, Math.PI / 3, (Math.PI * 2) / 3].map((ang, bIdx) => (
+              <mesh key={bIdx} rotation={[ang, 0, 0]} geometry={fanBladeGeo} material={fanBladeMat} />
+            ))}
+          </group>
+        </group>
+      ))}
+
+      {/* Internal GPU Accent Glow Bar */}
+      <mesh position={[-0.085, 0.22, -0.04]} rotation={[0, -Math.PI / 2, 0]}>
+        <planeGeometry args={[0.17, 0.011]} />
+        <meshBasicMaterial color={ledHex} transparent opacity={0.85} toneMapped={false} />
+      </mesh>
+
+      {/* Subtle Front Top HDD Activity LED */}
+      <mesh position={[0.119, 0.43, 0.15]}>
+        <circleGeometry args={[0.0045, 8]} />
+        <meshBasicMaterial
+          ref={hddMatRef}
+          color="#38bdf8"
+          transparent
+          opacity={0.2}
+          toneMapped={false}
+        />
+      </mesh>
+    </>
+  )
+}
+
+function SpeakerWooferPulse({ isPlaying, leftRef, rightRef }) {
+  useFrame(({ clock }) => {
+    if (!isPlaying) {
+      if (leftRef.current && leftRef.current.scale.x !== 1) {
+        leftRef.current.scale.setScalar(1)
+      }
+      if (rightRef.current && rightRef.current.scale.x !== 1) {
+        rightRef.current.scale.setScalar(1)
+      }
+      return
+    }
+    const pulse = 1 + Math.abs(Math.sin(clock.elapsedTime * 7.2)) * 0.085
+    if (leftRef.current) leftRef.current.scale.setScalar(pulse)
+    if (rightRef.current) rightRef.current.scale.setScalar(pulse)
+  })
+  return null
+}
+
 function DeskSetup({ onProjectClick }) {
   const deskLampOn = useStore((state) => state.deskLampOn)
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
@@ -724,6 +852,9 @@ function DeskSetup({ onProjectClick }) {
   const activeProjectIndex = useStore((state) => state.activeProjectIndex)
   const deskLedTheme = useStore((state) => state.deskLedTheme)
   const goldenRigOn = useStore((state) => state.goldenRigOn)
+  const isRecordPlaying = useStore((state) => state.isRecordPlaying)
+  const leftWooferRef = useRef()
+  const rightWooferRef = useRef()
   const ledHex = goldenRigOn ? '#fbbf24' : DESK_LED_HEX[deskLedTheme] || DESK_LED_HEX.indigo
   const [projectList, setProjectList] = useState(defaultProjects)
 
@@ -804,6 +935,9 @@ function DeskSetup({ onProjectClick }) {
           <planeGeometry args={[0.038, 0.038]} />
           <meshBasicMaterial color={ledHex} transparent opacity={0.65} toneMapped={false} />
         </mesh>
+
+        {/* Spinning RGB Cooling Fans & Activity LED */}
+        <PCRigCoolingFans ledHex={ledHex} />
 
         {/* Rubber feet */}
         {[[-0.09, -0.13], [0.09, -0.13], [-0.09, 0.13], [0.09, 0.13]].map(([x, z], i) => (
@@ -1029,7 +1163,7 @@ function DeskSetup({ onProjectClick }) {
             <ringGeometry args={[0.022, 0.034, 22]} />
             <meshStandardMaterial color="#1a1a1e" />
           </mesh>
-          <mesh position={[0, -0.026, 0.062]}>
+          <mesh ref={leftWooferRef} position={[0, -0.026, 0.062]}>
             <circleGeometry args={[0.022, 22]} />
             <meshStandardMaterial color="#1e1e24" />
           </mesh>
@@ -1062,10 +1196,11 @@ function DeskSetup({ onProjectClick }) {
             <ringGeometry args={[0.022, 0.034, 22]} />
             <meshStandardMaterial color="#1a1a1e" />
           </mesh>
-          <mesh position={[0, -0.026, 0.062]}>
+          <mesh ref={rightWooferRef} position={[0, -0.026, 0.062]}>
             <circleGeometry args={[0.022, 22]} />
             <meshStandardMaterial color="#1e1e24" />
           </mesh>
+          <SpeakerWooferPulse isPlaying={isRecordPlaying} leftRef={leftWooferRef} rightRef={rightWooferRef} />
           <mesh position={[0, 0.088, 0.062]}>
             <boxGeometry args={[0.038, 0.007, 0.001]} />
             <meshStandardMaterial color="#fbbf24" roughness={0.4} />
@@ -1139,11 +1274,8 @@ function DeskSetup({ onProjectClick }) {
             <torusGeometry args={[0.011, 0.003, 6, 14, Math.PI]} />
             <meshStandardMaterial color="#e8edf2" roughness={0.28} />
           </mesh>
-          {/* Steam */}
-          <mesh position={[-0.003, 0.108, 0]} rotation={[0, 0, 0.14]}>
-            <cylinderGeometry args={[0.001, 0.0015, 0.022, 4]} />
-            <meshStandardMaterial color="#cbd5e1" transparent opacity={0.3} />
-          </mesh>
+          {/* Animated Instanced Coffee Steam */}
+          <CoffeeSteamInstanced />
         </group>
 
         {/* ── LAPTOP (đóng, trên laptop stand nhôm) ── */}

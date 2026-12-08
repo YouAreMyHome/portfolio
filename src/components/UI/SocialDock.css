@@ -1,7 +1,7 @@
 .social-speedrun-bar {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  top: 124px;
+  top: 72px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 54;
@@ -10,10 +10,10 @@
   gap: 10px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.95);
-  color: #f8fafc;
-  border: 1px solid rgba(251, 191, 36, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow: var(--studio-shadow-dark);
   font-size: 12.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -24,7 +24,7 @@
   height: 22px;
   border-radius: 50%;
   border: none;
-  background: rgba(239, 68, 68, 0.25);
+  background: rgba(239, 68, 68, 0.22);
   color: #fca5a5;
   display: inline-flex;
   align-items: center;
@@ -35,26 +35,26 @@
 .social-dock-bar {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  left: 24px;
+  left: 20px;
   bottom: 20px;
   z-index: 51;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 8px;
+  gap: 6px;
+  padding: 4px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  color: #0f172a;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.1);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   contain: layout style;
 }
 
 .social-dock-bar.dark {
-  background: rgba(15, 23, 42, 0.94);
-  color: #f1f5f9;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .social-status-btn {
@@ -64,24 +64,40 @@
   padding: 5px 10px;
   border-radius: 999px;
   border: none;
-  background: rgba(99, 102, 241, 0.12);
+  background: var(--studio-surface-subtle);
   color: inherit;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.social-dock-bar.dark .social-status-btn {
+  background: var(--studio-surface-dark-subtle);
+}
+
+.social-status-btn.active {
+  background: var(--studio-accent);
+  color: #ffffff;
+}
+
+.social-dock-bar.dark .social-status-btn.active {
+  background: var(--studio-accent-dark);
+  color: #11141e;
 }
 
 .social-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #94a3b8;
+  flex-shrink: 0;
 }
 
 .social-dot.live {
   background: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  box-shadow: 0 0 7px rgba(16, 185, 129, 0.7);
 }
 
 .social-dot.connecting {
@@ -91,7 +107,7 @@
 .social-emote-row {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .social-emote-btn {
@@ -109,43 +125,55 @@
 }
 
 .social-emote-btn:hover {
-  transform: scale(1.18);
-  background: rgba(148, 163, 184, 0.22);
+  transform: scale(1.16);
+  background: var(--studio-surface-subtle);
+}
+
+.social-dock-bar.dark .social-emote-btn:hover {
+  background: var(--studio-surface-dark-subtle);
 }
 
 .social-popover {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  left: 24px;
-  bottom: 72px;
+  left: 20px;
+  bottom: 70px;
   z-index: 62;
-  width: 320px;
+  width: 312px;
   max-width: calc(100vw - 24px);
   border-radius: 18px;
   padding: 15px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #0f172a;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.18);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   contain: layout style;
 }
 
 .social-popover.dark {
-  background: rgba(15, 23, 42, 0.96);
-  color: #f8fafc;
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.48);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .social-popover-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.social-popover-title {
   font-size: 13.5px;
   font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .social-badge {
@@ -156,12 +184,24 @@
   border-radius: 999px;
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(148, 163, 184, 0.18);
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--studio-surface-subtle);
+  color: var(--studio-muted);
+}
+
+.social-popover.dark .social-badge {
+  background: var(--studio-surface-dark-subtle);
+  color: var(--studio-muted-dark);
 }
 
 .social-badge.live {
-  background: rgba(16, 185, 129, 0.18);
-  color: #10b981;
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+}
+
+.social-popover.dark .social-badge.live {
+  color: #34d399;
 }
 
 .social-field-row {
@@ -172,29 +212,60 @@
 .social-input {
   flex: 1;
   min-width: 0;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(148, 163, 184, 0.1);
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface-subtle);
   color: inherit;
   font-size: 12px;
   font-weight: 600;
   outline: none;
 }
 
+.social-popover.dark .social-input {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark-subtle);
+}
+
 .social-action-sm {
-  padding: 6px 10px;
+  padding: 7px 11px;
   border-radius: 10px;
   border: none;
-  background: #4f46e5;
+  background: var(--studio-accent);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
+  transition: background-color 0.16s ease;
+}
+
+.social-action-sm:hover {
+  background: var(--studio-accent-hover);
+}
+
+.social-popover.dark .social-action-sm {
+  background: var(--studio-accent-dark);
+  color: #11141e;
+}
+
+.social-copy-btn {
+  border: none;
+  background: transparent;
+  color: var(--studio-accent);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.social-popover.dark .social-copy-btn {
+  color: var(--studio-accent-dark);
 }
 
 .social-stats-grid {
@@ -206,18 +277,29 @@
 .social-stat-box {
   padding: 8px 6px;
   border-radius: 12px;
-  background: rgba(148, 163, 184, 0.12);
+  background: var(--studio-surface-subtle);
   text-align: center;
+}
+
+.social-popover.dark .social-stat-box,
+.social-visitor-card.dark .social-stat-box {
+  background: var(--studio-surface-dark-subtle);
 }
 
 .social-stat-num {
   font-size: 14px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
 
 .social-stat-lbl {
   font-size: 10px;
-  opacity: 0.72;
+  color: var(--studio-muted);
+}
+
+.social-popover.dark .social-stat-lbl,
+.social-visitor-card.dark .social-stat-lbl {
+  color: var(--studio-muted-dark);
 }
 
 .social-btn-row {
@@ -228,24 +310,35 @@
 
 .social-primary-btn {
   padding: 8px 10px;
-  border-radius: 12px;
+  border-radius: 11px;
   border: none;
-  background: #f59e0b;
-  color: #0f172a;
+  background: var(--studio-accent);
+  color: #ffffff;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
+  transition: background-color 0.16s ease;
+}
+
+.social-primary-btn:hover {
+  background: var(--studio-accent-hover);
+}
+
+.social-popover.dark .social-primary-btn,
+.social-visitor-card.dark .social-primary-btn {
+  background: var(--studio-accent-dark);
+  color: #11141e;
 }
 
 .social-secondary-btn {
   padding: 8px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(148, 163, 184, 0.12);
+  border-radius: 11px;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface-subtle);
   color: inherit;
   font-size: 11.5px;
   font-weight: 700;
@@ -256,20 +349,26 @@
   gap: 5px;
 }
 
+.social-popover.dark .social-secondary-btn,
+.social-visitor-card.dark .social-secondary-btn {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark-subtle);
+}
+
 .social-visitor-card {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  left: 24px;
-  bottom: 72px;
+  left: 20px;
+  bottom: 70px;
   z-index: 63;
   width: 288px;
   max-width: calc(100vw - 24px);
   border-radius: 16px;
   padding: 13px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #0f172a;
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  box-shadow: 0 18px 46px rgba(15, 23, 42, 0.2);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -277,10 +376,10 @@
 }
 
 .social-visitor-card.dark {
-  background: rgba(15, 23, 42, 0.96);
-  color: #f8fafc;
-  border-color: rgba(56, 189, 248, 0.42);
-  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.52);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .social-visitor-head {
@@ -308,43 +407,53 @@
   gap: 5px;
   padding: 4px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface-subtle);
   color: inherit;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
 }
 
+.social-popover.dark .social-peer-chip {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark-subtle);
+}
+
 .social-peer-chip:hover {
-  border-color: #38bdf8;
+  border-color: var(--studio-accent);
 }
 
 .social-coop-tip {
   font-size: 10.5px;
-  line-height: 1.4;
-  padding: 7px 9px;
+  line-height: 1.45;
+  padding: 7px 10px;
   border-radius: 10px;
-  background: rgba(244, 63, 94, 0.1);
-  border: 1px solid rgba(244, 63, 94, 0.22);
+  color: var(--studio-muted);
+  background: var(--studio-surface-subtle);
+}
+
+.social-popover.dark .social-coop-tip {
+  color: var(--studio-muted-dark);
+  background: var(--studio-surface-dark-subtle);
 }
 
 .social-visit-banner {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  top: 74px;
+  top: 66px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 55;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 8px 6px 14px;
+  padding: 5px 7px 5px 13px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.95);
-  color: #f8fafc;
-  border: 1px solid rgba(56, 189, 248, 0.55);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border: 1px solid var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
   font-size: 12px;
   font-weight: 700;
 }
@@ -353,8 +462,8 @@
   padding: 4px 10px;
   border-radius: 999px;
   border: none;
-  background: #38bdf8;
-  color: #0f172a;
+  background: var(--studio-accent-dark);
+  color: #11141e;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
@@ -373,6 +482,6 @@
   }
 
   .social-speedrun-bar {
-    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 148px);
+    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 128px);
   }
 }

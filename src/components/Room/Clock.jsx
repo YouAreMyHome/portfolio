@@ -32,18 +32,21 @@ function Clock() {
   const secondHandRef = useRef()
   const minuteHandRef = useRef()
   const hourHandRef = useRef()
-  const baseTimeRef = useRef({ initialDateMs: Date.now(), initialClockTime: 0 })
+  const baseTimeRef = useRef({
+    initialDateMs: Date.now(),
+    tzOffsetHours: -new Date().getTimezoneOffset() / 60,
+  })
 
   const oakWood = '#b8895b'
   const brassColor = '#d4af37'
 
   // Chuyển động kim đồng hồ mượt mà - Zero Allocation (Không tạo new Date() mỗi frame)
   useFrame((state) => {
-    // Tính toán thời gian từ gốc + clock delta, đồng bộ cực chính xác
+    // Tính toán thời gian từ gốc + clock delta theo đúng múi giờ địa phương của trình duyệt
     const currentMs = baseTimeRef.current.initialDateMs + state.clock.elapsedTime * 1000
     const secTotal = (currentMs / 1000) % 60
-    const minTotal = ((currentMs / 60000) % 60)
-    const hrTotal = ((currentMs / 3600000 + 7) % 12) // Tính theo múi giờ hệ thống
+    const minTotal = (currentMs / 60000) % 60
+    const hrTotal = (currentMs / 3600000 + baseTimeRef.current.tzOffsetHours) % 12
 
     if (secondHandRef.current) {
       secondHandRef.current.rotation.z = -secTotal * (Math.PI / 30)
@@ -93,8 +96,8 @@ function Clock() {
       })}
 
       {/* Điểm tâm trục kim bằng đồng thau */}
-      <mesh position={[0, 0, 0.038]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.01, 16]} rotation={[Math.PI / 2, 0, 0]} />
+      <mesh position={[0, 0, 0.038]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.01, 16]} />
         <meshStandardMaterial color={brassColor} metalness={0.95} roughness={0.2} />
       </mesh>
 

@@ -674,8 +674,8 @@ function CoffeeMugHand() {
         <cylinderGeometry args={[0.024, 0.024, 0.006, 16]} />
         <meshStandardMaterial color="#221510" roughness={0.2} metalness={0.15} />
       </mesh>
-      <mesh position={[0, 0.026, 0]}>
-        <torusGeometry args={[0.021, 0.002, 6, 16]} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh position={[0, 0.026, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.021, 0.002, 6, 16]} />
         <meshStandardMaterial color="#92400e" roughness={0.3} />
       </mesh>
       {/* Handle */}

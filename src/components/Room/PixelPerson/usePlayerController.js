@@ -40,7 +40,11 @@ function isOverlayBlockingInput() {
     s.showPhotoMode ||
     s.showAdmin ||
     s.showJournal ||
-    s.showCustomizer
+    s.showCustomizer ||
+    s.showQuickCV ||
+    s.showCommandPalette ||
+    s.showAICompanion ||
+    s.showSocialPanel
   ) {
     return true
   }
@@ -109,15 +113,6 @@ export function usePlayerController() {
 
       const state = useStore.getState()
       const code = e.code
-
-      if (code === 'Escape') {
-        if (state.showCustomizer) {
-          state.closeCustomizer()
-        } else if (state.activeDialogue) {
-          state.closeDialogue()
-        }
-        return
-      }
 
       if (code === 'KeyJ') {
         e.preventDefault()

@@ -208,6 +208,16 @@ export const createExplorationSlice = (set, get) => {
     goldenRigUnlocked: false,
     goldenRigOn: false,
 
+    // v4.0 Dynamic Seasons, Cat Laser & AI Companion
+    seasonTheme: 'auto', // 'auto' | 'spring' | 'summer' | 'autumn' | 'winter' | 'festival'
+    catLaserMode: false,
+    showAICompanion: false,
+    showSocialPanel: false,
+
+    // v4.3 Recruiter Quick-CV & Command Palette
+    showQuickCV: false,
+    showCommandPalette: false,
+
     setGameMode: (mode) => {
       emitSound('click')
       emitAnalytics('game_mode_change', { mode })
@@ -644,7 +654,13 @@ export const createExplorationSlice = (set, get) => {
 
     openCustomizer: () => {
       emitSound('panelOpen')
-      set({ showCustomizer: true, activeDialogue: null })
+      set({
+        showCustomizer: true,
+        showAICompanion: false,
+        showSocialPanel: false,
+        showCommandPalette: false,
+        activeDialogue: null,
+      })
     },
 
     closeCustomizer: () => {
@@ -692,6 +708,115 @@ export const createExplorationSlice = (set, get) => {
     setCatTheme: (catTheme) => {
       emitSound('click')
       set({ catTheme })
+    },
+
+    setSeasonTheme: (seasonTheme) => {
+      emitSound('click')
+      set({ seasonTheme })
+    },
+
+    toggleCatLaserMode: () => {
+      emitSound('click')
+      set((state) => ({ catLaserMode: !state.catLaserMode }))
+    },
+
+    openAICompanion: () => {
+      emitSound('panelOpen')
+      set({
+        showAICompanion: true,
+        showCustomizer: false,
+        showSocialPanel: false,
+        showCommandPalette: false,
+        activeDialogue: null,
+      })
+    },
+
+    closeAICompanion: () => {
+      emitSound('panelClose')
+      set({ showAICompanion: false })
+    },
+
+    toggleAICompanion: () => {
+      if (get().showAICompanion) {
+        get().closeAICompanion()
+      } else {
+        get().openAICompanion()
+      }
+    },
+
+    openSocialPanel: () => {
+      emitSound('panelOpen')
+      set({
+        showSocialPanel: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showCommandPalette: false,
+        activeDialogue: null,
+      })
+    },
+
+    closeSocialPanel: () => {
+      emitSound('panelClose')
+      set({ showSocialPanel: false })
+    },
+
+    toggleSocialPanel: () => {
+      if (get().showSocialPanel) {
+        get().closeSocialPanel()
+      } else {
+        get().openSocialPanel()
+      }
+    },
+
+    openQuickCV: () => {
+      emitSound('panelOpen')
+      emitAnalytics('quick_cv_open')
+      set({
+        showQuickCV: true,
+        showCommandPalette: false,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        activeDialogue: null,
+      })
+    },
+
+    closeQuickCV: () => {
+      emitSound('panelClose')
+      set({ showQuickCV: false })
+    },
+
+    toggleQuickCV: () => {
+      if (get().showQuickCV) {
+        get().closeQuickCV()
+      } else {
+        get().openQuickCV()
+      }
+    },
+
+    openCommandPalette: () => {
+      emitSound('panelOpen')
+      emitAnalytics('command_palette_open')
+      set({
+        showCommandPalette: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        activeDialogue: null,
+      })
+    },
+
+    closeCommandPalette: () => {
+      emitSound('panelClose')
+      set({ showCommandPalette: false })
+    },
+
+    toggleCommandPalette: () => {
+      if (get().showCommandPalette) {
+        get().closeCommandPalette()
+      } else {
+        get().openCommandPalette()
+      }
     },
 
     enterVisitedRoom: (room) => {

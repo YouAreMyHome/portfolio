@@ -12,6 +12,8 @@ import {
   Eye,
   AlertTriangle,
   CheckCircle2,
+  Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react'
 import dataService from '../../services/dataService'
 import { emitSound } from '../../utils/eventBus'
@@ -31,21 +33,24 @@ export default function AdminTelemetry() {
   const [stats, setStats] = useState({ totalVisits: 0, totalCatPets: 0, totalCipherSolves: 0 })
   const [speedruns, setSpeedruns] = useState([])
   const [profiles, setProfiles] = useState([])
+  const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
   const [checkingHealth, setCheckingHealth] = useState(false)
 
   const loadAll = useCallback(async () => {
     setLoading(true)
-    const [h, st, sr, pr] = await Promise.all([
+    const [h, st, sr, pr, ph] = await Promise.all([
       dataService.checkCloudHealth(),
       dataService.getRoomStats(),
       dataService.getSpeedrunLeaderboard(),
       dataService.getExplorerProfiles(30),
+      dataService.getCommunityPhotos(24),
     ])
     setHealth(h)
     setStats(st || { totalVisits: 0, totalCatPets: 0, totalCipherSolves: 0 })
     setSpeedruns(sr || [])
     setProfiles(pr || [])
+    setPhotos(ph || [])
     setLoading(false)
   }, [])
 
@@ -56,12 +61,14 @@ export default function AdminTelemetry() {
       dataService.getRoomStats(),
       dataService.getSpeedrunLeaderboard(),
       dataService.getExplorerProfiles(30),
-    ]).then(([h, st, sr, pr]) => {
+      dataService.getCommunityPhotos(24),
+    ]).then(([h, st, sr, pr, ph]) => {
       if (!active) return
       setHealth(h)
       setStats(st || { totalVisits: 0, totalCatPets: 0, totalCipherSolves: 0 })
       setSpeedruns(sr || [])
       setProfiles(pr || [])
+      setPhotos(ph || [])
       setLoading(false)
     })
     return () => {
@@ -98,6 +105,16 @@ export default function AdminTelemetry() {
     emitSound('click')
     await dataService.deleteExplorerProfile(visitorId)
     setProfiles((prev) => prev.filter((item) => item.visitor_id !== visitorId))
+    emitSound('success')
+  }
+
+  const handleDeletePhoto = async (photo) => {
+    if (!window.confirm(`Xóa ảnh của "${photo.author_name || 'Explorer'}" khỏi Tường Ảnh?`)) return
+    emitSound('click')
+    await dataService.deleteCommunityPhoto(photo.id, photo.image_url)
+    setPhotos((prev) =>
+      prev.filter((item) => item.id !== photo.id && item.image_url !== photo.image_url)
+    )
     emitSound('success')
   }
 
@@ -183,9 +200,10 @@ export default function AdminTelemetry() {
 
         <p className="text-[11px] text-slate-400">
           * Lưu ý triển khai: chạy tuần tự{' '}
-          <code className="text-indigo-300 font-mono">supabase/schema_v3.sql</code> và{' '}
-          <code className="text-indigo-300 font-mono">supabase/schema_v3_1_security.sql</code>{' '}
-          trong Supabase SQL Editor để kích hoạt đầy đủ ràng buộc chống gian lận và quyền xóa cho Admin.
+          <code className="text-indigo-300 font-mono">supabase/schema_v3.sql</code>,{' '}
+          <code className="text-indigo-300 font-mono">supabase/schema_v3_1_security.sql</code> và{' '}
+          <code className="text-indigo-300 font-mono">supabase/schema_v3_3_studio.sql</code>{' '}
+          trong Supabase SQL Editor để kích hoạt đầy đủ ràng buộc chống gian lận và quyền kiểm duyệt cho Admin.
         </p>
       </section>
 
@@ -395,6 +413,96 @@ export default function AdminTelemetry() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+      </section>
+
+      {/* 5. Community Photo Wall Moderation */}
+      <section className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <ImageIcon size={17} className="text-rose-400" />
+            <h3 className="text-sm font-bold text-slate-100">
+              Kiểm duyệt Tường Ảnh Cộng Đồng ({photos.length})
+            </h3>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-6 text-center text-xs text-slate-400">Đang tải danh sách ảnh...</div>
+        ) : photos.length === 0 ? (
+          <div className="py-6 text-center text-xs text-slate-400">
+            Chưa có ảnh Polaroid nào được đăng lên Tường Cộng Đồng.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {photos.map((photo, idx) => {
+              const isCloudPhoto =
+                photo.id !== undefined &&
+                photo.id !== null &&
+                !String(photo.id).startsWith('photo_')
+              return (
+                <div
+                  key={photo.id || `${photo.image_url}-${idx}`}
+                  className="rounded-xl bg-slate-950/70 border border-slate-800 overflow-hidden flex flex-col"
+                >
+                  <div className="relative aspect-[4/3] bg-slate-950 overflow-hidden">
+                    <img
+                      src={photo.image_url}
+                      alt={photo.caption || photo.author_name || 'Community Polaroid'}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-950/85 text-slate-200 border border-slate-700">
+                      {isCloudPhoto ? 'Cloud' : 'Local'} • {photo.filter_id || 'original'}
+                    </span>
+                  </div>
+
+                  <div className="p-3 flex-1 flex flex-col justify-between gap-2 text-xs">
+                    <div>
+                      <div className="font-semibold text-slate-100 truncate">
+                        {photo.author_name || 'Explorer'}
+                      </div>
+                      {photo.caption && (
+                        <p className="text-slate-400 text-[11px] line-clamp-2 mt-0.5">
+                          {photo.caption}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+                      <span className="font-mono">
+                        {photo.created_at
+                          ? new Date(photo.created_at).toLocaleDateString('vi-VN')
+                          : '—'}
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        {photo.image_url && photo.image_url.startsWith('http') && (
+                          <a
+                            href={photo.image_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/10 transition"
+                            title="Mở ảnh gốc"
+                          >
+                            <ExternalLink size={13} />
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePhoto(photo)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                          title="Xóa ảnh"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         )}
       </section>

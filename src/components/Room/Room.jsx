@@ -43,10 +43,38 @@ import HoloBlueprintOverlay from './HoloBlueprintOverlay'
 import SpatialAudioBridge from './SpatialAudioBridge'
 import GhostVisitors from './GhostVisitors'
 import GuestbookWall3D from './GuestbookWall3D'
+import SeasonalEffects from './SeasonalEffects'
+import CatLaserToy from './CatLaserToy'
 
 // Flyweight Geometries & Materials for Room level fixtures
 const deskLampHitGeo = new THREE.BoxGeometry(0.3, 0.4, 0.3)
 const deskLampHitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })
+
+function createPlinthShadowTexture() {
+  if (typeof document === 'undefined') return null
+  const size = 256
+  const cvs = document.createElement('canvas')
+  cvs.width = size
+  cvs.height = size
+  const ctx = cvs.getContext('2d')
+  const grad = ctx.createRadialGradient(size / 2, size / 2, size * 0.18, size / 2, size / 2, size * 0.48)
+  grad.addColorStop(0, 'rgba(22, 16, 11, 0.42)')
+  grad.addColorStop(0.55, 'rgba(22, 16, 11, 0.16)')
+  grad.addColorStop(1, 'rgba(22, 16, 11, 0)')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, 0, size, size)
+  const tex = new THREE.CanvasTexture(cvs)
+  tex.needsUpdate = true
+  return tex
+}
+
+const plinthShadowGeo = new THREE.PlaneGeometry(11.4, 11.4)
+const plinthShadowMat = new THREE.MeshBasicMaterial({
+  map: createPlinthShadowTexture(),
+  transparent: true,
+  opacity: 0.72,
+  depthWrite: false,
+})
 
 /**
  * Room Component - Căn phòng 3D Pixel Diorama ĐƯỢC XÂY TỪ HƯ VÔ (Procedural Construction from Void)
@@ -466,6 +494,8 @@ function Room({ graphics = {} }) {
             <ProximityPrompt3D />
             <SpatialAudioBridge />
             <GhostVisitors />
+            <SeasonalEffects />
+            <CatLaserToy />
           </>
         )}
       </group>
@@ -497,16 +527,12 @@ function Room({ graphics = {} }) {
             frames={contactShadowFramesRug}
           />
 
-          {/* Diorama Plinth Ground AO */}
-          <ContactShadows
+          {/* Diorama Plinth Soft Feathered Ground Shadow */}
+          <mesh
             position={[0, -0.375, 0]}
-            opacity={0.32}
-            scale={10.5}
-            blur={2.2}
-            far={0.6}
-            resolution={contactShadowResolutionMain}
-            color="#261a12"
-            frames={contactShadowFramesMain}
+            rotation={[-Math.PI / 2, 0, 0]}
+            geometry={plinthShadowGeo}
+            material={plinthShadowMat}
           />
         </group>
       )}

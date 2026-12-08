@@ -61,8 +61,10 @@ function SocialDock() {
   const catTheme = useStore((state) => state.catTheme)
   const visitingRoom = useStore((state) => state.visitingRoom)
   const exitVisitedRoom = useStore((state) => state.exitVisitedRoom)
+  const showSocialPanel = useStore((state) => state.showSocialPanel)
+  const toggleSocialPanel = useStore((state) => state.toggleSocialPanel)
+  const closeSocialPanel = useStore((state) => state.closeSocialPanel)
 
-  const [panelOpen, setPanelOpen] = useState(false)
   const [visitorId, setVisitorIdState] = useState('')
   const [displayName, setDisplayName] = useState('Explorer')
   const [cloudEnabled, setCloudEnabled] = useState(false)
@@ -198,7 +200,7 @@ function SocialDock() {
 
   // Subscribe to Online Peers list when live or popover opened
   useEffect(() => {
-    if (!hasEnteredRoom || (!panelOpen && cloudStatus !== 'live')) return
+    if (!hasEnteredRoom || (!showSocialPanel && cloudStatus !== 'live')) return
     let mounted = true
     let cleanupFn = null
     import('../../services/realtimeService')
@@ -215,7 +217,7 @@ function SocialDock() {
       mounted = false
       cleanupFn?.()
     }
-  }, [hasEnteredRoom, panelOpen, cloudStatus])
+  }, [hasEnteredRoom, showSocialPanel, cloudStatus])
 
   // Sync live Presence metadata when appearance / stats change
   useEffect(() => {
@@ -448,10 +450,10 @@ function SocialDock() {
         </div>
       )}
 
-      {panelOpen && (
+      {showSocialPanel && (
         <div className={`social-popover ${isDark ? 'dark' : ''}`}>
           <div className="social-popover-head">
-            <span>{t('game.social.panel_title')}</span>
+            <span className="social-popover-title">{t('game.social.panel_title')}</span>
             <span className={`social-badge ${cloudEnabled ? 'live' : ''}`}>
               {cloudEnabled ? <Cloud size={12} /> : <CloudOff size={12} />}
               <span>{cloudEnabled ? t('game.social.cloud_connected') : t('game.social.cloud_offline')}</span>
@@ -487,17 +489,7 @@ function SocialDock() {
               <button
                 type="button"
                 onClick={handleCopyId}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  color: '#38bdf8',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
+                className="social-copy-btn"
               >
                 {copiedId ? <Check size={12} /> : <Copy size={12} />}
                 <span>{t('game.social.copy_id')}</span>
@@ -535,7 +527,7 @@ function SocialDock() {
                     onClick={() => {
                       emitSound('click')
                       setSelectedVisitor(peer)
-                      setPanelOpen(false)
+                      closeSocialPanel()
                     }}
                   >
                     <span
@@ -558,7 +550,7 @@ function SocialDock() {
               type="button"
               className="social-primary-btn"
               onClick={() => {
-                setPanelOpen(false)
+                closeSocialPanel()
                 startSpeedrun()
               }}
             >
@@ -570,7 +562,7 @@ function SocialDock() {
               type="button"
               className="social-secondary-btn"
               onClick={() => {
-                setPanelOpen(false)
+                closeSocialPanel()
                 openLeaderboard('speedrun')
               }}
             >
@@ -590,11 +582,8 @@ function SocialDock() {
       <div className={`social-dock-bar ${isDark ? 'dark' : ''}`}>
         <button
           type="button"
-          className="social-status-btn"
-          onClick={() => {
-            emitSound('click')
-            setPanelOpen((prev) => !prev)
-          }}
+          className={`social-status-btn ${showSocialPanel ? 'active' : ''}`}
+          onClick={toggleSocialPanel}
         >
           <span className={`social-dot ${cloudStatus}`} />
           <span>{statusLabel}</span>

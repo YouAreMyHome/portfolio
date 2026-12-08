@@ -17,6 +17,10 @@
   overflow: hidden;
 }
 
+.error-screen.webgl-error {
+  z-index: 140;
+}
+
 /* Scanline overlay */
 .error-screen::before {
   content: '';

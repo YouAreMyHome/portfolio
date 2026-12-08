@@ -49,6 +49,15 @@ const CAT_OPTIONS = [
   { id: 'snow', color: '#cbd5e1', accent: '#ffffff' },
 ]
 
+const SEASON_OPTIONS = [
+  { id: 'auto', emoji: '🌍' },
+  { id: 'spring', emoji: '🌸' },
+  { id: 'summer', emoji: '☀️' },
+  { id: 'autumn', emoji: '🍂' },
+  { id: 'winter', emoji: '❄️' },
+  { id: 'festival', emoji: '🎆' },
+]
+
 function CustomizerModal() {
   const { t } = useTranslation()
   const showCustomizer = useStore((state) => state.showCustomizer)
@@ -65,6 +74,8 @@ function CustomizerModal() {
   const setDeskLedTheme = useStore((state) => state.setDeskLedTheme)
   const catTheme = useStore((state) => state.catTheme)
   const setCatTheme = useStore((state) => state.setCatTheme)
+  const seasonTheme = useStore((state) => state.seasonTheme)
+  const setSeasonTheme = useStore((state) => state.setSeasonTheme)
   const crownUnlocked = useStore((state) => state.crownUnlocked)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
@@ -233,6 +244,24 @@ function CustomizerModal() {
                 style={{ backgroundColor: opt.inner, borderColor: opt.border }}
               />
               <span>{t(`game.customizer.rugs.${opt.id}`)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Dynamic Seasons */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.season')}</span>
+        <div className="customizer-chips">
+          {SEASON_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`customizer-chip-btn ${seasonTheme === opt.id ? 'active' : ''}`}
+              onClick={() => setSeasonTheme(opt.id)}
+            >
+              <span style={{ fontSize: 15, lineHeight: 1 }}>{opt.emoji}</span>
+              <span>{t(`game.customizer.seasons.${opt.id}`)}</span>
             </button>
           ))}
         </div>

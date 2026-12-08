@@ -125,8 +125,8 @@ function TVSetup(props) {
 
         {/* Tay nắm kim loại đồng thau cao cấp */}
         {[-0.38, 0.38].map((x, i) => (
-          <mesh key={i} position={[x, 0.32, 0.21]} castShadow>
-            <cylinderGeometry args={[0.008, 0.008, 0.06, 8]} rotation={[0, 0, Math.PI / 2]} />
+          <mesh key={i} position={[x, 0.32, 0.21]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.008, 0.008, 0.06, 8]} />
             <meshStandardMaterial color={brassColor} metalness={0.88} roughness={0.25} />
           </mesh>
         ))}

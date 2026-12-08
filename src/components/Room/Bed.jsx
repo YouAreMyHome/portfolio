@@ -266,8 +266,8 @@ function Bed() {
             />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
-          <mesh ref={pillowIndentRef} position={[0, 0.065, 0]}>
-            <circleGeometry args={[0.1, 16]} rotation={[-Math.PI / 2, 0, 0]} />
+          <mesh ref={pillowIndentRef} position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.1, 16]} />
             <meshBasicMaterial color="#e5ded2" opacity={0.18} transparent />
           </mesh>
         </group>
@@ -283,8 +283,8 @@ function Bed() {
             />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
-          <mesh position={[0, 0.065, 0]}>
-            <circleGeometry args={[0.1, 16]} rotation={[-Math.PI / 2, 0, 0]} />
+          <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.1, 16]} />
             <meshBasicMaterial color="#f1eee7" opacity={0.3} transparent />
           </mesh>
         </group>

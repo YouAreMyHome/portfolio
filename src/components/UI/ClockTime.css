@@ -22,19 +22,16 @@
 }
 
 .clock-time-badge {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--studio-surface-dark);
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--studio-border-dark);
   padding: 8px 18px;
-  box-shadow: 
-    0 8px 24px rgba(0, 0, 0, 0.3),
-    0 0 20px rgba(168, 85, 247, 0.18);
-  color: #f8fafc;
+  box-shadow: var(--studio-shadow-dark);
+  color: var(--studio-ink-dark);
 }
 
 .clock-time-icon {
@@ -58,7 +55,7 @@
 }
 
 .clock-separator {
-  color: #c084fc;
+  color: var(--studio-accent-dark);
   animation: clockBlink 1s step-end infinite;
 }
 

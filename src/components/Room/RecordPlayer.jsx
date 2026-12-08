@@ -1,4 +1,4 @@
-import { useRef, memo } from 'react'
+import { useRef, useLayoutEffect, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -16,9 +16,99 @@ import useStore from '../../store/useStore'
  * - Interactive: Click to toggle music playback, spinning vinyl, and floating musical notes
  */
 // Flyweight Geometries & Materials cho RecordPlayer
+const _rpDummy = new THREE.Object3D()
+const _rpParent = new THREE.Object3D()
+const _rpColor = new THREE.Color()
+
+const VINYL_ALBUMS = [
+  { color: '#c0392b', title: '#f1c40f', offset: 0 },
+  { color: '#2980b9', title: '#ecf0f1', offset: 0.03 },
+  { color: '#27ae60', title: '#e67e22', offset: 0.06 },
+  { color: '#8e44ad', title: '#f39c12', offset: 0.09 },
+  { color: '#d35400', title: '#ecf0f1', offset: 0.12 },
+  { color: '#16a085', title: '#ffffff', offset: 0.15 },
+  { color: '#2c3e50', title: '#e74c3c', offset: 0.18 },
+  { color: '#e67e22', title: '#2c3e50', offset: 0.21 },
+  { color: '#7f8c8d', title: '#f1c40f', offset: 0.24 },
+  { color: '#c0392b', title: '#ffffff', offset: 0.27 },
+  { color: '#1f2937', title: '#38bdf8', offset: 0.30 },
+  { color: '#b45309', title: '#fef08a', offset: 0.33 },
+]
+
 const sharedAlbumSpineGeo = new THREE.BoxGeometry(0.022, 0.31, 0.008)
 const sharedAlbumBodyGeo = new THREE.BoxGeometry(0.02, 0.31, 0.3)
 const sharedAlbumLabelGeo = new THREE.PlaneGeometry(0.012, 0.18)
+const albumSpineInstMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 })
+const albumBodyInstMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.65 })
+const albumLabelInstMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8 })
+
+function VinylShelfCollection() {
+  const spinesRef = useRef()
+  const bodiesRef = useRef()
+  const labelsRef = useRef()
+
+  useLayoutEffect(() => {
+    const spines = spinesRef.current
+    const bodies = bodiesRef.current
+    const labels = labelsRef.current
+    if (!spines || !bodies || !labels) return
+
+    _rpParent.add(_rpDummy)
+    for (let idx = 0; idx < VINYL_ALBUMS.length; idx++) {
+      const album = VINYL_ALBUMS[idx]
+      _rpParent.position.set(album.offset, 0, 0)
+      _rpParent.rotation.set(0, 0, idx === 11 ? -0.08 : 0)
+
+      _rpDummy.position.set(0, 0, 0)
+      _rpDummy.rotation.set(0, 0, 0)
+      _rpParent.updateMatrixWorld(true)
+      bodies.setMatrixAt(idx, _rpDummy.matrixWorld)
+      _rpColor.set(album.color)
+      bodies.setColorAt(idx, _rpColor)
+
+      _rpDummy.position.set(0, 0, 0.15)
+      _rpParent.updateMatrixWorld(true)
+      spines.setMatrixAt(idx, _rpDummy.matrixWorld)
+      spines.setColorAt(idx, _rpColor)
+
+      _rpDummy.position.set(0, 0, 0.155)
+      _rpParent.updateMatrixWorld(true)
+      labels.setMatrixAt(idx, _rpDummy.matrixWorld)
+      _rpColor.set(album.title)
+      labels.setColorAt(idx, _rpColor)
+    }
+    _rpParent.remove(_rpDummy)
+
+    bodies.instanceMatrix.needsUpdate = true
+    spines.instanceMatrix.needsUpdate = true
+    labels.instanceMatrix.needsUpdate = true
+    if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true
+    if (spines.instanceColor) spines.instanceColor.needsUpdate = true
+    if (labels.instanceColor) labels.instanceColor.needsUpdate = true
+  }, [])
+
+  return (
+    <group position={[-0.2, -0.06, 0.05]}>
+      <instancedMesh
+        ref={spinesRef}
+        args={[sharedAlbumSpineGeo, albumSpineInstMat, VINYL_ALBUMS.length]}
+        castShadow
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={bodiesRef}
+        args={[sharedAlbumBodyGeo, albumBodyInstMat, VINYL_ALBUMS.length]}
+        castShadow
+        frustumCulled={false}
+      />
+      <instancedMesh
+        ref={labelsRef}
+        args={[sharedAlbumLabelGeo, albumLabelInstMat, VINYL_ALBUMS.length]}
+        frustumCulled={false}
+      />
+    </group>
+  )
+}
 const sharedGrooveGeos = [0.045, 0.065, 0.085, 0.105, 0.12].map(
   (r) => new THREE.TorusGeometry(r, 0.0008, 4, 32)
 )
@@ -45,27 +135,41 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
   const discRef = useRef()
   const armRef = useRef()
   const lidRef = useRef()
+  const vuRefs = useRef([])
   const isPlaying = useStore((state) => state.isRecordPlaying)
 
   // Smooth frame animations with Delta-timed exponential damping
   useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05)
+
     // Disc rotation
     if (discRef.current && isPlaying) {
-      discRef.current.rotation.y += delta * 1.8
+      discRef.current.rotation.y += dt * 1.8
     }
 
     // Tonearm smooth cueing with exponential damping
     if (armRef.current) {
       const targetArmAngle = isPlaying ? -0.32 : 0.18
-      const armFactor = 1 - Math.exp(-4.5 * delta)
+      const armFactor = 1 - Math.exp(-4.5 * dt)
       armRef.current.rotation.y += (targetArmAngle - armRef.current.rotation.y) * armFactor
     }
 
     // Dust cover smooth tilt with exponential damping
     if (lidRef.current) {
       const targetLidAngle = isPlaying ? -0.85 : 0
-      const lidFactor = 1 - Math.exp(-5 * delta)
+      const lidFactor = 1 - Math.exp(-5 * dt)
       lidRef.current.rotation.x += (targetLidAngle - lidRef.current.rotation.x) * lidFactor
+    }
+
+    // Tube-amp 3-bar VU meter needle pulse
+    const t = state.clock.elapsedTime
+    for (let i = 0; i < 3; i++) {
+      const bar = vuRefs.current[i]
+      if (!bar) continue
+      const targetScale = isPlaying
+        ? 0.38 + Math.abs(Math.sin(t * (5.2 + i * 2.1) + i * 1.4)) * 0.85
+        : 0.25
+      bar.scale.z = THREE.MathUtils.lerp(bar.scale.z, targetScale, dt * 12)
     }
   })
 
@@ -110,38 +214,8 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
           <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
         </mesh>
 
-        {/* Row of vertical Vinyl Records in the lower shelf */}
-        <group position={[-0.2, -0.06, 0.05]}>
-          {[
-            { color: '#c0392b', title: '#f1c40f', offset: 0 },
-            { color: '#2980b9', title: '#ecf0f1', offset: 0.03 },
-            { color: '#27ae60', title: '#e67e22', offset: 0.06 },
-            { color: '#8e44ad', title: '#f39c12', offset: 0.09 },
-            { color: '#d35400', title: '#ecf0f1', offset: 0.12 },
-            { color: '#16a085', title: '#ffffff', offset: 0.15 },
-            { color: '#2c3e50', title: '#e74c3c', offset: 0.18 },
-            { color: '#e67e22', title: '#2c3e50', offset: 0.21 },
-            { color: '#7f8c8d', title: '#f1c40f', offset: 0.24 },
-            { color: '#c0392b', title: '#ffffff', offset: 0.27 },
-            { color: '#1f2937', title: '#38bdf8', offset: 0.30 },
-            { color: '#b45309', title: '#fef08a', offset: 0.33 },
-          ].map((album, idx) => (
-            <group key={idx} position={[album.offset, 0, 0]} rotation={[0, 0, idx === 11 ? -0.08 : 0]}>
-              {/* Record spine */}
-              <mesh castShadow position={[0, 0, 0.15]} geometry={sharedAlbumSpineGeo}>
-                <meshStandardMaterial color={album.color} roughness={0.7} />
-              </mesh>
-              {/* Record body sleeve */}
-              <mesh castShadow position={[0, 0, 0]} geometry={sharedAlbumBodyGeo}>
-                <meshStandardMaterial color={album.color} roughness={0.65} />
-              </mesh>
-              {/* Spine text graphic bar */}
-              <mesh position={[0, 0, 0.155]} geometry={sharedAlbumLabelGeo}>
-                <meshStandardMaterial color={album.title} roughness={0.8} />
-              </mesh>
-            </group>
-          ))}
-        </group>
+        {/* Row of vertical Vinyl Records in the lower shelf (3 InstancedMeshes total) */}
+        <VinylShelfCollection />
 
         {/* 4 Tapered Mid-Century Wooden Legs with Brass Ferrules */}
         {[
@@ -342,6 +416,29 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
             <boxGeometry args={[0.002, 0.003, 0.006]} />
             <meshBasicMaterial color="#ffffff" />
           </mesh>
+        </group>
+
+        {/* Warm Tube-Amp 3-Bar VU Meter */}
+        <group position={[0.145, 0.031, 0.025]}>
+          <mesh position={[0, 0.001, 0]}>
+            <boxGeometry args={[0.036, 0.003, 0.024]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.5} />
+          </mesh>
+          {[-0.009, 0, 0.009].map((vx, i) => (
+            <mesh
+              key={i}
+              ref={(el) => {
+                vuRefs.current[i] = el
+              }}
+              position={[vx, 0.0035, 0]}
+            >
+              <boxGeometry args={[0.0045, 0.002, 0.015]} />
+              <meshBasicMaterial
+                color={isPlaying ? '#fbbf24' : '#64748b'}
+                toneMapped={false}
+              />
+            </mesh>
+          ))}
         </group>
 
         {/* ===================================================================== */}

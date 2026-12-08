@@ -89,7 +89,7 @@ export default function ConstructionHUD({ onComplete }) {
       </div>
 
       {/* ── MOBILE UNIFIED BOTTOM BAR (< sm) ── */}
-      <div className="sm:hidden absolute left-3 right-3 bottom-3 bg-slate-950/85 backdrop-blur-md border border-cyan-500/35 rounded-xl p-3 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+      <div className="sm:hidden absolute left-3 right-3 bottom-3 bg-slate-950/95 border border-cyan-500/35 rounded-xl p-3 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
         <div className="flex items-center justify-between text-[10px] uppercase text-cyan-400 font-semibold mb-1">
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
@@ -112,7 +112,7 @@ export default function ConstructionHUD({ onComplete }) {
       {/* ── DESKTOP DUAL-CORNER BOTTOM (sm:) ── */}
       {/* BOTTOM-LEFT: Real-Time Construction Log */}
       <div className="hidden sm:block absolute bottom-6 left-6 max-w-lg">
-        <div className="bg-slate-950/80 backdrop-blur-md border border-cyan-500/30 rounded-lg px-4 py-2.5 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+        <div className="bg-slate-950/95 border border-cyan-500/30 rounded-lg px-4 py-2.5 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
           <div className="text-[10px] uppercase text-cyan-400 font-semibold tracking-wider mb-1 flex items-center justify-between">
             <span>Active Construction Process</span>
             <span className="text-cyan-200 font-bold">{progress}%</span>

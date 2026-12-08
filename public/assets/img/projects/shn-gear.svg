@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="1020" cy="110" r="190" fill="#38bdf8" fill-opacity="0.08"/>
+  <circle cx="180" cy="590" r="220" fill="#6366f1" fill-opacity="0.1"/>
+  <!-- Storefront Browser Window -->
+  <rect x="84" y="68" width="1032" height="539" rx="22" fill="#090d16" stroke="#334155" stroke-width="2"/>
+  <rect x="84" y="68" width="1032" height="54" rx="22" fill="#111827"/>
+  <circle cx="122" cy="95" r="7" fill="#ef4444"/>
+  <circle cx="146" cy="95" r="7" fill="#f59e0b"/>
+  <circle cx="170" cy="95" r="7" fill="#22c55e"/>
+  <rect x="440" y="82" width="320" height="26" rx="13" fill="#1e293b"/>
+  <text x="600" y="100" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="13" font-weight="600" text-anchor="middle">shngear.store • E-Commerce Platform</text>
+  <!-- Hero Banner -->
+  <rect x="122" y="148" width="956" height="150" rx="16" fill="#161f33" stroke="#38bdf8" stroke-opacity="0.28"/>
+  <rect x="156" y="178" width="142" height="26" rx="13" fill="#38bdf8" fill-opacity="0.18"/>
+  <text x="227" y="196" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="12" font-weight="700" text-anchor="middle">STRIPE + JWT READY</text>
+  <text x="156" y="242" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="34" font-weight="800">SHN Gear Gaming Store</text>
+  <text x="156" y="274" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="16">Pro Keyboards • Wireless Mice • Admin Order Console</text>
+  <rect x="890" y="194" width="150" height="48" rx="12" fill="url(#accent)"/>
+  <text x="965" y="224" fill="#090d16" font-family="system-ui,sans-serif" font-size="15" font-weight="800" text-anchor="middle">Cart (3)</text>
+  <!-- 3 Product Cards -->
+  <g>
+    <rect x="122" y="324" width="302" height="218" rx="16" fill="#111827" stroke="#1f2937"/>
+    <rect x="142" y="344" width="262" height="106" rx="10" fill="#1e293b"/>
+    <rect x="176" y="376" width="194" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+    <text x="142" y="482" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Apex 75% Mechanical</text>
+    <text x="142" y="510" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">$149.00</text>
+  </g>
+  <g>
+    <rect x="449" y="324" width="302" height="218" rx="16" fill="#111827" stroke="#1f2937"/>
+    <rect x="469" y="344" width="262" height="106" rx="10" fill="#1e293b"/>
+    <ellipse cx="600" cy="397" rx="34" ry="44" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+    <text x="469" y="482" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Vortex Pro Ultralight</text>
+    <text x="469" y="510" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">$89.00</text>
+  </g>
+  <g>
+    <rect x="776" y="324" width="302" height="218" rx="16" fill="#111827" stroke="#1f2937"/>
+    <rect x="796" y="344" width="262" height="106" rx="10" fill="#1e293b"/>
+    <circle cx="927" cy="397" r="34" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+    <text x="796" y="482" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Studio Hi-Fi Headset</text>
+    <text x="796" y="510" fill="#38bdf8" font-family="system-ui,sans-serif" font-size="15" font-weight="700">$129.00</text>
+  </g>
+  <!-- Tech Stack Chips -->
+  <g font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#cbd5e1">
+    <rect x="122" y="560" width="84" height="28" rx="14" fill="#1e293b"/><text x="164" y="579" text-anchor="middle">React</text>
+    <rect x="218" y="560" width="96" height="28" rx="14" fill="#1e293b"/><text x="266" y="579" text-anchor="middle">Node.js</text>
+    <rect x="326" y="560" width="108" height="28" rx="14" fill="#1e293b"/><text x="380" y="579" text-anchor="middle">MongoDB</text>
+    <rect x="446" y="560" width="110" height="28" rx="14" fill="#1e293b"/><text x="501" y="579" text-anchor="middle">Stripe API</text>
+  </g>
+</svg>

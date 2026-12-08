@@ -66,6 +66,7 @@ const useStore = create(
         wallTheme: state.wallTheme,
         deskLedTheme: state.deskLedTheme,
         catTheme: state.catTheme,
+        seasonTheme: state.seasonTheme,
         cabinetKeepsakeFound: state.cabinetKeepsakeFound,
         holoBlueprintUnlocked: state.holoBlueprintUnlocked,
         goldenRigUnlocked: state.goldenRigUnlocked,
@@ -85,6 +86,7 @@ const useStore = create(
         const validWalls = ['cream', 'sage', 'midnight', 'sakura']
         const validLeds = ['indigo', 'cyan', 'amber', 'rose', 'emerald']
         const validCats = ['tuxedo', 'ginger', 'calico', 'snow']
+        const validSeasons = ['auto', 'spring', 'summer', 'autumn', 'winter', 'festival']
         return {
           ...currentState,
           ...ps,
@@ -103,6 +105,7 @@ const useStore = create(
           wallTheme: validWalls.includes(ps.wallTheme) ? ps.wallTheme : currentState.wallTheme,
           deskLedTheme: validLeds.includes(ps.deskLedTheme) ? ps.deskLedTheme : currentState.deskLedTheme,
           catTheme: validCats.includes(ps.catTheme) ? ps.catTheme : currentState.catTheme,
+          seasonTheme: validSeasons.includes(ps.seasonTheme) ? ps.seasonTheme : currentState.seasonTheme,
           cabinetKeepsakeFound: Boolean(ps.cabinetKeepsakeFound),
           holoBlueprintUnlocked: Boolean(ps.holoBlueprintUnlocked),
           goldenRigUnlocked: Boolean(ps.goldenRigUnlocked),

@@ -5,10 +5,8 @@
   bottom: 96px;
   right: 24px;
   width: 320px;
-  background: rgba(13, 17, 28, 0.78);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(17, 20, 30, 0.95);
+  border: 1px solid rgba(148, 163, 184, 0.2);
   border-radius: 18px;
   padding: 16px 18px;
   color: #f8fafc;

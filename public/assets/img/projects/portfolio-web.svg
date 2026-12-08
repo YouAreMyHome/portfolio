@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="980" cy="180" r="240" fill="#f59e0b" fill-opacity="0.09"/>
+  <rect x="84" y="68" width="1032" height="539" rx="22" fill="#0b0f19" stroke="#374151" stroke-width="2"/>
+  <rect x="128" y="108" width="210" height="32" rx="16" fill="#f59e0b" fill-opacity="0.16"/>
+  <text x="233" y="129" fill="#fbbf24" font-family="system-ui,sans-serif" font-size="13" font-weight="700" text-anchor="middle">FRAMER MOTION • SEO</text>
+  <text x="128" y="210" fill="#f9fafb" font-family="system-ui,sans-serif" font-size="44" font-weight="800">Personal Portfolio Web</text>
+  <text x="128" y="252" fill="#9ca3af" font-family="system-ui,sans-serif" font-size="18">Responsive Studio Layout • Bilingual Support • Fluid Micro-Interactions</text>
+  <!-- Motion Wave Preview -->
+  <rect x="128" y="294" width="590" height="238" rx="18" fill="#111827" stroke="#1f2937"/>
+  <path d="M168 462 C 258 340, 348 500, 448 368 S 598 440, 678 344" stroke="url(#amber)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="448" cy="368" r="10" fill="#fbbf24"/>
+  <circle cx="678" cy="344" r="10" fill="#fb7185"/>
+  <!-- Mobile Frame Preview -->
+  <rect x="752" y="294" width="320" height="238" rx="18" fill="#111827" stroke="#374151"/>
+  <rect x="780" y="324" width="264" height="38" rx="10" fill="#1f2937"/>
+  <rect x="780" y="378" width="124" height="122" rx="12" fill="#1e293b"/>
+  <rect x="920" y="378" width="124" height="122" rx="12" fill="#1e293b"/>
+  <!-- Stack Pills -->
+  <g font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#e5e7eb">
+    <rect x="128" y="556" width="84" height="28" rx="14" fill="#1f2937"/><text x="170" y="575" text-anchor="middle">React</text>
+    <rect x="224" y="556" width="118" height="28" rx="14" fill="#1f2937"/><text x="283" y="575" text-anchor="middle">Tailwind CSS</text>
+    <rect x="354" y="556" width="132" height="28" rx="14" fill="#1f2937"/><text x="420" y="575" text-anchor="middle">Framer Motion</text>
+    <rect x="498" y="556" width="90" height="28" rx="14" fill="#1f2937"/><text x="543" y="575" text-anchor="middle">Vercel</text>
+  </g>
+</svg>

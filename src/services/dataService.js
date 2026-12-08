@@ -1015,6 +1015,30 @@ export const dataService = {
     eventBus.emit(APP_EVENTS.COMMUNITY_PHOTOS_UPDATED, updated[0])
     return { ok: true, storage: uploadRes.storage, entry: updated[0] }
   },
+
+  async deleteCommunityPhoto(photoId, imageUrl = '') {
+    const isCloudId =
+      photoId !== undefined &&
+      photoId !== null &&
+      !String(photoId).startsWith('photo_') &&
+      Number.isFinite(Number(photoId))
+
+    if (isCloudId && isSupabaseConfigured() && supabase) {
+      try {
+        await supabase.from('community_photos').delete().eq('id', Number(photoId))
+      } catch (e) {
+        console.warn('Supabase deleteCommunityPhoto error:', e)
+      }
+    }
+
+    const current = getStored(STORAGE_KEYS.COMMUNITY_PHOTOS, [])
+    const next = current.filter(
+      (item) => item.id !== photoId && (!imageUrl || item.image_url !== imageUrl)
+    )
+    setStored(STORAGE_KEYS.COMMUNITY_PHOTOS, next)
+    eventBus.emit(APP_EVENTS.COMMUNITY_PHOTOS_UPDATED, { deletedId: photoId })
+    return { ok: true }
+  },
 }
 
 export default dataService

@@ -75,12 +75,15 @@ export default function GuestbookOverlay() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75"
+        style={{ fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif" }}
+      >
         <motion.div
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-slate-900 border-2 border-amber-600/40 rounded-2xl shadow-2xl shadow-amber-950/40 overflow-hidden font-sans text-slate-100"
+          className="relative w-full max-w-3xl max-h-[90vh] flex flex-col bg-[#11141e] border border-amber-500/35 rounded-2xl shadow-2xl overflow-hidden text-slate-100"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 bg-slate-950/80 border-b border-slate-800">

@@ -15,33 +15,40 @@
   max-height: 86vh;
   display: flex;
   flex-direction: column;
-  border-radius: 22px;
-  background: #f8fafc;
-  color: #0f172a;
-  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 20px;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
 
 .journal-modal.dark {
-  background: #0f172a;
-  color: #f1f5f9;
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
 }
 
 .journal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 22px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--studio-border);
+}
+
+.journal-modal.dark .journal-header,
+.journal-modal.dark .journal-tabs,
+.journal-modal.dark .journal-footer,
+.journal-modal.dark .scrapbook-strip {
+  border-color: var(--studio-border-dark);
 }
 
 .journal-tabs {
   display: flex;
   gap: 6px;
-  padding: 12px 22px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  padding: 11px 22px;
+  border-bottom: 1px solid var(--studio-border);
   overflow-x: auto;
 }
 
@@ -50,19 +57,28 @@
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: none;
   background: transparent;
-  color: #64748b;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--studio-muted);
+  font-size: 12.5px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
 }
 
+.journal-modal.dark .journal-tab {
+  color: var(--studio-muted-dark);
+}
+
 .journal-tab.active {
-  background: #4f46e5;
+  background: var(--studio-accent);
   color: #ffffff;
+}
+
+.journal-modal.dark .journal-tab.active {
+  background: var(--studio-accent-dark);
+  color: #11141e;
 }
 
 .journal-body {
@@ -99,18 +115,18 @@
   justify-content: center;
   gap: 6px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 9px;
   border: none;
-  background: rgba(99, 102, 241, 0.14);
-  color: #4f46e5;
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .journal-modal.dark .journal-walk-btn {
-  background: rgba(129, 140, 248, 0.2);
-  color: #a5b4fc;
+  background: var(--studio-accent-dark-soft);
+  color: var(--studio-accent-dark);
 }
 
 .journal-footer {
@@ -118,7 +134,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 22px;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  border-top: 1px solid var(--studio-border);
   font-size: 12px;
 }
 
@@ -129,8 +145,12 @@
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 22px;
-  background: rgba(99, 102, 241, 0.06);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  background: var(--studio-surface-subtle);
+  border-bottom: 1px solid var(--studio-border);
+}
+
+.journal-modal.dark .scrapbook-strip {
+  background: var(--studio-surface-dark-subtle);
 }
 
 .scrapbook-pill {

@@ -1,45 +1,45 @@
 .room-minimap-wrap {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 20px;
+  bottom: 20px;
   z-index: 49;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px;
+  padding: 9px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   contain: layout style;
   user-select: none;
 }
 
 .room-minimap-wrap.dark {
-  background: rgba(15, 23, 42, 0.92);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+  background: var(--studio-surface-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .room-minimap-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #475569;
+  color: var(--studio-muted);
 }
 
 .room-minimap-wrap.dark .room-minimap-header {
-  color: #94a3b8;
+  color: var(--studio-muted-dark);
 }
 
 .room-minimap-canvas {
-  width: 152px;
-  height: 152px;
+  width: 148px;
+  height: 148px;
   border-radius: 10px;
   cursor: crosshair;
   display: block;
@@ -48,11 +48,11 @@
 .room-minimap-hint {
   font-size: 10px;
   text-align: center;
-  color: #64748b;
+  color: var(--studio-muted);
 }
 
 .room-minimap-wrap.dark .room-minimap-hint {
-  color: #94a3b8;
+  color: var(--studio-muted-dark);
 }
 
 @media (max-width: 768px) {

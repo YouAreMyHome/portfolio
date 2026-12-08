@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useRef, useLayoutEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
 import * as THREE from 'three'
@@ -13,9 +13,44 @@ const cabinetWoodMaps = texturePool.getFurnitureWoodMaps()
  * Tinh xảo với vật liệu gỗ sồi PBR, phụ kiện bình gốm khuynh diệp, khay đá và nến thơm
  */
 // ── Flyweight Assets cho Tủ Fluted Tambour Credenza ──
+const _cabDummy = new THREE.Object3D()
+const _cabColor = new THREE.Color()
 const tambourSlatGeo = new THREE.BoxGeometry(0.028, 0.225, 0.008)
-const tambourSlatMatA = new THREE.MeshStandardMaterial({ color: '#b8895b', roughness: 0.6 })
-const tambourSlatMatB = new THREE.MeshStandardMaterial({ color: '#c99b6c', roughness: 0.6 })
+const tambourInstancedMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 })
+const handlePinGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.015, 8)
+const eucalyptusLeafGeo = new THREE.CircleGeometry(0.022, 10)
+const eucalyptusStemMat = new THREE.MeshStandardMaterial({ color: '#3c4e3f', roughness: 0.7 })
+const eucalyptusLeafMats = ['#4a6b57', '#5c7f6b', '#6e8f7c'].map(
+  (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.65, side: THREE.DoubleSide })
+)
+
+function DrawerTambourSlats() {
+  const meshRef = useRef()
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current
+    if (!mesh) return
+    for (let s = 0; s < 17; s++) {
+      _cabDummy.position.set(-0.38 + s * 0.0475, 0, 0.009)
+      _cabDummy.rotation.set(0, 0, 0)
+      _cabDummy.scale.set(1, 1, 1)
+      _cabDummy.updateMatrix()
+      mesh.setMatrixAt(s, _cabDummy.matrix)
+      _cabColor.set(s % 2 === 0 ? '#b8895b' : '#c99b6c')
+      mesh.setColorAt(s, _cabColor)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [])
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[tambourSlatGeo, tambourInstancedMat, 17]}
+      frustumCulled={false}
+    />
+  )
+}
 const cabinetLegGeo = new THREE.CylinderGeometry(0.016, 0.026, 0.14, 10)
 const cabinetFerruleGeo = new THREE.CylinderGeometry(0.023, 0.026, 0.035, 10)
 const cabinetLegMat = new THREE.MeshStandardMaterial({ color: '#8a623c', roughness: 0.6 })
@@ -37,6 +72,52 @@ const cassetteGoldMat = new THREE.MeshStandardMaterial({
 const cassetteReelMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 })
 const noteGeo = new THREE.BoxGeometry(0.11, 0.006, 0.14)
 const noteMat = new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.8 })
+const candleFlameOuterGeo = new THREE.ConeGeometry(0.0065, 0.019, 8)
+const candleFlameCoreGeo = new THREE.ConeGeometry(0.0034, 0.011, 8)
+const candleHaloGeo = new THREE.SphereGeometry(0.02, 10, 10)
+const candleFlameOuterMat = new THREE.MeshBasicMaterial({
+  color: '#fb923c',
+  transparent: true,
+  opacity: 0.92,
+  toneMapped: false,
+})
+const candleFlameCoreMat = new THREE.MeshBasicMaterial({
+  color: '#fffbeb',
+  toneMapped: false,
+})
+const candleHaloMat = new THREE.MeshBasicMaterial({
+  color: '#fde68a',
+  transparent: true,
+  opacity: 0.22,
+  depthWrite: false,
+})
+
+function CandleFlame() {
+  const flameRef = useRef()
+  const isNightMode = useStore((state) => state.isNightMode)
+  const lightingPreset = useStore((state) => state.lightingPreset)
+  const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
+  const isLit = activePreset !== 'morning'
+
+  useFrame(({ clock }) => {
+    if (!isLit || !flameRef.current) return
+    const t = clock.elapsedTime
+    const flicker = 0.88 + Math.sin(t * 11.4) * 0.11 + Math.sin(t * 23.1) * 0.06
+    flameRef.current.scale.set(0.95 + Math.sin(t * 8.2) * 0.08, flicker, 0.95)
+    flameRef.current.rotation.z = Math.sin(t * 6.8) * 0.09
+    flameRef.current.rotation.x = Math.cos(t * 5.9) * 0.06
+  })
+
+  if (!isLit) return null
+
+  return (
+    <group ref={flameRef} position={[0.05, 0.078, 0.02]}>
+      <mesh geometry={candleFlameOuterGeo} material={candleFlameOuterMat} />
+      <mesh position={[0, -0.002, 0]} geometry={candleFlameCoreGeo} material={candleFlameCoreMat} />
+      <mesh geometry={candleHaloGeo} material={candleHaloMat} />
+    </group>
+  )
+}
 
 function Cabinet() {
   const oakColor = '#b38455'
@@ -179,15 +260,8 @@ function Cabinet() {
             <meshStandardMaterial color={cabinetDrawerOpen[i] ? '#cca073' : '#c29465'} roughness={0.65} />
           </RoundedBox>
 
-          {/* Các rãnh nan gỗ dọc (Tambour Slats - Flyweight Shared Mesh) */}
-          {[...Array(17)].map((_, s) => (
-            <mesh
-              key={s}
-              position={[-0.38 + s * 0.0475, 0, 0.009]}
-              geometry={tambourSlatGeo}
-              material={s % 2 === 0 ? tambourSlatMatA : tambourSlatMatB}
-            />
-          ))}
+          {/* Các rãnh nan gỗ dọc (Instanced Tambour Slats - 1 Draw Call per Drawer) */}
+          <DrawerTambourSlats />
 
           {/* Tay nắm thanh đồng thau dài sang trọng (Brushed Brass Bar Pull) */}
           <group position={[0, 0, 0.024]}>
@@ -196,10 +270,13 @@ function Cabinet() {
             </RoundedBox>
             {/* 2 chốt chân gắn tay nắm */}
             {[-0.08, 0.08].map((px, idx) => (
-              <mesh key={idx} position={[px, 0, -0.008]}>
-                <cylinderGeometry args={[0.005, 0.005, 0.015, 8]} rotation={[Math.PI / 2, 0, 0]} />
-                <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.22} />
-              </mesh>
+              <mesh
+                key={idx}
+                position={[px, 0, -0.008]}
+                rotation={[Math.PI / 2, 0, 0]}
+                geometry={handlePinGeo}
+                material={cabinetBrassMat}
+              />
             ))}
           </group>
         </group>
@@ -221,15 +298,14 @@ function Cabinet() {
           </mesh>
           {/* Cành cắm hoa */}
           {[
-            { rot: [0.2, 0, -0.2], h: 0.22, leafColor: '#4a6b57' },
-            { rot: [-0.1, 0.3, 0.15], h: 0.26, leafColor: '#5c7f6b' },
-            { rot: [0.05, -0.4, 0.28], h: 0.19, leafColor: '#6e8f7c' },
+            { rot: [0.2, 0, -0.2], h: 0.22, matIdx: 0 },
+            { rot: [-0.1, 0.3, 0.15], h: 0.26, matIdx: 1 },
+            { rot: [0.05, -0.4, 0.28], h: 0.19, matIdx: 2 },
           ].map((stem, idx) => (
             <group key={idx} position={[0, 0.14, 0]} rotation={stem.rot}>
               {/* Nhánh cây */}
-              <mesh position={[0, stem.h / 2, 0]}>
+              <mesh position={[0, stem.h / 2, 0]} material={eucalyptusStemMat}>
                 <cylinderGeometry args={[0.003, 0.003, stem.h, 6]} />
-                <meshStandardMaterial color="#3c4e3f" roughness={0.7} />
               </mesh>
               {/* Các phiến lá tròn dẹt đặc trưng của bạch đàn */}
               {[0.06, 0.11, 0.16, 0.21].map((ly, lidx) => (
@@ -237,11 +313,10 @@ function Cabinet() {
                   key={lidx}
                   position={[0, ly, 0.015]}
                   rotation={[0.3, lidx * 0.8, 0.2]}
+                  geometry={eucalyptusLeafGeo}
+                  material={eucalyptusLeafMats[stem.matIdx]}
                   castShadow
-                >
-                  <circleGeometry args={[0.022, 10]} />
-                  <meshStandardMaterial color={stem.leafColor} roughness={0.65} side={2} />
-                </mesh>
+                />
               ))}
             </group>
           ))}
@@ -284,8 +359,8 @@ function Cabinet() {
             <meshStandardMaterial color="#fdfbf7" roughness={0.8} />
           </mesh>
           {/* Sáp nến bên trong */}
-          <mesh position={[0.05, 0.055, 0.02]}>
-            <circleGeometry args={[0.024, 12]} rotation={[-Math.PI / 2, 0, 0]} />
+          <mesh position={[0.05, 0.055, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.024, 12]} />
             <meshStandardMaterial color="#fef3c7" roughness={0.4} />
           </mesh>
           {/* Bấc nến */}
@@ -293,6 +368,7 @@ function Cabinet() {
             <cylinderGeometry args={[0.0015, 0.0015, 0.015, 6]} />
             <meshBasicMaterial color="#111" />
           </mesh>
+          <CandleFlame />
         </group>
 
         {/* C. Khung tranh kỷ niệm mặt kính phản chiếu (Framed Art) */}

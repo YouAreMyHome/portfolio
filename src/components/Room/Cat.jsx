@@ -205,7 +205,30 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
           playerState.yarnPos.z >= RUG_ZONE.minZ - 0.1 &&
           playerState.yarnPos.z <= RUG_ZONE.maxZ + 0.1
 
-        if (playerState.yarnSpeed > 0.25 && yarnInRug) {
+        let targetCatY = homePosition[1]
+
+        if (storeState.catLaserMode && playerState.laserActive) {
+          aiStateRef.current = 'chase'
+          awakeTimerRef.current = Math.max(awakeTimerRef.current, 16)
+          if (!isAwake) setIsAwake(true)
+
+          const tx = clampRugX(playerState.laserPos.x)
+          const tz = clampRugZ(playerState.laserPos.z)
+          const dx = tx - catPos.x
+          const dz = tz - catPos.z
+          const dist = Math.hypot(dx, dz)
+          if (dist > 0.14) {
+            const step = Math.min(dist, 1.45 * dt)
+            catPos.x += (dx / dist) * step
+            catPos.z += (dz / dist) * step
+            trotPhaseRef.current = (trotPhaseRef.current + step * 17) % (Math.PI * 2)
+            desiredYaw = Math.atan2(dx, dz)
+            isTrotting = true
+          } else {
+            if (dist > 0.02) desiredYaw = Math.atan2(dx, dz)
+            targetCatY = homePosition[1] + Math.abs(Math.sin(t * 10)) * 0.08
+          }
+        } else if (playerState.yarnSpeed > 0.25 && yarnInRug) {
           aiStateRef.current = 'chase'
           awakeTimerRef.current = Math.max(awakeTimerRef.current, 14)
           if (!isAwake) setIsAwake(true)
@@ -270,7 +293,7 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
           }
         }
 
-        catPos.y = homePosition[1]
+        catPos.y = targetCatY
       }
 
       let yawDiff = (desiredYaw - moverRef.current.rotation.y) % (Math.PI * 2)

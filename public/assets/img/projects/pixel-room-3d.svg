@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="675" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2ece2"/>
+      <stop offset="100%" stop-color="#e4d9c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <!-- Warm Isometric Room Cube Illustration -->
+  <g transform="translate(820, 338)">
+    <!-- Plinth Shadow -->
+    <polygon points="0,190 250,60 0,-70 -250,60" fill="#26201a" fill-opacity="0.1"/>
+    <!-- Left Wall -->
+    <polygon points="-220,-90 0,-210 0,20 -220,140" fill="#e6dccd" stroke="#b4532a" stroke-opacity="0.25" stroke-width="2"/>
+    <!-- Right Wall -->
+    <polygon points="0,-210 220,-90 220,140 0,20" fill="#efe6d8" stroke="#b4532a" stroke-opacity="0.25" stroke-width="2"/>
+    <!-- Oak Floor -->
+    <polygon points="-220,140 0,20 220,140 0,260" fill="#8b5a34"/>
+    <!-- Center Rug -->
+    <polygon points="-90,145 0,98 90,145 0,192" fill="#c26344"/>
+    <!-- Window Glow on Right Wall -->
+    <polygon points="48,-135 128,-90 128,-12 48,-58" fill="#7dd3fc" stroke="#ffffff" stroke-width="4"/>
+    <!-- Dual Monitor Glow on Desk -->
+    <polygon points="-145,-15 -72,-55 -72,-12 -145,28" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+    <polygon points="-64,-58 8,-96 8,-52 -64,-14" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  </g>
+  <!-- Editorial Title Block -->
+  <rect x="86" y="136" width="214" height="32" rx="16" fill="#b4532a" fill-opacity="0.14"/>
+  <text x="193" y="157" fill="#b4532a" font-family="system-ui,sans-serif" font-size="13" font-weight="800" text-anchor="middle">INTERACTIVE 3D WEBGL</text>
+  <text x="86" y="232" fill="#26201a" font-family="system-ui,sans-serif" font-size="48" font-weight="800">The Dev&apos;s</text>
+  <text x="86" y="288" fill="#26201a" font-family="system-ui,sans-serif" font-size="48" font-weight="800">Pixel Room</text>
+  <text x="86" y="336" fill="#786a5c" font-family="system-ui,sans-serif" font-size="18">Isometric 3D Studio • 5 Arcade TV Games • Quick-CV 2D •</text>
+  <text x="86" y="364" fill="#786a5c" font-family="system-ui,sans-serif" font-size="18">AI Companion • Real-time Multiplayer • 60 FPS Instancing</text>
+  <!-- Feature Pills -->
+  <g font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#26201a">
+    <rect x="86" y="418" width="98" height="32" rx="16" fill="#fcf9f4" stroke="#d8c9b8"/><text x="135" y="439" text-anchor="middle">Three.js</text>
+    <rect x="196" y="418" width="84" height="32" rx="16" fill="#fcf9f4" stroke="#d8c9b8"/><text x="238" y="439" text-anchor="middle">R3F v8</text>
+    <rect x="292" y="418" width="98" height="32" rx="16" fill="#fcf9f4" stroke="#d8c9b8"/><text x="341" y="439" text-anchor="middle">Zustand</text>
+    <rect x="402" y="418" width="110" height="32" rx="16" fill="#fcf9f4" stroke="#d8c9b8"/><text x="457" y="439" text-anchor="middle">Supabase</text>
+  </g>
+</svg>

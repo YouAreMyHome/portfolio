@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --import ./tests/register.mjs --test tests/*.test.js",
+    "check": "npm run lint && npm test && npm run build",
     "preview": "vite preview",
     "deploy": "npm run build && gh-pages -d dist",
     "analyze": "vite build --mode analyze"

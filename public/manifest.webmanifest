@@ -1,0 +1,32 @@
+{
+  "name": "Nghia's Room — 3D Pixel Portfolio",
+  "short_name": "Pixel Room",
+  "description": "Interactive 3D isometric pixel developer room portfolio & mini-games experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "/assets/img/my_logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/img/my_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick-CV 2D (Print PDF)",
+      "short_name": "Quick-CV",
+      "description": "Open the printable 2D resume view directly",
+      "url": "/?cv=1"
+    }
+  ]
+}

@@ -11,6 +11,9 @@ import {
   Video,
   Palette,
   Layers,
+  Crosshair,
+  Bot,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
@@ -58,9 +61,22 @@ function GameHUD({ isTouchDevice = false }) {
   const holoBlueprintUnlocked = useStore((state) => state.holoBlueprintUnlocked)
   const holoBlueprintOn = useStore((state) => state.holoBlueprintOn)
   const toggleHoloBlueprint = useStore((state) => state.toggleHoloBlueprint)
+  const catLaserMode = useStore((state) => state.catLaserMode)
+  const toggleCatLaserMode = useStore((state) => state.toggleCatLaserMode)
+  const showAICompanion = useStore((state) => state.showAICompanion)
+  const toggleAICompanion = useStore((state) => state.toggleAICompanion)
+  const showSocialPanel = useStore((state) => state.showSocialPanel)
 
   const [selectedOrbId, setSelectedOrbId] = useState(null)
   const [showLegend, setShowLegend] = useState(true)
+  const [toolsOpen, setToolsOpen] = useState(false)
+
+  // Close secondary tools drawer if another floating studio panel opens
+  useEffect(() => {
+    if (showCustomizer || showAICompanion || showSocialPanel) {
+      setToolsOpen(false)
+    }
+  }, [showCustomizer, showAICompanion, showSocialPanel])
 
   // Auto-dismiss poetic story whisper after 4.5s
   useEffect(() => {
@@ -99,6 +115,7 @@ function GameHUD({ isTouchDevice = false }) {
 
   const nextChapter = STORY_CHAPTERS.find((c) => !collectedShards.includes(c.id))
   const inspectedChapter = STORY_CHAPTERS.find((c) => c.id === selectedOrbId) || null
+  const anyFloatingOpen = showSocialPanel || showCustomizer || showAICompanion || toolsOpen
 
   const handleRadar = () => {
     triggerRadarPulse()
@@ -127,43 +144,86 @@ function GameHUD({ isTouchDevice = false }) {
 
   return (
     <>
-      {/* Top-Left Explorer Card */}
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => openJournal('codex')}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') openJournal('codex')
-        }}
-        className={`game-explorer-card ${isDark ? 'dark' : ''}`}
-        title={t('game.hud.open_journal')}
-      >
-        <div className="game-card-top">
-          <span className="game-card-title">{t('hud.title')}</span>
-          <span className="game-rank-pill">
-            <span>{rank.badge}</span>
-            <span>{t(`game.ranks.${rank.id}`)}</span>
-          </span>
+      {/* Top-Left Explorer Card + Integrated Story Constellation */}
+      <div className="game-top-left-stack">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => openJournal('codex')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') openJournal('codex')
+          }}
+          className={`game-explorer-card ${isDark ? 'dark' : ''}`}
+          title={t('game.hud.open_journal')}
+        >
+          <div className="game-card-top">
+            <span className="game-card-title">{t('hud.title')}</span>
+            <span className="game-rank-pill">
+              <span>{rank.badge}</span>
+              <span>{t(`game.ranks.${rank.id}`)}</span>
+            </span>
+          </div>
+
+          <div className="game-stats-row">
+            <span className="game-stat-chip">
+              🧭 {discoveredIds.length}/{ROOM_LANDMARKS.length}
+            </span>
+            <span className="game-stat-chip">
+              💎 {collectedIds.length}/{HIDDEN_COLLECTIBLES.length}
+            </span>
+            <div
+              className="game-story-orbs-inline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {STORY_CHAPTERS.map((ch) => {
+                const isCollected = collectedShards.includes(ch.id)
+                const isAwakened = awakenedShards.includes(ch.id)
+                const isNext = nextChapter?.id === ch.id
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    className={`game-orb-btn ${isCollected ? 'collected' : ''} ${isNext || isAwakened ? 'active' : ''}`}
+                    style={{
+                      borderColor: isCollected || isAwakened || isNext ? ch.color : undefined,
+                      boxShadow: isCollected || isAwakened ? `0 0 8px ${ch.color}` : undefined,
+                    }}
+                    onClick={() => {
+                      emitSound('click')
+                      setSelectedOrbId((prev) => (prev === ch.id ? null : ch.id))
+                    }}
+                    title={`${t(`game.story.chapters.${ch.id}.title`)} (${ch.formula})`}
+                  >
+                    {ch.emoji}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="game-xp-bar-wrap">
+            <div className="game-xp-bar-fill" style={{ width: `${xpProgress}%` }} />
+          </div>
         </div>
 
-        <div className="game-stats-row">
-          <span className="game-stat-chip">
-            🧭 {discoveredIds.length}/{ROOM_LANDMARKS.length}
-          </span>
-          <span className="game-stat-chip">
-            💎 {collectedIds.length}/{HIDDEN_COLLECTIBLES.length}
-          </span>
-          <span className="game-stat-chip">
-            ✦ {collectedShards.length}/{STORY_CHAPTERS.length}
-          </span>
-        </div>
-
-        <div className="game-xp-bar-wrap">
-          <div className="game-xp-bar-fill" style={{ width: `${xpProgress}%` }} />
-        </div>
+        {inspectedChapter && (
+          <div className={`game-formula-popover ${isDark ? 'dark' : ''}`}>
+            <span>{t(`game.story.chapters.${inspectedChapter.id}.title`)}</span>
+            <span className="game-formula-code">{inspectedChapter.formula} → ✦</span>
+            {!collectedShards.includes(inspectedChapter.id) && (
+              <button
+                type="button"
+                className="game-formula-go"
+                onClick={() => handleFollowFirefly(inspectedChapter)}
+              >
+                {t('game.story.follow_firefly')}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Top-Center Mode Switcher & 4-Orb Story Constellation */}
+      {/* Top-Center Slim Mode Switcher (Room Apex Stays Unblocked) */}
       <div className="game-center-stack">
         <div className={`game-mode-switcher ${isDark ? 'dark' : ''}`}>
           <button
@@ -191,94 +251,18 @@ function GameHUD({ isTouchDevice = false }) {
             <span>{t('game.modes.diorama')}</span>
           </button>
         </div>
-
-        <div className={`game-story-orbs ${isDark ? 'dark' : ''}`}>
-          {STORY_CHAPTERS.map((ch) => {
-            const isCollected = collectedShards.includes(ch.id)
-            const isAwakened = awakenedShards.includes(ch.id)
-            const isNext = nextChapter?.id === ch.id
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                className={`game-orb-btn ${isCollected ? 'collected' : ''} ${isNext || isAwakened ? 'active' : ''}`}
-                style={{
-                  borderColor: isCollected || isAwakened || isNext ? ch.color : undefined,
-                  boxShadow: isCollected || isAwakened ? `0 0 10px ${ch.color}` : undefined,
-                }}
-                onClick={() => {
-                  emitSound('click')
-                  setSelectedOrbId((prev) => (prev === ch.id ? null : ch.id))
-                }}
-                title={`${t(`game.story.chapters.${ch.id}.title`)} (${ch.formula})`}
-              >
-                {ch.emoji}
-              </button>
-            )
-          })}
-        </div>
-
-        {inspectedChapter && (
-          <div className="game-formula-popover">
-            <span>{t(`game.story.chapters.${inspectedChapter.id}.title`)}</span>
-            <span style={{ color: inspectedChapter.color }}>{inspectedChapter.formula} → ✦</span>
-            {!collectedShards.includes(inspectedChapter.id) && (
-              <button
-                type="button"
-                className="game-formula-go"
-                onClick={() => handleFollowFirefly(inspectedChapter)}
-              >
-                {t('game.story.follow_firefly')}
-              </button>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Right Action Dock */}
+      {/* Right Unified Studio Capsule (4 Core Actions + Tools Drawer) */}
       <div className={`game-action-dock ${isDark ? 'dark' : ''}`}>
-        {gameMode === 'explore' && (
-          <button
-            type="button"
-            className="game-dock-btn"
-            onClick={handleRadar}
-            title={t('game.hud.radar_hint')}
-          >
-            <Radar size={18} />
-            {!isTouchDevice && <span className="game-dock-key">Q</span>}
-          </button>
-        )}
-
-        {gameMode === 'explore' && (
-          <button
-            type="button"
-            className={`game-dock-btn ${cameraMode === 'follow' ? 'active' : ''}`}
-            onClick={toggleCameraMode}
-            title={t(`game.hud.cam_${cameraMode}`)}
-          >
-            <Video size={18} />
-            {!isTouchDevice && <span className="game-dock-key">Tab</span>}
-          </button>
-        )}
-
         <button
           type="button"
           className="game-dock-btn"
           onClick={() => openJournal('codex')}
           title={t('game.hud.open_journal')}
         >
-          <BookMarked size={18} />
+          <BookMarked size={17} />
           {!isTouchDevice && <span className="game-dock-key">J</span>}
-        </button>
-
-        <button
-          type="button"
-          className={`game-dock-btn ${showMinimap ? 'active' : ''}`}
-          onClick={toggleMinimap}
-          title={t('game.hud.toggle_minimap')}
-        >
-          <MapIcon size={18} />
-          {!isTouchDevice && <span className="game-dock-key">M</span>}
         </button>
 
         <button
@@ -287,7 +271,16 @@ function GameHUD({ isTouchDevice = false }) {
           onClick={toggleCustomizer}
           title={t('game.hud.customizer')}
         >
-          <Palette size={18} />
+          <Palette size={17} />
+        </button>
+
+        <button
+          type="button"
+          className={`game-dock-btn ${showAICompanion ? 'active' : ''}`}
+          onClick={toggleAICompanion}
+          title={t('game.hud.ai_companion')}
+        >
+          <Bot size={17} />
         </button>
 
         <button
@@ -296,31 +289,97 @@ function GameHUD({ isTouchDevice = false }) {
           onClick={openPhotoMode}
           title={t('game.hud.photo_mode')}
         >
-          <Camera size={18} />
+          <Camera size={17} />
         </button>
 
-        {crownUnlocked && (
-          <button
-            type="button"
-            className={`game-dock-btn ${crownEquipped ? 'active' : ''}`}
-            onClick={toggleCrown}
-            title={t('game.hud.toggle_crown')}
-          >
-            <Crown size={18} />
-          </button>
-        )}
+        <span className="game-dock-sep" />
 
-        {holoBlueprintUnlocked && (
+        <button
+          type="button"
+          className={`game-dock-btn ${toolsOpen ? 'active' : ''}`}
+          onClick={() => {
+            emitSound('click')
+            setToolsOpen((prev) => !prev)
+          }}
+          title={t('game.hud.more_tools')}
+        >
+          <SlidersHorizontal size={17} />
+        </button>
+      </div>
+
+      {/* Expandable Secondary Tools Drawer */}
+      {toolsOpen && (
+        <div className={`game-tools-drawer ${isDark ? 'dark' : ''}`}>
+          <div className="game-tools-title">{t('game.hud.more_tools')}</div>
+
+          {gameMode === 'explore' && (
+            <button
+              type="button"
+              className="game-tool-row"
+              onClick={handleRadar}
+            >
+              <Radar size={15} />
+              <span className="game-tool-label">{t('game.hud.radar_hint')}</span>
+              {!isTouchDevice && <kbd className="game-kbd">Q</kbd>}
+            </button>
+          )}
+
+          {gameMode === 'explore' && (
+            <button
+              type="button"
+              className={`game-tool-row ${cameraMode === 'follow' ? 'active' : ''}`}
+              onClick={toggleCameraMode}
+            >
+              <Video size={15} />
+              <span className="game-tool-label">{t(`game.hud.cam_${cameraMode}`)}</span>
+              {!isTouchDevice && <kbd className="game-kbd">Tab</kbd>}
+            </button>
+          )}
+
           <button
             type="button"
-            className={`game-dock-btn ${holoBlueprintOn ? 'active' : ''}`}
-            onClick={toggleHoloBlueprint}
-            title={t('game.hud.holo_blueprint')}
+            className={`game-tool-row ${showMinimap ? 'active' : ''}`}
+            onClick={toggleMinimap}
           >
-            <Layers size={18} />
+            <MapIcon size={15} />
+            <span className="game-tool-label">{t('game.hud.toggle_minimap')}</span>
+            {!isTouchDevice && <kbd className="game-kbd">M</kbd>}
           </button>
-        )}
-      </div>
+
+          {gameMode === 'explore' && (
+            <button
+              type="button"
+              className={`game-tool-row ${catLaserMode ? 'active' : ''}`}
+              onClick={toggleCatLaserMode}
+            >
+              <Crosshair size={15} />
+              <span className="game-tool-label">{t('game.hud.cat_laser')}</span>
+            </button>
+          )}
+
+          {crownUnlocked && (
+            <button
+              type="button"
+              className={`game-tool-row ${crownEquipped ? 'active' : ''}`}
+              onClick={toggleCrown}
+            >
+              <Crown size={15} />
+              <span className="game-tool-label">{t('game.hud.toggle_crown')}</span>
+            </button>
+          )}
+
+          {holoBlueprintUnlocked && (
+            <button
+              type="button"
+              className={`game-tool-row ${holoBlueprintOn ? 'active' : ''}`}
+              onClick={toggleHoloBlueprint}
+            >
+              <Layers size={15} />
+              <span className="game-tool-label">{t('game.hud.holo_blueprint')}</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Fleeting Poetic Story Whisper */}
       {storyWhisper && (
@@ -330,8 +389,8 @@ function GameHUD({ isTouchDevice = false }) {
         </div>
       )}
 
-      {/* Desktop Controls Legend (auto-fades once player starts moving) */}
-      {!isTouchDevice && gameMode === 'explore' && showLegend && (
+      {/* Bottom-Center Controls Legend (Auto-hides on move or open floating panel) */}
+      {!isTouchDevice && gameMode === 'explore' && showLegend && !anyFloatingOpen && (
         <div className={`game-controls-legend ${isDark ? 'dark' : ''}`}>
           <span>
             <span className="game-kbd">WASD</span> {t('game.hud.ctrl_move')}

@@ -13,6 +13,8 @@ import {
   CloudLightning,
   Sparkles,
   Zap,
+  FileText,
+  Search,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
@@ -39,6 +41,11 @@ function HUD({ isTouchDevice = false }) {
   const graphicsMode = useStore((state) => state.graphicsMode)
   const toggleGraphicsMode = useStore((state) => state.toggleGraphicsMode)
   const auroraUnlocked = useStore((state) => state.auroraUnlocked)
+  const gameMode = useStore((state) => state.gameMode)
+  const openQuickCV = useStore((state) => state.openQuickCV)
+  const showQuickCV = useStore((state) => state.showQuickCV)
+  const openCommandPalette = useStore((state) => state.openCommandPalette)
+  const showCommandPalette = useStore((state) => state.showCommandPalette)
 
   const { isMuted, toggleMute } = useSoundStore()
   const { playHover, playClick } = useSounds()
@@ -169,97 +176,127 @@ function HUD({ isTouchDevice = false }) {
         </div>
       )}
 
-      {/* Top-right controls — clean & minimal */}
+      {/* Top-right unified Studio capsule */}
       <div className={`hud-controls ${isDark ? 'dark' : ''}`}>
-        {/* Graphics Quality Toggle (Smooth 60 FPS vs High Bloom) */}
-        <button
-          className={`hud-btn ${graphicsMode === 'high' ? 'active' : ''}`}
-          onClick={toggleGraphicsMode}
-          title={t(`game.hud.gfx_${graphicsMode}`)}
-          aria-label="Toggle graphics quality"
-        >
-          {graphicsMode === 'high' ? <Sparkles size={15} /> : <Zap size={15} />}
-        </button>
-
-        {/* Ambient Soundscape toggle */}
-        <button
-          className={`hud-btn ${ambientAudioOn ? 'active' : ''}`}
-          onClick={() => {
-            resumeAudioContext()
-            toggleAmbientAudio()
-          }}
-          title={t('game.hud.ambient_audio')}
-          aria-label="Toggle ambient audio"
-        >
-          <CloudLightning size={15} />
-        </button>
-        {/* Ambient Preset Picker */}
-        <div className="hud-preset-wrapper" ref={presetRef}>
+        <div className="hud-pill-group">
+          {/* Quick-CV 2D Mode (1-click for recruiters) */}
           <button
-            className={`hud-btn hud-preset-trigger ${presetOpen ? 'active' : ''}`}
-            onClick={() => {
-              playClick()
-              setPresetOpen(!presetOpen)
-            }}
-            aria-label="Change lighting"
-            title={currentPreset.label}
+            className={`hud-btn hud-cv-btn ${showQuickCV ? 'active' : ''}`}
+            onClick={openQuickCV}
+            title={t('game.quickcv.hud_tooltip')}
+            aria-label={t('game.quickcv.title')}
           >
-            <currentPreset.icon size={16} />
-            <ChevronDown size={12} className={`hud-chevron ${presetOpen ? 'open' : ''}`} />
+            <FileText size={14} />
+            <span>CV</span>
           </button>
 
-          {presetOpen && (
-            <div className="hud-preset-dropdown">
-              {presetList.map((p) => {
-                const Icon = p.icon
-                const isActive = activePreset === p.id
-                return (
-                  <button
-                    key={p.id}
-                    className={`hud-preset-item ${isActive ? 'active' : ''}`}
-                    onClick={() => {
-                      playClick()
-                      setLightingPreset(p.id)
-                      setPresetOpen(false)
-                    }}
-                  >
-                    <Icon size={14} />
-                    <span>{p.label}</span>
-                    {isActive && <span className="hud-preset-check">✓</span>}
-                  </button>
-                )
-              })}
-            </div>
-          )}
+          {/* Command Palette (Ctrl+K) */}
+          <button
+            className={`hud-btn hud-cmd-btn ${showCommandPalette ? 'active' : ''}`}
+            onClick={openCommandPalette}
+            title={t('game.palette.hud_tooltip')}
+            aria-label={t('game.palette.aria_label')}
+          >
+            <Search size={14} />
+            <kbd className="hud-kbd">Ctrl K</kbd>
+          </button>
+
+          <span className="hud-divider" />
+
+          {/* Graphics Quality Toggle (Smooth 60 FPS vs High Bloom) */}
+          <button
+            className={`hud-btn ${graphicsMode === 'high' ? 'active' : ''}`}
+            onClick={toggleGraphicsMode}
+            title={t(`game.hud.gfx_${graphicsMode}`)}
+            aria-label="Toggle graphics quality"
+          >
+            {graphicsMode === 'high' ? <Sparkles size={15} /> : <Zap size={15} />}
+          </button>
+
+          {/* Ambient Soundscape toggle */}
+          <button
+            className={`hud-btn ${ambientAudioOn ? 'active' : ''}`}
+            onClick={() => {
+              resumeAudioContext()
+              toggleAmbientAudio()
+            }}
+            title={t('game.hud.ambient_audio')}
+            aria-label="Toggle ambient audio"
+          >
+            <CloudLightning size={15} />
+          </button>
+
+          <span className="hud-divider" />
+
+          {/* Ambient Preset Picker */}
+          <div className="hud-preset-wrapper" ref={presetRef}>
+            <button
+              className={`hud-btn hud-preset-trigger ${presetOpen ? 'active' : ''}`}
+              onClick={() => {
+                playClick()
+                setPresetOpen(!presetOpen)
+              }}
+              aria-label="Change lighting"
+              title={currentPreset.label}
+            >
+              <currentPreset.icon size={15} />
+              <ChevronDown size={11} className={`hud-chevron ${presetOpen ? 'open' : ''}`} />
+            </button>
+
+            {presetOpen && (
+              <div className="hud-preset-dropdown">
+                {presetList.map((p) => {
+                  const Icon = p.icon
+                  const isActive = activePreset === p.id
+                  return (
+                    <button
+                      key={p.id}
+                      className={`hud-preset-item ${isActive ? 'active' : ''}`}
+                      onClick={() => {
+                        playClick()
+                        setLightingPreset(p.id)
+                        setPresetOpen(false)
+                      }}
+                    >
+                      <Icon size={14} />
+                      <span>{p.label}</span>
+                      {isActive && <span className="hud-preset-check">✓</span>}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+
+          <span className="hud-divider" />
+
+          {/* Language toggle */}
+          <button
+            className="hud-btn hud-lang"
+            onClick={toggleLanguage}
+            title={isVI ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
+            aria-label="Toggle language"
+          >
+            <span className="hud-lang-code">{isVI ? 'VI' : 'EN'}</span>
+          </button>
+
+          {/* Sound toggle */}
+          <button
+            className="hud-btn hud-sound"
+            onClick={() => {
+              playClick()
+              toggleMute()
+            }}
+            title={isMuted ? t('hud.sound.on') : t('hud.sound.off')}
+            aria-label="Toggle sound"
+          >
+            {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          </button>
         </div>
-
-        {/* Language toggle */}
-        <button
-          className="hud-btn hud-lang"
-          onClick={toggleLanguage}
-          title={isVI ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
-          aria-label="Toggle language"
-        >
-          <span className="hud-lang-flag">{isVI ? '🇻🇳' : '🇬🇧'}</span>
-          <span className="hud-lang-code">{isVI ? 'VI' : 'EN'}</span>
-        </button>
-
-        {/* Sound toggle */}
-        <button
-          className="hud-btn hud-sound"
-          onClick={() => {
-            playClick()
-            toggleMute()
-          }}
-          title={isMuted ? t('hud.sound.on') : t('hud.sound.off')}
-          aria-label="Toggle sound"
-        >
-          {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-        </button>
       </div>
 
-      {/* Bottom-left instructions — desktop only, auto-fades */}
-      {!isTouchDevice && showHints && (
+      {/* Bottom-left instructions — desktop non-explore fallback, auto-fades */}
+      {!isTouchDevice && showHints && gameMode !== 'explore' && (
         <div className={`hud-hints ${isDark ? 'dark' : ''} ${hintsFaded ? 'fade-out' : ''}`}>
           <div className="hud-hint">
             <Move size={12} />

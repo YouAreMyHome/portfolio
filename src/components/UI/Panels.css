@@ -6,9 +6,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(12, 15, 22, 0.82);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1262,9 +1260,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.8);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(12, 15, 22, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;

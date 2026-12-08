@@ -74,7 +74,7 @@ export default function LeaderboardOverlay() {
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 20 }}
-          className="relative w-full max-w-lg bg-slate-900 border-2 border-purple-500/40 rounded-2xl shadow-2xl shadow-purple-950/50 overflow-hidden text-slate-100"
+          className="relative w-full max-w-lg bg-[#11141e] border border-amber-500/35 rounded-2xl shadow-2xl overflow-hidden text-slate-100"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 bg-slate-950/80 border-b border-slate-800">
@@ -114,8 +114,8 @@ export default function LeaderboardOverlay() {
                 }}
                 className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1 ${
                   currentGame === g.id
-                    ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
-                    : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                    ? 'bg-amber-500 text-slate-950 shadow-lg'
+                    : 'bg-slate-800/70 text-slate-300 hover:text-white hover:bg-slate-800'
                 }`}
               >
                 {g.id === 'speedrun' ? <Timer size={13} /> : <Gamepad2 size={13} />}

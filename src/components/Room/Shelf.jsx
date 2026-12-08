@@ -1,7 +1,6 @@
-import React from 'react'
+import React, { useRef, useLayoutEffect } from 'react'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import { COLORS } from './colors'
 import InteractiveObject from './InteractiveObject'
 
 /**
@@ -19,6 +18,69 @@ const bracketDiagGeo = new THREE.BoxGeometry(0.018, 0.012, 0.14)
 const bracketMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.4, metalness: 0.8 })
 const spineGoldMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.9, roughness: 0.2 })
 const bookPaperMat = new THREE.MeshStandardMaterial({ color: '#faf8f2', roughness: 0.9 })
+
+const _shDummy = new THREE.Object3D()
+const _shParent = new THREE.Object3D()
+const _shColor = new THREE.Color()
+const ivyLeafGeo = new THREE.CircleGeometry(0.026, 8)
+const ivyLeafInstMat = new THREE.MeshStandardMaterial({
+  color: '#ffffff',
+  roughness: 0.5,
+  side: THREE.DoubleSide,
+})
+const vineStemMat = new THREE.MeshStandardMaterial({ color: '#1b4332', roughness: 0.8 })
+
+const IVY_VINES = [
+  { x: 0.02, y: 0.07, z: 0.04, len: 0.24, rot: [0.35, 0.1, 0.15] },
+  { x: -0.03, y: 0.06, z: 0.03, len: 0.32, rot: [0.45, 0.25, -0.2] },
+  { x: 0.04, y: 0.05, z: 0.02, len: 0.18, rot: [0.25, -0.3, 0.35] },
+]
+const IVY_LEAF_OFFSETS = [0.04, 0.09, 0.14, 0.19, 0.25, 0.3]
+const IVY_LEAF_TOTAL = IVY_VINES.reduce(
+  (sum, vine) => sum + IVY_LEAF_OFFSETS.filter((ly) => ly <= vine.len).length,
+  0
+)
+
+function TrailingIvyLeaves() {
+  const meshRef = useRef()
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current
+    if (!mesh) return
+
+    _shParent.add(_shDummy)
+    _shDummy.scale.set(1, 1, 1)
+    let idx = 0
+
+    for (const vine of IVY_VINES) {
+      _shParent.position.set(vine.x, vine.y, vine.z)
+      _shParent.rotation.set(vine.rot[0], vine.rot[1], vine.rot[2])
+
+      IVY_LEAF_OFFSETS.forEach((ly, lIdx) => {
+        if (ly > vine.len) return
+        _shDummy.position.set(lIdx % 2 === 0 ? 0.018 : -0.018, -ly, 0.01)
+        _shDummy.rotation.set(0.35, 0, lIdx * 0.5)
+        _shParent.updateMatrixWorld(true)
+        mesh.setMatrixAt(idx, _shDummy.matrixWorld)
+        _shColor.set(lIdx % 2 === 0 ? '#2d6a4f' : '#52b788')
+        mesh.setColorAt(idx, _shColor)
+        idx += 1
+      })
+    }
+
+    _shParent.remove(_shDummy)
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [])
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[ivyLeafGeo, ivyLeafInstMat, IVY_LEAF_TOTAL]}
+      frustumCulled={false}
+    />
+  )
+}
 
 function Shelf() {
   const shelfWood = '#966538'
@@ -133,47 +195,24 @@ function Shelf() {
           <cylinderGeometry args={[0.045, 0.035, 0.09, 16]} />
           <meshStandardMaterial color="#c27d66" roughness={0.7} />
         </mesh>
-        <mesh position={[0, 0.088, 0]}>
-          <torusGeometry args={[0.045, 0.006, 8, 16]} rotation={[Math.PI / 2, 0, 0]} />
+        <mesh position={[0, 0.088, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.045, 0.006, 8, 16]} />
           <meshStandardMaterial color="#d48c77" roughness={0.65} />
         </mesh>
-        <mesh position={[0, 0.085, 0]}>
-          <circleGeometry args={[0.042, 16]} rotation={[-Math.PI / 2, 0, 0]} />
+        <mesh position={[0, 0.085, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.042, 16]} />
           <meshStandardMaterial color="#2d1e16" roughness={0.95} />
         </mesh>
 
-        {/* Tán lá rủ xum xuê buông qua mép kệ */}
-        {[
-          { x: 0.02, y: 0.07, z: 0.04, len: 0.24, rot: [0.35, 0.1, 0.15] },
-          { x: -0.03, y: 0.06, z: 0.03, len: 0.32, rot: [0.45, 0.25, -0.2] },
-          { x: 0.04, y: 0.05, z: 0.02, len: 0.18, rot: [0.25, -0.3, 0.35] },
-        ].map((vine, vIdx) => (
+        {/* Tán lá rủ xum xuê buông qua mép kệ (1 InstancedMesh cho 13 chiếc lá) */}
+        {IVY_VINES.map((vine, vIdx) => (
           <group key={vIdx} position={[vine.x, vine.y, vine.z]} rotation={vine.rot}>
-            {/* Thân nhánh dây leo */}
-            <mesh position={[0, -vine.len / 2, 0]}>
+            <mesh position={[0, -vine.len / 2, 0]} material={vineStemMat}>
               <cylinderGeometry args={[0.003, 0.003, vine.len, 6]} />
-              <meshStandardMaterial color="#1b4332" roughness={0.8} />
             </mesh>
-            {/* Từng chiếc lá thường xuân to bản, sinh động */}
-            {[0.04, 0.09, 0.14, 0.19, 0.25, 0.3].map((ly, lIdx) => {
-              if (ly > vine.len) return null
-              return (
-                <mesh
-                  key={lIdx}
-                  position={[lIdx % 2 === 0 ? 0.018 : -0.018, -ly, 0.01]}
-                  rotation={[0.35, 0, lIdx * 0.5]}
-                >
-                  <circleGeometry args={[0.026, 8]} />
-                  <meshStandardMaterial
-                    color={lIdx % 2 === 0 ? '#2d6a4f' : '#52b788'}
-                    roughness={0.5}
-                    side={2}
-                  />
-                </mesh>
-              )
-            })}
           </group>
         ))}
+        <TrailingIvyLeaves />
       </group>
 
       {/* ── 6. Tượng điêu khắc nghệ thuật hình học (Polyhedron Art Piece) ── */}
