@@ -68,11 +68,18 @@ export const DESKTOP_ICONS = [
     position: { x: 20, y: 260 },
   },
   {
+    id: 'bbs-chat',
+    name: 'Room BBS',
+    icon: '💬',
+    app: 'bbs',
+    position: { x: 20, y: 340 },
+  },
+  {
     id: 'admin-console',
     name: 'Admin CMS',
     icon: '⚙',
     app: 'admin',
-    position: { x: 20, y: 340 },
+    position: { x: 20, y: 420 },
   },
 ]
 
@@ -143,6 +150,13 @@ Available commands:
   clues         - Inspect hidden room cipher hints
   unlock <code> - Decode secret room blueprint protocol
   holo          - Toggle Holo Blueprint mode
+  act2          - Check Story Act II ("The Midnight Build")
+  build         - Compile & unlock Golden Dev Rig reward
+  rig           - Toggle Golden Dev Rig on/off
+  weather <m>   - Change room sky (morning/sunset/rainy/night)
+  stats         - Inspect live 3D room & explorer telemetry
+  cat           - Pet the companion cat from terminal
+  radio         - Open Lo-Fi Music Station
 `,
     }),
   },

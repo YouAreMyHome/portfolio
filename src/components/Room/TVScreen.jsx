@@ -29,6 +29,7 @@ const GAME_CARD_STYLES = {
   pong: { color: '#22d3ee', rgb: '34,211,238', emoji: '\uD83C\uDFD3', label: 'PONG' },
   dino: { color: '#f97316', rgb: '249,115,22', emoji: '\uD83E\uDD96', label: 'DINO RUN' },
   tetris: { color: '#a855f7', rgb: '168,85,247', emoji: '\uD83E\uDDE9', label: 'TETRIS' },
+  breakout: { color: '#f472b6', rgb: '244,114,182', emoji: '\uD83E\uDDF1', label: 'BREAKOUT' },
 }
 
 // Draws a rounded rectangle path (no fill/stroke — caller does that)
@@ -432,6 +433,31 @@ function TVScreen({ isActive }) {
         else if (key === 'ArrowDown') gs.softDrop = true
         else if (key === ' ') game.hardDrop(gs)
       }
+
+      // ===== BREAKOUT =====
+      else if (currentScreen === 'breakout') {
+        if (key === ' ' || key === 'Enter') {
+          if (gameState === 'menu' || gameState === 'gameover') {
+            restartGame()
+          } else if (gameState === 'paused') {
+            setGameState('playing')
+          }
+          return
+        }
+
+        if ((key === 'p' || key === 'P') && gameState === 'playing') {
+          setGameState('paused')
+          return
+        }
+
+        if (gameState === 'playing' && gameStateRef.current) {
+          if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+            gameStateRef.current.moveLeft = true
+          } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+            gameStateRef.current.moveRight = true
+          }
+        }
+      }
     }
 
     const handleKeyUp = (e) => {
@@ -458,6 +484,16 @@ function TVScreen({ isActive }) {
       // Tetris soft drop
       if (currentScreen === 'tetris' && gameStateRef.current) {
         if (e.key === 'ArrowDown') gameStateRef.current.softDrop = false
+      }
+
+      // Breakout paddle
+      if (currentScreen === 'breakout' && gameStateRef.current) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          gameStateRef.current.moveLeft = false
+        }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          gameStateRef.current.moveRight = false
+        }
       }
     }
 
@@ -519,6 +555,11 @@ function TVScreen({ isActive }) {
         } else if (currentScreen === 'tetris') {
           const alive = game.update(gState)
           if (!alive) {
+            handleGameOver(game, gState)
+          }
+        } else if (currentScreen === 'breakout') {
+          game.update(gState)
+          if (gState.gameOver) {
             handleGameOver(game, gState)
           }
         }

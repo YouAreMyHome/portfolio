@@ -7,6 +7,7 @@ const COOP_EMOTES = new Set(['👋', '❤️', '✨'])
 
 // Module-level zero-allocation peer state cache read at 60 FPS by GhostVisitors
 export const remoteGhosts = new Map()
+export const recentChatMessages = []
 
 class RealtimeService {
   constructor() {
@@ -213,6 +214,19 @@ class RealtimeService {
         if (!payload || payload.id === selfId) return
         eventBus.emit(APP_EVENTS.RADIO_SYNC, payload)
       })
+      .on('broadcast', { event: 'bbs_chat' }, ({ payload }) => {
+        if (!payload || !payload.text || payload.fromId === selfId) return
+        const msg = {
+          id: payload.id || `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          author: String(payload.author || 'Explorer').slice(0, 24),
+          text: String(payload.text).slice(0, 180),
+          at: Number(payload.at) || Date.now(),
+          isSelf: false,
+        }
+        recentChatMessages.push(msg)
+        if (recentChatMessages.length > 40) recentChatMessages.shift()
+        eventBus.emit(APP_EVENTS.BBS_CHAT_MESSAGE, msg)
+      })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {
           this._notifyStatus('live')
@@ -388,6 +402,34 @@ class RealtimeService {
         },
       })
       .catch(() => {})
+  }
+
+  broadcastChatMessage(rawText) {
+    const cleanText = String(rawText || '').trim().slice(0, 180)
+    if (!cleanText) return null
+
+    const msg = {
+      id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      fromId: getOrCreateVisitorId(),
+      author: getVisitorName(),
+      text: cleanText,
+      at: Date.now(),
+      isSelf: true,
+    }
+    recentChatMessages.push(msg)
+    if (recentChatMessages.length > 40) recentChatMessages.shift()
+    eventBus.emit(APP_EVENTS.BBS_CHAT_MESSAGE, msg)
+
+    if (this.channel && this.status === 'live') {
+      this.channel
+        .send({
+          type: 'broadcast',
+          event: 'bbs_chat',
+          payload: msg,
+        })
+        .catch(() => {})
+    }
+    return msg
   }
 }
 

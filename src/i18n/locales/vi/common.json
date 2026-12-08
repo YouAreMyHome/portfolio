@@ -482,6 +482,10 @@
       "coop_spark": {
         "title": "Tia Lửa Đồng Hành",
         "desc": "Đứng gần một người chơi khác và trao nhau emote thân thiện."
+      },
+      "midnight_architect": {
+        "title": "Kiến Trúc Sư Nửa Đêm",
+        "desc": "Hoàn thành Story Act II bằng lệnh build trong Terminal sau NOVA42."
       }
     },
     "toast": {
@@ -604,7 +608,13 @@
     "snake": "Cúp Rắn Săn Mồi",
     "pong": "Cúp Bóng Bàn Neon",
     "dino": "Cúp Khủng Long Chạy",
-    "tetris": "Cúp Khối Xếp Hình"
+    "tetris": "Cúp Khối Xếp Hình",
+    "breakout": "Cúp Phá Gạch Neon"
+  },
+  "act2": {
+    "unlocked_whisper": "Mở khóa Golden Dev Rig & Lõi Kiến Trúc Hoàng Kim (+300 XP)!",
+    "toast_title": "Hoàn Thành Story Act II!",
+    "toast_sub": "Golden Dev Rig + Lõi Kiến Trúc trên tủ gỗ"
   },
   "photo": {
     "capturing": "Đang chụp góc nhìn...",

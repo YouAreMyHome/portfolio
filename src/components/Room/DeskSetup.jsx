@@ -723,7 +723,8 @@ function DeskSetup({ onProjectClick }) {
   const closePanel = useStore((state) => state.closePanel)
   const activeProjectIndex = useStore((state) => state.activeProjectIndex)
   const deskLedTheme = useStore((state) => state.deskLedTheme)
-  const ledHex = DESK_LED_HEX[deskLedTheme] || DESK_LED_HEX.indigo
+  const goldenRigOn = useStore((state) => state.goldenRigOn)
+  const ledHex = goldenRigOn ? '#fbbf24' : DESK_LED_HEX[deskLedTheme] || DESK_LED_HEX.indigo
   const [projectList, setProjectList] = useState(defaultProjects)
 
   useEffect(() => {
@@ -811,6 +812,27 @@ function DeskSetup({ onProjectClick }) {
             <meshStandardMaterial color="#0a0a0e" />
           </mesh>
         ))}
+
+        {/* Golden Architect Core Emblem (Act II Reward) */}
+        {goldenRigOn && (
+          <group position={[0, 0.565, 0]}>
+            <mesh position={[0, -0.02, 0]}>
+              <cylinderGeometry args={[0.036, 0.042, 0.012, 12]} />
+              <meshStandardMaterial color="#d4af37" metalness={0.88} roughness={0.22} />
+            </mesh>
+            <mesh position={[0, 0.012, 0]} rotation={[0.4, 0.8, 0]}>
+              <octahedronGeometry args={[0.024, 0]} />
+              <meshStandardMaterial
+                color="#fbbf24"
+                emissive="#f59e0b"
+                emissiveIntensity={1.25}
+                metalness={0.9}
+                roughness={0.18}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        )}
       </group>
 
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
@@ -848,7 +870,11 @@ function DeskSetup({ onProjectClick }) {
         {/* Cạnh trước accent strip */}
         <mesh position={[0, -0.003, 0.548]}>
           <boxGeometry args={[2.27, 0.044, 0.005]} />
-          <meshStandardMaterial color="#0f0804" roughness={0.35} />
+          <meshStandardMaterial
+            color={goldenRigOn ? '#d4af37' : '#0f0804'}
+            metalness={goldenRigOn ? 0.85 : 0.1}
+            roughness={goldenRigOn ? 0.25 : 0.35}
+          />
         </mesh>
         {/* Rear under-desk RGB LED strip */}
         <mesh position={[0, -0.015, -0.53]}>

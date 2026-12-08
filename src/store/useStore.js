@@ -68,6 +68,8 @@ const useStore = create(
         catTheme: state.catTheme,
         cabinetKeepsakeFound: state.cabinetKeepsakeFound,
         holoBlueprintUnlocked: state.holoBlueprintUnlocked,
+        goldenRigUnlocked: state.goldenRigUnlocked,
+        goldenRigOn: state.goldenRigOn,
         unlockedTrophies: state.unlockedTrophies,
         bestSpeedrunMs: state.bestSpeedrunMs,
         coopSparksCount: state.coopSparksCount,
@@ -103,6 +105,8 @@ const useStore = create(
           catTheme: validCats.includes(ps.catTheme) ? ps.catTheme : currentState.catTheme,
           cabinetKeepsakeFound: Boolean(ps.cabinetKeepsakeFound),
           holoBlueprintUnlocked: Boolean(ps.holoBlueprintUnlocked),
+          goldenRigUnlocked: Boolean(ps.goldenRigUnlocked),
+          goldenRigOn: Boolean(ps.goldenRigOn),
           unlockedTrophies: safeArr(ps.unlockedTrophies, currentState.unlockedTrophies),
           bestSpeedrunMs:
             typeof ps.bestSpeedrunMs === 'number' && Number.isFinite(ps.bestSpeedrunMs) && ps.bestSpeedrunMs > 0

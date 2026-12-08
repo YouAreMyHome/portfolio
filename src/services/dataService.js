@@ -510,6 +510,10 @@ export const dataService = {
         { player_name: 'T-Rex Master', score: 980, created_at: new Date().toISOString() },
         { player_name: 'Runner', score: 620, created_at: new Date().toISOString() },
       ],
+      breakout: [
+        { player_name: 'NeonBreaker', score: 640, created_at: new Date().toISOString() },
+        { player_name: 'Nghia Le', score: 420, created_at: new Date().toISOString() },
+      ],
     })
 
     return allScores[gameName] || []

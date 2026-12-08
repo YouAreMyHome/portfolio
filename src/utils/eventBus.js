@@ -84,6 +84,7 @@ export const APP_EVENTS = {
   SOCIAL_VISITOR_SELECT: 'social:visitor_select',
   RADIO_SYNC: 'radio:sync',
   COMMUNITY_PHOTOS_UPDATED: 'community:photos_updated',
+  BBS_CHAT_MESSAGE: 'social:bbs_chat',
 }
 
 /**

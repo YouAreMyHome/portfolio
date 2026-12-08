@@ -11,6 +11,7 @@ const GAMES = [
   { id: 'tetris', name: 'Tetris' },
   { id: 'pong', name: 'Pong' },
   { id: 'dino', name: 'Dino Run' },
+  { id: 'breakout', name: 'Breakout' },
   { id: 'speedrun', name: 'Speedrun' },
 ]
 
@@ -103,7 +104,7 @@ export default function LeaderboardOverlay() {
           </div>
 
           {/* Game Tabs */}
-          <div className="flex p-2 bg-slate-950/40 border-b border-slate-800 gap-1.5">
+          <div className="flex flex-wrap p-2 bg-slate-950/40 border-b border-slate-800 gap-1.5">
             {GAMES.map((g) => (
               <button
                 key={g.id}

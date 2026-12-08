@@ -140,6 +140,7 @@ export const STORAGE_KEYS = {
   PONG_WINS: 'pongWins',
   DINO_HIGH_SCORE: 'dinoHighScore',
   TETRIS_HIGH_SCORE: 'tetrisHighScore',
+  BREAKOUT_HIGH_SCORE: 'breakoutHighScore',
 }
 
 // Unified game language detection

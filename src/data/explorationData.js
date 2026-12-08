@@ -308,6 +308,7 @@ export const ACHIEVEMENTS = [
   { id: 'code_breaker', icon: '🔐', xp: 200 },
   { id: 'trophy_collector', icon: '🏅', xp: 180 },
   { id: 'coop_spark', icon: '🤝', xp: 150 },
+  { id: 'midnight_architect', icon: '⚡', xp: 250 },
 ]
 
 export const SECRET_CIPHER_CODE = 'NOVA42'
@@ -317,6 +318,7 @@ export const ARCADE_TROPHIES = [
   { id: 'pong', emoji: '🏓', color: '#22d3ee', threshold: 1, label: '1W+' },
   { id: 'dino', emoji: '🦖', color: '#f97316', threshold: 100, label: '100+' },
   { id: 'tetris', emoji: '🧩', color: '#a855f7', threshold: 100, label: '100+' },
+  { id: 'breakout', emoji: '🧱', color: '#f472b6', threshold: 120, label: '120+' },
 ]
 
 export const EXPLORER_RANKS = [

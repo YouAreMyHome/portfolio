@@ -482,6 +482,10 @@
       "coop_spark": {
         "title": "Co-op Spark",
         "desc": "Stand close to another visitor and exchange friendly emotes."
+      },
+      "midnight_architect": {
+        "title": "Midnight Architect",
+        "desc": "Complete Story Act II via the build command in Terminal after NOVA42."
       }
     },
     "toast": {
@@ -604,7 +608,13 @@
     "snake": "Emerald Serpent Trophy",
     "pong": "Neon Paddle Trophy",
     "dino": "Cyber Dino Trophy",
-    "tetris": "Tetromino Crystal Trophy"
+    "tetris": "Tetromino Crystal Trophy",
+    "breakout": "Neon Breakout Trophy"
+  },
+  "act2": {
+    "unlocked_whisper": "Golden Dev Rig & Architect Core Trophy Unlocked (+300 XP)!",
+    "toast_title": "Story Act II Complete!",
+    "toast_sub": "Golden Dev Rig + Golden Core on Oak Cabinet"
   },
   "photo": {
     "capturing": "Capturing studio frame...",

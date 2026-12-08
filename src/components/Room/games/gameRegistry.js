@@ -49,6 +49,15 @@ import {
   drawTetrisGameOver,
 } from './TetrisGame'
 
+import {
+  createBreakoutState,
+  updateBreakout,
+  drawBreakoutMenu,
+  drawBreakoutGame,
+  drawBreakoutPaused,
+  drawBreakoutGameOver,
+} from './BreakoutGame'
+
 import { STORAGE_KEYS } from './constants'
 
 /**
@@ -198,6 +207,33 @@ export const GAME_REGISTRY = {
     },
 
     updateInterval: null, // use getSpeed()
+  },
+
+  breakout: {
+    id: 'breakout',
+    name: '🧱 BREAKOUT',
+    desc: 'Smash neon bricks!',
+    storageKey: STORAGE_KEYS.BREAKOUT_HIGH_SCORE,
+    scoreType: 'highScore',
+
+    createState: createBreakoutState,
+    update: updateBreakout,
+
+    draw: {
+      menu: drawBreakoutMenu,
+      game: drawBreakoutGame,
+      paused: drawBreakoutPaused,
+      gameover: drawBreakoutGameOver,
+    },
+
+    controls: {
+      left: ['ArrowLeft', 'a', 'A'],
+      right: ['ArrowRight', 'd', 'D'],
+      pause: ['p', 'P'],
+      start: [' ', 'Enter'],
+    },
+
+    updateInterval: 16,
   },
 }
 

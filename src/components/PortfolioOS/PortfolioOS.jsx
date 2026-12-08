@@ -18,6 +18,7 @@ import {
   ArrowLeft,
   Maximize2,
   Tv,
+  MessageSquare,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DESKTOP_ICONS } from './osConfig'
@@ -29,6 +30,7 @@ import SkillsApp from './apps/SkillsApp'
 import ProjectsApp from './apps/ProjectsApp'
 import AboutApp from './apps/AboutApp'
 import RecycleApp from './apps/RecycleApp'
+import BBSChatApp from './apps/BBSChatApp'
 import './PortfolioOS.css'
 
 // Icon mapping for desktop icons (Lucide React)
@@ -38,6 +40,7 @@ const ICON_MAP = {
   terminal: <Terminal size={32} />,
   'about-me': <FileText size={32} />,
   'recycle-bin': <Trash2 size={32} />,
+  'bbs-chat': <MessageSquare size={32} />,
   'admin-console': <Sliders size={32} />,
 }
 
@@ -48,6 +51,7 @@ const ICON_MAP_SMALL = {
   terminal: <Terminal size={16} />,
   'about-me': <FileText size={16} />,
   'recycle-bin': <Trash2 size={16} />,
+  'bbs-chat': <MessageSquare size={16} />,
   'admin-console': <Sliders size={16} />,
 }
 
@@ -107,6 +111,7 @@ export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
         terminal: { title: 'Terminal', icon: '■', size: { width: 510, height: 330 } },
         about: { title: 'About Me.txt', icon: '≡', size: { width: 430, height: 330 } },
         recycle: { title: 'Recycle Bin', icon: '✘', size: { width: 410, height: 290 } },
+        bbs: { title: 'Room BBS — #lobby', icon: '💬', size: { width: 470, height: 340 } },
       }
 
       const config = appConfigs[appId]
@@ -208,6 +213,8 @@ export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
         return <AboutApp />
       case 'recycle':
         return <RecycleApp />
+      case 'bbs':
+        return <BBSChatApp />
       default:
         return null
     }

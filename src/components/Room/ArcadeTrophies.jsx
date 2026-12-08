@@ -10,6 +10,8 @@ const voxSmallGeo = new THREE.BoxGeometry(0.018, 0.018, 0.018)
 const voxTinyGeo = new THREE.BoxGeometry(0.012, 0.012, 0.012)
 const paddleGeo = new THREE.BoxGeometry(0.01, 0.044, 0.012)
 const ballGeo = new THREE.SphereGeometry(0.008, 8, 8)
+const brickGeo = new THREE.BoxGeometry(0.022, 0.01, 0.014)
+const goldOctGeo = new THREE.OctahedronGeometry(0.022, 0)
 
 const obsidianMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.5 })
 const brassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.24 })
@@ -43,18 +45,34 @@ const tetrisMat = new THREE.MeshStandardMaterial({
   emissiveIntensity: 1.2,
   roughness: 0.25,
 })
+const breakoutMat = new THREE.MeshStandardMaterial({
+  color: '#f472b6',
+  emissive: '#ec4899',
+  emissiveIntensity: 1.2,
+  roughness: 0.25,
+})
+const goldCoreMat = new THREE.MeshStandardMaterial({
+  color: '#fbbf24',
+  emissive: '#f59e0b',
+  emissiveIntensity: 1.3,
+  metalness: 0.9,
+  roughness: 0.15,
+})
 const eyeMat = new THREE.MeshBasicMaterial({ color: '#fef08a' })
 
 const TROPHY_SLOTS = [
-  { id: 'snake', x: -0.14 },
-  { id: 'pong', x: -0.045 },
-  { id: 'dino', x: 0.05 },
-  { id: 'tetris', x: 0.145 },
+  { id: 'snake', x: -0.18 },
+  { id: 'pong', x: -0.09 },
+  { id: 'dino', x: 0 },
+  { id: 'tetris', x: 0.09 },
+  { id: 'breakout', x: 0.18 },
 ]
 
 function ArcadeTrophies({ position = [0, 0, 0] }) {
   const unlockedTrophies = useStore((state) => state.unlockedTrophies)
+  const goldenRigUnlocked = useStore((state) => state.goldenRigUnlocked)
   const figurineRefs = useRef([])
+  const goldCoreRef = useRef()
 
   useFrame((state) => {
     const t = state.clock.elapsedTime
@@ -64,9 +82,13 @@ function ArcadeTrophies({ position = [0, 0, 0] }) {
       ref.rotation.y = t * 0.9 + i * 0.8
       ref.position.y = 0.042 + Math.sin(t * 2.2 + i * 1.1) * 0.005
     }
+    if (goldCoreRef.current) {
+      goldCoreRef.current.rotation.y = -t * 1.2
+      goldCoreRef.current.position.y = 0.048 + Math.sin(t * 2.6) * 0.006
+    }
   })
 
-  if (!unlockedTrophies || unlockedTrophies.length === 0) return null
+  if ((!unlockedTrophies || unlockedTrophies.length === 0) && !goldenRigUnlocked) return null
 
   return (
     <group position={position}>
@@ -118,10 +140,29 @@ function ArcadeTrophies({ position = [0, 0, 0] }) {
                   <mesh position={[0, 0.023, 0]} geometry={voxSmallGeo} material={tetrisMat} />
                 </group>
               )}
+
+              {slot.id === 'breakout' && (
+                <group>
+                  <mesh position={[-0.012, 0.024, 0]} geometry={brickGeo} material={breakoutMat} />
+                  <mesh position={[0.012, 0.024, 0]} geometry={brickGeo} material={pongMat} />
+                  <mesh position={[0, 0.036, 0]} geometry={brickGeo} material={tetrisMat} />
+                  <mesh position={[0, 0.001, 0]} rotation={[0, 0, Math.PI / 2]} geometry={paddleGeo} material={pongMat} />
+                  <mesh position={[0.01, 0.013, 0]} geometry={ballGeo} material={pongBallMat} />
+                </group>
+              )}
             </group>
           </group>
         )
       })}
+
+      {/* Act II Central Golden Architect Core Pedestal */}
+      {goldenRigUnlocked && (
+        <group position={[0, 0, -0.07]}>
+          <mesh position={[0, 0.011, 0]} geometry={baseGeo} material={obsidianMat} castShadow />
+          <mesh position={[0, 0.023, 0]} geometry={trimGeo} material={brassMat} />
+          <mesh ref={goldCoreRef} position={[0, 0.048, 0]} geometry={goldOctGeo} material={goldCoreMat} />
+        </group>
+      )}
     </group>
   )
 }

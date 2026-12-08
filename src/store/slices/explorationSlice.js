@@ -90,6 +90,7 @@ export const createExplorationSlice = (set, get) => {
     checkAch('code_breaker', state.holoBlueprintUnlocked === true)
     checkAch('trophy_collector', state.unlockedTrophies.length >= 1)
     checkAch('coop_spark', state.coopSparksCount >= 1)
+    checkAch('midnight_architect', state.goldenRigUnlocked === true)
     checkAch(
       'pixel_legend',
       discoveredIds.length >= ROOM_LANDMARKS.length &&
@@ -202,6 +203,10 @@ export const createExplorationSlice = (set, get) => {
     catTheme: 'tuxedo', // 'tuxedo' | 'ginger' | 'calico' | 'snow'
     visitingRoom: null,
     _ownRoomSnapshot: null,
+
+    // v3.4 Story Act II ("The Midnight Build")
+    goldenRigUnlocked: false,
+    goldenRigOn: false,
 
     setGameMode: (mode) => {
       emitSound('click')
@@ -823,6 +828,8 @@ export const createExplorationSlice = (set, get) => {
         holoBlueprintOn: false,
         unlockedTrophies: [],
         coopSparksCount: 0,
+        goldenRigUnlocked: false,
+        goldenRigOn: false,
       })
     },
 
@@ -864,6 +871,40 @@ export const createExplorationSlice = (set, get) => {
       if (!get().holoBlueprintUnlocked) return
       emitSound('click')
       set((state) => ({ holoBlueprintOn: !state.holoBlueprintOn }))
+    },
+
+    unlockMidnightBuild: () => {
+      const state = get()
+      if (state.goldenRigUnlocked) {
+        emitSound('click')
+        set({ goldenRigOn: true })
+        return false
+      }
+      emitSound('awakeningFinale')
+      emitAnalytics('act2_midnight_build')
+      emitVfxBurst({ position: [-1.55, 1.15, -2.5], color: '#fbbf24', type: 'collect', count: 28 })
+      set({
+        goldenRigUnlocked: true,
+        goldenRigOn: true,
+        xp: state.xp + 300,
+        storyWhisper: {
+          id: `whisper_act2_${Date.now()}`,
+          emoji: '⚡',
+          key: 'game.act2.unlocked_whisper',
+        },
+        toastQueue: [
+          ...state.toastQueue,
+          makeToast('quest', 'game.act2.toast_title', 'game.act2.toast_sub', 300, { emoji: '⚡' }),
+        ].slice(-4),
+      })
+      evaluateProgress()
+      return true
+    },
+
+    toggleGoldenRig: () => {
+      if (!get().goldenRigUnlocked) return
+      emitSound('click')
+      set((state) => ({ goldenRigOn: !state.goldenRigOn }))
     },
 
     recordArcadeScore: (gameId, score) => {

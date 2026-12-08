@@ -1,8 +1,29 @@
 import { useState, useEffect, useRef } from 'react'
 import { TERMINAL_COMMANDS, TERMINAL_WELCOME } from '../osConfig'
 import { personalInfo } from '../../../data/portfolio'
-import { SECRET_CIPHER_CODE } from '../../../data/explorationData'
+import {
+  SECRET_CIPHER_CODE,
+  ROOM_LANDMARKS,
+  HIDDEN_COLLECTIBLES,
+  STORY_CHAPTERS,
+  ARCADE_TROPHIES,
+  getExplorerRank,
+} from '../../../data/explorationData'
 import useStore from '../../../store/useStore'
+
+const EXTRA_COMMANDS = [
+  'clues',
+  'unlock',
+  'holo',
+  'act2',
+  'build',
+  'deploy',
+  'rig',
+  'weather',
+  'stats',
+  'cat',
+  'radio',
+]
 
 export default function TerminalApp() {
   const [history, setHistory] = useState([{ type: 'success', content: TERMINAL_WELCOME }])
@@ -95,6 +116,140 @@ export default function TerminalApp() {
       return
     }
 
+    if (command === 'weather') {
+      const target = (args[0] || '').toLowerCase()
+      const st = useStore.getState()
+      const allowed = ['morning', 'sunset', 'rainy', 'night', 'aurora']
+      if (!allowed.includes(target)) {
+        setHistory((prev) => [
+          ...prev,
+          {
+            type: 'info',
+            content: `Current sky: ${st.isNightMode ? 'night' : st.lightingPreset}\nUsage: weather <morning|sunset|rainy|night|aurora>`,
+          },
+        ])
+        return
+      }
+      if (target === 'aurora' && !st.auroraUnlocked) {
+        setHistory((prev) => [
+          ...prev,
+          { type: 'error', content: 'Aurora sky is locked until all 4 Story Sparks are awakened.' },
+        ])
+        return
+      }
+      st.setLightingPreset(target)
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: `Room atmosphere switched to [${target.toUpperCase()}].` },
+      ])
+      return
+    }
+
+    if (command === 'stats') {
+      const st = useStore.getState()
+      const rank = getExplorerRank(st.xp)
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'info',
+          content: `\n=== PIXEL ROOM LIVE TELEMETRY ===\n• Explorer Rank : ${rank.badge} ${rank.id.toUpperCase()} (${st.xp} XP)\n• Landmarks     : ${st.discoveredIds.length}/${ROOM_LANDMARKS.length}\n• Relics        : ${st.collectedIds.length}/${HIDDEN_COLLECTIBLES.length}\n• Story Sparks  : ${st.collectedShards.length}/${STORY_CHAPTERS.length}\n• Arcade Trophies: ${st.unlockedTrophies.length}/${ARCADE_TROPHIES.length}\n• Online Now    : ${st.onlineCount} (${st.cloudStatus})\n• Act I Cipher  : ${st.holoBlueprintUnlocked ? 'UNLOCKED' : 'LOCKED'}\n• Act II Rig    : ${st.goldenRigUnlocked ? (st.goldenRigOn ? 'ACTIVE' : 'UNLOCKED (OFF)') : 'LOCKED'}\n`,
+        },
+      ])
+      return
+    }
+
+    if (command === 'cat' && args.length === 0) {
+      const st = useStore.getState()
+      st.recordCatPet()
+      const nextCount = useStore.getState().catPetTotal
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'success',
+          content: `🐱 *Purr!* (${st.catTheme} coat) — Companion cat petted! Total pets: ${nextCount}`,
+        },
+      ])
+      return
+    }
+
+    if (command === 'radio') {
+      const st = useStore.getState()
+      st.setShowMusicPlayer(true)
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'success',
+          content: `🎵 Lo-Fi Vinyl Station opened (Sync Radio: ${st.radioSyncEnabled ? 'ON' : 'OFF'}).`,
+        },
+      ])
+      return
+    }
+
+    if (command === 'act2') {
+      const st = useStore.getState()
+      const c1 = st.holoBlueprintUnlocked
+      const c2 = st.isNightMode || st.lightingPreset === 'night' || st.lightingPreset === 'rainy'
+      const c3 = st.unlockedTrophies.length >= 1
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'info',
+          content: `\n=== STORY ACT II :: THE MIDNIGHT BUILD ===\n[${c1 ? 'x' : ' '}] 1. Decode Act I Protocol (run: unlock NOVA42)\n[${c2 ? 'x' : ' '}] 2. Work during Night or Rainy weather (run: weather night)\n[${c3 ? 'x' : ' '}] 3. Win >= 1 Arcade Trophy on the 3D TV\n\nOnce all 3 checks pass, run:  build\n`,
+        },
+      ])
+      return
+    }
+
+    if (command === 'build' || command === 'deploy') {
+      const st = useStore.getState()
+      const c1 = st.holoBlueprintUnlocked
+      const c2 = st.isNightMode || st.lightingPreset === 'night' || st.lightingPreset === 'rainy'
+      const c3 = st.unlockedTrophies.length >= 1
+      if (!c1 || !c2 || !c3) {
+        const missing = []
+        if (!c1) missing.push('unlock NOVA42')
+        if (!c2) missing.push('weather night|rainy')
+        if (!c3) missing.push('earn >= 1 TV Trophy')
+        setHistory((prev) => [
+          ...prev,
+          {
+            type: 'error',
+            content: `Midnight Build aborted. Missing requirements: ${missing.join(', ')}. Type 'act2' for details.`,
+          },
+        ])
+        return
+      }
+
+      st.unlockMidnightBuild()
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'success',
+          content:
+            '\n╔═══════════════════════════════════════════════╗\n║   ⚡ ACT II :: THE MIDNIGHT BUILD COMPLETE!    ║\n╠═══════════════════════════════════════════════╣\n║  • Golden Dev Rig Desk : EQUIPPED             ║\n║  • Golden Core Trophy  : ON OAK CABINET       ║\n║  • Bonus Experience    : +300 XP              ║\n╚═══════════════════════════════════════════════╝\n',
+        },
+      ])
+      return
+    }
+
+    if (command === 'rig') {
+      const st = useStore.getState()
+      if (!st.goldenRigUnlocked) {
+        setHistory((prev) => [
+          ...prev,
+          { type: 'error', content: "Golden Dev Rig is locked. Run 'act2' & complete requirements first." },
+        ])
+        return
+      }
+      st.toggleGoldenRig()
+      const nowOn = useStore.getState().goldenRigOn
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: `Golden Dev Rig: ${nowOn ? 'ON' : 'OFF'}` },
+      ])
+      return
+    }
+
     const handler = TERMINAL_COMMANDS[command]
     if (handler) {
       const result = handler.execute(args)
@@ -144,8 +299,8 @@ export default function TerminalApp() {
       }
     } else if (e.key === 'Tab') {
       e.preventDefault()
-      const commands = Object.keys(TERMINAL_COMMANDS)
-      const match = commands.find((c) => c.startsWith(input))
+      const commands = [...Object.keys(TERMINAL_COMMANDS), ...EXTRA_COMMANDS]
+      const match = commands.find((c) => c.startsWith(input.toLowerCase()))
       if (match) setInput(match)
     }
   }
