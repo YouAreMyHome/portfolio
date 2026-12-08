@@ -29,14 +29,24 @@ import FloorDetails from './FloorDetails'
 import RecordPlayer from './RecordPlayer'
 import PixelPerson from './PixelPerson'
 import VolumetricAtmosphere from './VolumetricAtmosphere'
+import VolumetricSunbeams from './VolumetricSunbeams'
+import AtmosphericParticles from './AtmosphericParticles'
+import ExplorerSenseFX from './ExplorerSenseFX'
+import HiddenCollectibles from './HiddenCollectibles'
+import GameVFX from './GameVFX'
+import ProximityPrompt3D from './ProximityPrompt3D'
+import StoryFirefly from './StoryFirefly'
+import MemoryShards from './MemoryShards'
+import SecretFloorRunes from './SecretFloorRunes'
+import FloorToys from './FloorToys'
+import HoloBlueprintOverlay from './HoloBlueprintOverlay'
+import SpatialAudioBridge from './SpatialAudioBridge'
+import GhostVisitors from './GhostVisitors'
+import GuestbookWall3D from './GuestbookWall3D'
 
 // Flyweight Geometries & Materials for Room level fixtures
 const deskLampHitGeo = new THREE.BoxGeometry(0.3, 0.4, 0.3)
 const deskLampHitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 })
-const guestbookPlaneGeo = new THREE.PlaneGeometry(0.2, 0.2)
-const guestbookPinGeo = new THREE.SphereGeometry(0.014, 8, 8)
-const guestbookNoteMat = new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.7 })
-const guestbookPinMat = new THREE.MeshStandardMaterial({ color: '#ef4444', roughness: 0.2, metalness: 0.4 })
 
 /**
  * Room Component - Căn phòng 3D Pixel Diorama ĐƯỢC XÂY TỪ HƯ VÔ (Procedural Construction from Void)
@@ -89,9 +99,10 @@ function Room({ graphics = {} }) {
 
   const handleToggleDeskLamp = () => useStore.getState().toggleDeskLamp()
   const handleToggleClockTime = () => useStore.getState().toggleClockTime()
-  const handleOpenGuestbook = () => useStore.getState().openGuestbook()
   const handleToggleRecordPlayer = () => useStore.getState().toggleRecordPlayer()
   const handleClickCat = () => useStore.getState().clickCat()
+  const handleOpenCabinet = () => useStore.getState().openDialogue('cabinet')
+  const handleOpenPlants = () => useStore.getState().openDialogue('plants')
 
   const {
     contactShadows = true,
@@ -383,7 +394,9 @@ function Room({ graphics = {} }) {
 
       {/* ── 6. TỦ NGĂN KÉO (Cabinet) ── */}
       <group ref={cabinetGroupRef}>
-        <Cabinet />
+        <InteractiveObject name="cabinet" onClick={handleOpenCabinet} hoverLift={0.03}>
+          <Cabinet />
+        </InteractiveObject>
       </group>
 
       {/* ── 7. KỆ TV (TV Setup) ── */}
@@ -403,12 +416,7 @@ function Room({ graphics = {} }) {
 
         <PlanBoard />
 
-        <InteractiveObject name="guestbook" onClick={handleOpenGuestbook} hoverLift={0.04}>
-          <group position={[-3.88, 1.35, 1.05]}>
-            <mesh rotation={[0, Math.PI / 2, 0]} castShadow geometry={guestbookPlaneGeo} material={guestbookNoteMat} />
-            <mesh position={[0.006, 0.07, 0]} rotation={[0, 0, 0]} geometry={guestbookPinGeo} material={guestbookPinMat} />
-          </group>
-        </InteractiveObject>
+        <GuestbookWall3D />
 
         <WallDecorations />
       </group>
@@ -416,7 +424,9 @@ function Room({ graphics = {} }) {
       {/* ── 9. PHỤ KIỆN SÀN & CÂY XANH (Floor Details & Plants) ── */}
       <group ref={floorDecorGroupRef}>
         <Plant position={[-3.3, 0, 3.2]} variant="bush" />
-        <Plant position={[2.25, 0, -3.38]} variant="tropical" />
+        <InteractiveObject name="plants" onClick={handleOpenPlants} hoverLift={0.03}>
+          <Plant position={[2.25, 0, -3.38]} variant="tropical" />
+        </InteractiveObject>
         <FloorDetails />
 
         <InteractiveObject name="recordplayer" onClick={handleToggleRecordPlayer} hoverLift={0.05}>
@@ -427,7 +437,7 @@ function Room({ graphics = {} }) {
       {/* ── 10. MÈO CƯNG (Cat) ── */}
       <group ref={catGroupRef}>
         <InteractiveObject name="cat" onClick={handleClickCat} hoverLift={0.12}>
-          <Cat position={[0.3, 0.007, 0.5]} scale={0.8} />
+          <Cat homePosition={[0.3, 0.007, 0.5]} catScale={0.8} />
         </InteractiveObject>
       </group>
 
@@ -438,9 +448,26 @@ function Room({ graphics = {} }) {
         </InteractiveObject>
       </group>
 
-      {/* ── 12. HIỆU ỨNG KHÔNG KHÍ (Atmosphere) ── */}
+      {/* ── 12. HIỆU ỨNG KHÔNG KHÍ & GAMEPLAY 3D (Atmosphere, Shaders, VFX) ── */}
       <group ref={atmosphereGroupRef}>
         <VolumetricAtmosphere />
+        {bakeShadows && (
+          <>
+            <VolumetricSunbeams />
+            <AtmosphericParticles />
+            <SecretFloorRunes />
+            <HoloBlueprintOverlay />
+            <ExplorerSenseFX />
+            <HiddenCollectibles />
+            <MemoryShards />
+            <StoryFirefly />
+            <FloorToys />
+            <GameVFX />
+            <ProximityPrompt3D />
+            <SpatialAudioBridge />
+            <GhostVisitors />
+          </>
+        )}
       </group>
 
       {/* ── 13. BÓNG TIẾP XÚC (Contact Shadows - Nướng khi nội thất đã hạ cánh) ── */}

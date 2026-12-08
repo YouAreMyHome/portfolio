@@ -1,7 +1,12 @@
-import React from 'react'
-import { RoundedBox } from '@react-three/drei'
+import React, { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { RoundedBox, Text } from '@react-three/drei'
 import * as THREE from 'three'
-import { COLORS } from './colors'
+import useStore from '../../store/useStore'
+import ArcadeTrophies from './ArcadeTrophies'
+import { texturePool } from './pools/TexturePool'
+
+const cabinetWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
  * Cabinet - Tủ ngăn kéo nan sóng phong cách Bắc Âu (Fluted Tambour Credenza)
@@ -15,10 +20,60 @@ const cabinetLegGeo = new THREE.CylinderGeometry(0.016, 0.026, 0.14, 10)
 const cabinetFerruleGeo = new THREE.CylinderGeometry(0.023, 0.026, 0.035, 10)
 const cabinetLegMat = new THREE.MeshStandardMaterial({ color: '#8a623c', roughness: 0.6 })
 const cabinetBrassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })
+const drawerBoxMat = new THREE.MeshStandardMaterial({ color: '#8b5e34', roughness: 0.72 })
+const drawerSideGeo = new THREE.BoxGeometry(0.016, 0.16, 0.24)
+const drawerBackGeo = new THREE.BoxGeometry(0.76, 0.16, 0.016)
+const drawerBottomGeo = new THREE.BoxGeometry(0.76, 0.016, 0.24)
+const cassetteBodyGeo = new THREE.BoxGeometry(0.14, 0.022, 0.09)
+const cassetteLabelGeo = new THREE.BoxGeometry(0.105, 0.004, 0.048)
+const cassetteReelGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.025, 10)
+const cassetteGoldMat = new THREE.MeshStandardMaterial({
+  color: '#fbbf24',
+  emissive: '#f59e0b',
+  emissiveIntensity: 1.15,
+  roughness: 0.25,
+  metalness: 0.78,
+})
+const cassetteReelMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.5 })
+const noteGeo = new THREE.BoxGeometry(0.11, 0.006, 0.14)
+const noteMat = new THREE.MeshStandardMaterial({ color: '#fef08a', roughness: 0.8 })
 
 function Cabinet() {
   const oakColor = '#b38455'
   const brassColor = '#d4af37'
+  const cabinetDrawerOpen = useStore((state) => state.cabinetDrawerOpen)
+  const drawerRefs = useRef([])
+  const springsRef = useRef([
+    { p: 0, v: 0 },
+    { p: 0, v: 0 },
+    { p: 0, v: 0 },
+  ])
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05)
+    const openState = useStore.getState().cabinetDrawerOpen
+    const stiffness = 140
+    const damping = 16
+
+    for (let i = 0; i < 3; i++) {
+      const grp = drawerRefs.current[i]
+      if (!grp) continue
+      const s = springsRef.current[i]
+      const target = openState[i] ? 0.24 : 0
+      if (Math.abs(s.p - target) < 0.0005 && Math.abs(s.v) < 0.0005) {
+        if (s.p !== target) {
+          s.p = target
+          s.v = 0
+          grp.position.z = 0.262 + target
+        }
+        continue
+      }
+      const accel = (target - s.p) * stiffness - s.v * damping
+      s.v += accel * dt
+      s.p += s.v * dt
+      grp.position.z = 0.262 + s.p
+    }
+  })
 
   return (
     <group position={[3.2, 0, -3.2]}>
@@ -31,7 +86,14 @@ function Cabinet() {
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color={oakColor} roughness={0.62} metalness={0.04} />
+        <meshStandardMaterial
+          color={oakColor}
+          map={cabinetWoodMaps?.map || null}
+          bumpMap={cabinetWoodMaps?.bumpMap || null}
+          bumpScale={0.007}
+          roughness={0.62}
+          metalness={0.04}
+        />
       </RoundedBox>
 
       {/* Mặt trên tủ (Beveled Top Surface) */}
@@ -43,7 +105,14 @@ function Cabinet() {
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color={oakColor} roughness={0.55} metalness={0.05} />
+        <meshStandardMaterial
+          color={oakColor}
+          map={cabinetWoodMaps?.map || null}
+          bumpMap={cabinetWoodMaps?.bumpMap || null}
+          bumpScale={0.007}
+          roughness={0.55}
+          metalness={0.05}
+        />
       </RoundedBox>
 
       {/* ── 2. Chân tủ côn bọc đồng (Mid-century Tapered Legs - Flyweight) ── */}
@@ -61,16 +130,53 @@ function Cabinet() {
         </group>
       ))}
 
-      {/* ── 3. Các ngăn kéo nan sọc (Fluted Tambour Drawers - Flyweight) ── */}
+      {/* ── 3. Các ngăn kéo nan sọc (Fluted Tambour Drawers - Spring Physics + Flyweight) ── */}
       {[
         { y: 0.26, h: 0.26 },
         { y: 0.56, h: 0.26 },
         { y: 0.86, h: 0.26 },
       ].map(({ y, h }, i) => (
-        <group key={i} position={[0, y, 0.262]}>
+        <group
+          key={i}
+          ref={(el) => (drawerRefs.current[i] = el)}
+          position={[0, y, 0.262]}
+          onClick={(e) => {
+            e.stopPropagation()
+            useStore.getState().toggleCabinetDrawer(i)
+          }}
+        >
+          {/* Khoang hộp gỗ ngăn kéo (Solid Drawer Box) */}
+          <mesh position={[-0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} castShadow />
+          <mesh position={[0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} castShadow />
+          <mesh position={[0, -0.02, -0.23]} geometry={drawerBackGeo} material={drawerBoxMat} />
+          <mesh position={[0, -0.095, -0.12]} geometry={drawerBottomGeo} material={drawerBoxMat} receiveShadow />
+
+          {/* Kỷ vật bên trong ngăn kéo trên cùng: Băng Cassette Vàng & Ghi chú */}
+          {i === 2 && (
+            <group position={[0, -0.075, -0.11]}>
+              <group position={[-0.12, 0, 0.01]} rotation={[0, 0.24, 0]}>
+                <mesh geometry={cassetteBodyGeo} material={cassetteGoldMat} castShadow />
+                <mesh position={[0, 0.012, 0]} geometry={cassetteLabelGeo} material={noteMat} />
+                <mesh position={[-0.03, 0.002, 0]} geometry={cassetteReelGeo} material={cassetteReelMat} />
+                <mesh position={[0.03, 0.002, 0]} geometry={cassetteReelGeo} material={cassetteReelMat} />
+              </group>
+              <mesh position={[0.14, -0.004, -0.01]} rotation={[0, -0.18, 0]} geometry={noteGeo} material={noteMat} />
+              <Text
+                position={[0.14, 0.002, -0.01]}
+                rotation={[-Math.PI / 2, 0, -0.18]}
+                fontSize={0.036}
+                color="#0f172a"
+                anchorX="center"
+                anchorY="middle"
+              >
+                ② VA
+              </Text>
+            </group>
+          )}
+
           {/* Mặt ngăn kéo nền */}
           <RoundedBox args={[0.82, h - 0.02, 0.015]} radius={0.008} smoothness={4} castShadow>
-            <meshStandardMaterial color="#c29465" roughness={0.65} />
+            <meshStandardMaterial color={cabinetDrawerOpen[i] ? '#cca073' : '#c29465'} roughness={0.65} />
           </RoundedBox>
 
           {/* Các rãnh nan gỗ dọc (Tambour Slats - Flyweight Shared Mesh) */}
@@ -101,6 +207,7 @@ function Cabinet() {
 
       {/* ── 4. Đồ decor tinh xảo trên mặt tủ ── */}
       <group position={[0, 1.085, 0]}>
+        <ArcadeTrophies position={[0, 0.002, 0.195]} />
         {/* A. Bình gốm nghệ thuật + Cành khuynh diệp (Eucalyptus Vase) */}
         <group position={[-0.26, 0, 0.06]}>
           {/* Thân bình gốm mờ dáng tròn hồ lô */}

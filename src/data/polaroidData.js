@@ -203,6 +203,65 @@ export const POLAROID_STORIES = [
   },
 ]
 
+export const SECRET_POLAROID_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#06142e"/>
+        <stop offset="100%" stop-color="#0c264d"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="480" fill="url(#bg)"/>
+    <g stroke="#22d3ee" stroke-opacity="0.18" stroke-width="1">
+      <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640 M0 400 H640"/>
+      <path d="M80 0 V480 M160 0 V480 M240 0 V480 M320 0 V480 M400 0 V480 M480 0 V480 M560 0 V480"/>
+    </g>
+    <g fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round">
+      <polygon points="320,90 500,190 320,290 140,190" fill="#0ea5e9" fill-opacity="0.1"/>
+      <polyline points="140,190 140,330 320,430 500,330 500,190"/>
+      <line x1="320" y1="290" x2="320" y2="430"/>
+      <polygon points="180,210 250,248 250,295 180,257" stroke="#a855f7"/>
+      <polygon points="390,175 455,210 455,260 390,225" stroke="#4ade80"/>
+      <circle cx="320" cy="215" r="34" stroke="#fbbf24" stroke-dasharray="6 4"/>
+    </g>
+    <text x="320" y="54" fill="#22d3ee" font-family="monospace" font-size="20" text-anchor="middle" letter-spacing="4">PROTOCOL :: NOVA42</text>
+    <text x="320" y="458" fill="#7dd3fc" font-family="monospace" font-size="14" text-anchor="middle">PIXEL ROOM ARCHITECTURAL BLUEPRINT v2.2</text>
+  </svg>`
+)}`
+
+export const SECRET_POLAROID_STORY = {
+  id: 'secret_blueprint',
+  src: SECRET_POLAROID_SVG,
+  title: {
+    vi: 'Bản Thiết Kế Đầu Tiên [NOVA42]',
+    en: 'The First Blueprint [NOVA42]',
+  },
+  subtitle: {
+    vi: 'Bí mật xuyên không gian đã được giải mã',
+    en: 'Cross-Space Cipher Decoded',
+  },
+  date: 'v2.2 Secret',
+  location: {
+    vi: 'Không Gian Khởi Nguyên 3D',
+    en: 'Origin 3D Blueprint',
+  },
+  category: {
+    vi: 'Bí Mật',
+    en: 'Secret',
+  },
+  note: {
+    vi: 'Bạn đã tìm đủ 3 mảnh mật mã từ Bảng ghim tường, Ngăn kéo gỗ sồi và Cổ ngữ Ánh sao để kích hoạt giao thức NOVA42 trên PortfolioOS Terminal. Đây là phác thảo hình học đầu tiên của căn phòng Pixel 3D!',
+    en: 'You pieced together all three cipher fragments from the Pinboard, Top Drawer, and Starlight Floor Runes to unlock NOVA42 in the PortfolioOS Terminal — revealing the earliest wireframe draft of The Dev’s Pixel Room!',
+  },
+  camera: 'Holo Blueprint Cyan • v2.2',
+  tapeColor: '#22d3ee',
+  rotation: -0.4,
+}
+
+export function getPolaroidStories(unlockedSecret = false) {
+  return unlockedSecret ? [...POLAROID_STORIES, SECRET_POLAROID_STORY] : POLAROID_STORIES
+}
+
 /**
  * Tìm kiếm hoặc chuẩn hóa đối tượng ảnh thành item chuẩn POLAROID_STORIES
  */

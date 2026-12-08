@@ -2,6 +2,9 @@ import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { COLORS } from './colors'
+import { texturePool } from './pools/TexturePool'
+
+const plasterMaps = texturePool.getPlasterWallMaps()
 
 /**
  * Walls - Tường phòng thi công bằng công nghệ in 3D Laser (Procedural Wall Extrusion)
@@ -29,13 +32,19 @@ const laserBeamMat = new THREE.MeshBasicMaterial({
 
 const backWallMat = new THREE.MeshStandardMaterial({
   color: COLORS.wall,
-  roughness: 0.92,
+  map: plasterMaps?.map || null,
+  bumpMap: plasterMaps?.bumpMap || null,
+  bumpScale: 0.006,
+  roughness: 0.9,
   metalness: 0.02,
 })
 
 const leftWallMat = new THREE.MeshStandardMaterial({
   color: COLORS.wallDark,
-  roughness: 0.92,
+  map: plasterMaps?.map || null,
+  bumpMap: plasterMaps?.bumpMap || null,
+  bumpScale: 0.006,
+  roughness: 0.9,
   metalness: 0.02,
 })
 

@@ -15,7 +15,52 @@ const STORAGE_KEYS = {
   PROFILE: 'portfolio_local_profile',
   GUESTBOOK: 'portfolio_local_guestbook',
   GAME_SCORES: 'portfolio_local_scores',
+  VISITOR_ID: 'pixel_room_visitor_id',
+  VISITOR_NAME: 'pixel_room_visitor_name',
+  ROOM_STATS: 'portfolio_local_room_stats',
+  SPEEDRUNS: 'portfolio_local_speedruns',
 }
+
+export function getOrCreateVisitorId() {
+  try {
+    let id = localStorage.getItem(STORAGE_KEYS.VISITOR_ID)
+    if (!id) {
+      const rand = Math.random().toString(36).slice(2, 8).toUpperCase()
+      id = `EXP-${rand}`
+      localStorage.setItem(STORAGE_KEYS.VISITOR_ID, id)
+    }
+    return id
+  } catch {
+    return `EXP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`
+  }
+}
+
+export function setVisitorId(nextId) {
+  const clean = String(nextId || '').trim().toUpperCase().slice(0, 32)
+  if (!clean) return getOrCreateVisitorId()
+  try {
+    localStorage.setItem(STORAGE_KEYS.VISITOR_ID, clean)
+  } catch {}
+  return clean
+}
+
+export function getVisitorName() {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.VISITOR_NAME) || 'Explorer'
+  } catch {
+    return 'Explorer'
+  }
+}
+
+export function setVisitorName(name) {
+  const clean = String(name || '').trim().slice(0, 24) || 'Explorer'
+  try {
+    localStorage.setItem(STORAGE_KEYS.VISITOR_NAME, clean)
+  } catch {}
+  return clean
+}
+
+export const isCloudConnected = () => isSupabaseConfigured() && Boolean(supabase)
 
 const getStored = (key, fallback) => {
   try {
@@ -488,6 +533,243 @@ export const dataService = {
     allScores[gameName] = updatedList
     setStored(STORAGE_KEYS.GAME_SCORES, allScores)
     return entry
+  },
+
+  // ==========================================
+  // 7. CLOUD EXPLORER PROFILE SYNC (v3.0)
+  // ==========================================
+  async loadCloudProfile(visitorId) {
+    const id = visitorId || getOrCreateVisitorId()
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('explorer_profiles')
+          .select('*')
+          .eq('visitor_id', id)
+          .limit(1)
+
+        if (!error && data && data.length > 0) {
+          const row = data[0]
+          return {
+            visitorId: row.visitor_id,
+            displayName: row.display_name || 'Explorer',
+            xp: row.xp || 0,
+            discoveredIds: Array.isArray(row.discovered_ids) ? row.discovered_ids : [],
+            collectedIds: Array.isArray(row.collected_ids) ? row.collected_ids : [],
+            collectedShards: Array.isArray(row.collected_shards) ? row.collected_shards : [],
+            unlockedTrophies: Array.isArray(row.unlocked_trophies) ? row.unlocked_trophies : [],
+            completedQuestIds: Array.isArray(row.completed_quest_ids) ? row.completed_quest_ids : [],
+            unlockedAchievements: Array.isArray(row.unlocked_achievements) ? row.unlocked_achievements : [],
+            holoBlueprintUnlocked: Boolean(row.holo_blueprint_unlocked),
+            roomAwakened: Boolean(row.room_awakened),
+            avatarFlannel: row.avatar_flannel || 'navy',
+            avatarAccessory: row.avatar_accessory || 'none',
+            rugTheme: row.rug_theme || 'terracotta',
+            bestSpeedrunMs: typeof row.best_speedrun_ms === 'number' ? row.best_speedrun_ms : null,
+            updatedAt: row.updated_at,
+          }
+        }
+      } catch (e) {
+        console.warn('Supabase loadCloudProfile error:', e)
+      }
+    }
+    return null
+  },
+
+  async syncCloudProfile(visitorId, profile) {
+    const id = visitorId || getOrCreateVisitorId()
+    if (!profile) return { ok: false, mode: 'local' }
+
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const payload = {
+          visitor_id: id,
+          display_name: profile.displayName || getVisitorName(),
+          xp: Number(profile.xp) || 0,
+          discovered_ids: profile.discoveredIds || [],
+          collected_ids: profile.collectedIds || [],
+          collected_shards: profile.collectedShards || [],
+          unlocked_trophies: profile.unlockedTrophies || [],
+          completed_quest_ids: profile.completedQuestIds || [],
+          unlocked_achievements: profile.unlockedAchievements || [],
+          holo_blueprint_unlocked: Boolean(profile.holoBlueprintUnlocked),
+          room_awakened: Boolean(profile.roomAwakened),
+          avatar_flannel: profile.avatarFlannel || 'navy',
+          avatar_accessory: profile.avatarAccessory || 'none',
+          rug_theme: profile.rugTheme || 'terracotta',
+          best_speedrun_ms: typeof profile.bestSpeedrunMs === 'number' ? profile.bestSpeedrunMs : null,
+          updated_at: new Date().toISOString(),
+        }
+        const { error } = await supabase
+          .from('explorer_profiles')
+          .upsert(payload, { onConflict: 'visitor_id' })
+        if (!error) {
+          return { ok: true, mode: 'live' }
+        }
+      } catch (e) {
+        console.warn('Supabase syncCloudProfile error:', e)
+      }
+    }
+
+    return { ok: true, mode: 'local' }
+  },
+
+  // ==========================================
+  // 8. GLOBAL ROOM TELEMETRY STATS (v3.0)
+  // ==========================================
+  async getRoomStats() {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('room_world_state')
+          .select('*')
+          .eq('id', 1)
+          .limit(1)
+
+        if (!error && data && data.length > 0) {
+          const row = data[0]
+          const normalized = {
+            totalVisits: Number(row.total_visits) || 0,
+            totalCatPets: Number(row.total_cat_pets) || 0,
+            totalCipherSolves: Number(row.total_cipher_solves) || 0,
+          }
+          setStored(STORAGE_KEYS.ROOM_STATS, normalized)
+          return normalized
+        }
+      } catch (e) {
+        console.warn('Supabase getRoomStats error:', e)
+      }
+    }
+
+    return getStored(STORAGE_KEYS.ROOM_STATS, {
+      totalVisits: 1,
+      totalCatPets: 0,
+      totalCipherSolves: 0,
+    })
+  },
+
+  async incrementRoomStat(statName) {
+    const localStats = getStored(STORAGE_KEYS.ROOM_STATS, {
+      totalVisits: 1,
+      totalCatPets: 0,
+      totalCipherSolves: 0,
+    })
+    if (statName === 'total_visits') localStats.totalVisits += 1
+    else if (statName === 'total_cat_pets') localStats.totalCatPets += 1
+    else if (statName === 'total_cipher_solves') localStats.totalCipherSolves += 1
+    setStored(STORAGE_KEYS.ROOM_STATS, localStats)
+
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase.rpc('increment_room_stat', { stat_name: statName })
+        if (!error && data) {
+          const updated = {
+            totalVisits: Number(data.total_visits) || localStats.totalVisits,
+            totalCatPets: Number(data.total_cat_pets) || localStats.totalCatPets,
+            totalCipherSolves: Number(data.total_cipher_solves) || localStats.totalCipherSolves,
+          }
+          setStored(STORAGE_KEYS.ROOM_STATS, updated)
+          return updated
+        }
+      } catch (e) {
+        console.warn('Supabase incrementRoomStat error:', e)
+      }
+    }
+
+    return localStats
+  },
+
+  // ==========================================
+  // 9. SPEEDRUN CHALLENGE LEADERBOARD (v3.0)
+  // ==========================================
+  async getSpeedrunLeaderboard() {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('speedrun_runs')
+          .select('*')
+          .order('duration_ms', { ascending: true })
+          .limit(15)
+
+        if (!error && data) return data
+      } catch (e) {
+        console.warn('Supabase getSpeedrunLeaderboard error:', e)
+      }
+    }
+
+    return getStored(STORAGE_KEYS.SPEEDRUNS, [
+      {
+        id: 'sr_1',
+        player_name: 'Nghia Le',
+        duration_ms: 42850,
+        relics_count: 8,
+        shards_count: 4,
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: 'sr_2',
+        player_name: 'PixelRunner',
+        duration_ms: 56420,
+        relics_count: 8,
+        shards_count: 2,
+        created_at: new Date().toISOString(),
+      },
+    ])
+  },
+
+  async submitSpeedrun({ visitorId, playerName, durationMs, relicsCount = 8, shardsCount = 0 }) {
+    const entry = {
+      visitor_id: visitorId || getOrCreateVisitorId(),
+      player_name: (playerName || getVisitorName()).slice(0, 24),
+      duration_ms: Math.max(1000, Math.round(durationMs)),
+      relics_count: relicsCount,
+      shards_count: shardsCount,
+      created_at: new Date().toISOString(),
+    }
+
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase.from('speedrun_runs').insert([entry]).select()
+        if (!error && data && data[0]) return data[0]
+      } catch (e) {
+        console.warn('Supabase submitSpeedrun error:', e)
+      }
+    }
+
+    const current = getStored(STORAGE_KEYS.SPEEDRUNS, [])
+    const updated = [{ ...entry, id: `sr_${Date.now()}` }, ...current]
+      .sort((a, b) => a.duration_ms - b.duration_ms)
+      .slice(0, 15)
+    setStored(STORAGE_KEYS.SPEEDRUNS, updated)
+    return updated[0]
+  },
+
+  // ==========================================
+  // 10. REALTIME GUESTBOOK SUBSCRIPTION (v3.0)
+  // ==========================================
+  subscribeGuestbook(onInsert) {
+    if (!isSupabaseConfigured() || !supabase || typeof onInsert !== 'function') {
+      return () => {}
+    }
+
+    const channel = supabase
+      .channel('guestbook-live-wall')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'guestbook' },
+        (payload) => {
+          if (payload?.new) {
+            onInsert(payload.new)
+          }
+        }
+      )
+      .subscribe()
+
+    return () => {
+      try {
+        supabase.removeChannel(channel)
+      } catch {}
+    }
   },
 }
 

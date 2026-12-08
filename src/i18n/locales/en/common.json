@@ -176,5 +176,443 @@
       "label": "Night",
       "action": "Tuck In & Sleep"
     }
+  },
+  "os": {
+    "back_to_room": "Step Back to Room",
+    "step_back": "Step Back",
+    "monitor_title": "NGHIA.DEV WORKSTATION",
+    "fullscreen": "Full View",
+    "desk_view": "Desk View",
+    "crt_filter": "CRT Scanlines",
+    "power_off": "Turn Off"
+  },
+  "workstation": {
+    "back_to_room": "Back to Room",
+    "status": "DEV RIG // DUAL DISPLAY",
+    "focus_monitor": "Focus Screen",
+    "desk_view": "Desk View",
+    "fullscreen": "Fullscreen",
+    "toggle_lamp": "Desk Lamp",
+    "interactive_hint": "Interact directly on the 3D computer screen",
+    "project_counter": "Project",
+    "prev": "Prev",
+    "next": "Next",
+    "live_demo": "Live Demo",
+    "source_code": "Source Code"
+  },
+  "game": {
+    "modes": {
+      "explore": "Explore",
+      "tour": "Guided Tour",
+      "diorama": "Auto Life"
+    },
+    "ranks": {
+      "visitor": "Room Visitor",
+      "curious": "Curious Guest",
+      "explorer": "Room Explorer",
+      "master": "Room Master"
+    },
+    "categories": {
+      "workspace": "Workspace",
+      "cozy": "Cozy Corner",
+      "tech": "Tech & Arcade",
+      "art": "Art & Memories"
+    },
+    "hud": {
+      "open_journal": "Open Explorer Journal (J)",
+      "active_quest": "Quest",
+      "radar_hint": "Explorer Sense Radar (Q)",
+      "cam_follow": "Follow Camera (Tab)",
+      "cam_overview": "Overview Camera (Tab)",
+      "toggle_minimap": "Toggle Minimap (M)",
+      "photo_mode": "Polaroid Photo Mode",
+      "toggle_crown": "Equip / Remove Pixel Crown",
+      "holo_blueprint": "Toggle Holo Blueprint Mode",
+      "customizer": "Outfit & Rug Studio",
+      "ambient_audio": "3D Spatial Soundscape (Weather, Purr, Clock)",
+      "gfx_smooth": "Graphics: Smooth (60+ FPS) — Click to enable Bloom",
+      "gfx_high": "Graphics: High (Bloom + SMAA) — Click for max FPS",
+      "new_tag": "NEW",
+      "ctrl_move": "Move",
+      "ctrl_run": "Sprint",
+      "ctrl_jump": "Jump",
+      "ctrl_interact": "Interact",
+      "ctrl_click_floor": "Click floor to walk"
+    },
+    "minimap": {
+      "title": "Room Map",
+      "click_hint": "Click anywhere to walk"
+    },
+    "dialogue": {
+      "close": "Close [Esc]",
+      "skip_typing": "Click to reveal full text"
+    },
+    "tour": {
+      "step_label": "Tour Stop",
+      "prev": "Previous",
+      "next": "Next Stop",
+      "finish": "Finish Tour",
+      "pc": "Welcome to the heart of the room! This dual-monitor Workstation runs PortfolioOS—an interactive desktop OS showcasing my web & 3D projects.",
+      "cat": "Say hello to the tabby cat curled up on the Japandi rug. Try petting the kitty 5 times to trigger a special surprise!",
+      "bed": "A minimalist Japandi platform bed with warm amber underglow—where I recharge after late-night coding sessions and also my Contact portal.",
+      "window": "The main skylight window. Every click cycles the entire room through four atmospheric moods: Morning, Sunset, Rainy, and Midnight.",
+      "recordplayer": "A Mid-Century turntable spinning cozy Lo-Fi beats. Open the music player here to enjoy background tracks while wandering around.",
+      "tv": "The entertainment console! This 4K Smart TV runs 4 playable retro arcade games rendered directly onto 3D CanvasTexture: Snake, Pong, Dino, and Tetris.",
+      "books": "A floating oak bookshelf holding my favorite reads on Clean Architecture, Design Systems, Algorithms, and Creative Coding.",
+      "polaroid": "The Polaroid memory wall capturing family gatherings, childhood roots, and personal milestones along my journey."
+    },
+    "landmarks": {
+      "pc": {
+        "title": "PC Workstation & PortfolioOS",
+        "desc": "Dual-display developer rig running a custom interactive PortfolioOS with Terminal, Projects explorer, and tech profile.",
+        "fact": "Tip: Click below to zoom into the monitor and try out PortfolioOS!",
+        "action": "Open Workstation"
+      },
+      "chair": {
+        "title": "Ergonomic Chair",
+        "desc": "My trusty seat for thousands of hours of coding—holding my biography, experience, and developer story.",
+        "fact": "Positioned at a 45° angle facing the dual monitor setup.",
+        "action": "About Me"
+      },
+      "desklamp": {
+        "title": "Architectural Desk Lamp",
+        "desc": "A warm 2700K task lamp designed to keep late-night coding sessions cozy and easy on the eyes.",
+        "fact": "Turning it on at night highlights the mechanical keyboard and coffee mug.",
+        "action": "Toggle Desk Lamp"
+      },
+      "planboard": {
+        "title": "Kanban Plan Board",
+        "desc": "A wall-mounted board tracking To-Do, In-Progress, and Completed ideas in real time.",
+        "fact": "You can drag and rearrange cards directly inside this Kanban board.",
+        "action": "Open Kanban Board"
+      },
+      "bed": {
+        "title": "Japandi Platform Bed",
+        "desc": "Low-profile oak bed with soft linen pillows. In Auto Life night mode, the character walks over and tucks into sleep.",
+        "fact": "Interact here anytime to open the Contact & Messaging portal.",
+        "action": "Open Contact"
+      },
+      "cat": {
+        "title": "Cozy Tabby Cat",
+        "desc": "The sleepiest resident of the room, always curled up comfortably on the woven center rug.",
+        "fact": "Secret: Pet the cat 5 times to unlock a special Easter Egg!",
+        "action": "Pet Kitty"
+      },
+      "window": {
+        "title": "Four-Seasons Window",
+        "desc": "A wooden window opening to the sky, shifting light shafts, rain droplets, and moonlight across the room.",
+        "fact": "Visit all 4 lighting moods to complete the Time Traveler quest!",
+        "action": "Cycle Weather"
+      },
+      "recordplayer": {
+        "title": "Lo-Fi Turntable",
+        "desc": "A vintage vinyl player spinning mellow Lo-Fi tracks to set the vibe while you explore.",
+        "fact": "Music keeps playing seamlessly even when you minimize the player.",
+        "action": "Open Music Player"
+      },
+      "tv": {
+        "title": "Smart TV & 8-Bit Arcade",
+        "desc": "Solid oak media console paired with a next-gen console running 4 playable retro arcade games on the 3D screen.",
+        "fact": "Includes Snake, Pong, Dino Run, and Tetris with saved high scores!",
+        "action": "Play Arcade"
+      },
+      "clock": {
+        "title": "Live Oak Wall Clock",
+        "desc": "A CNC-beveled oak wall clock whose 3D hour, minute, and second hands tick in sync with your real local time.",
+        "fact": "Click to display an exact live digital clock readout.",
+        "action": "Check Time"
+      },
+      "cabinet": {
+        "title": "Oak Storage Cabinet",
+        "desc": "A tidy drawer cabinet storing camera gear, cables, and hardware sketchbooks.",
+        "fact": "Try sliding open the top drawer — a hidden keepsake awaits inside!",
+        "action": "Open / Close Drawer"
+      },
+      "books": {
+        "title": "Developer Bookshelf",
+        "desc": "Curated hardcover books on Design Systems, Clean Architecture, Algorithms, and Creative Coding.",
+        "fact": "Each book inside opens with chapter notes and key takeaways.",
+        "action": "Open Bookshelf"
+      },
+      "guestbook": {
+        "title": "Guestbook Pinboard",
+        "desc": "Yellow sticky notes pinned on the left wall where visitors leave messages and greetings.",
+        "fact": "You can write and pin your own sticky note onto the room wall!",
+        "action": "Open Guestbook"
+      },
+      "polaroid": {
+        "title": "Polaroid Memory Wall",
+        "desc": "Analog film snapshots of family reunions, Ben Tre hometown memories, and personal milestones.",
+        "fact": "Open the lightbox to read the story behind each photograph.",
+        "action": "View Gallery"
+      },
+      "lightswitch": {
+        "title": "Fairy Lights Switch",
+        "desc": "Wall toggle controlling the warm catenary string lights draped across the memory wall.",
+        "fact": "Pair the fairy lights with Night Mode for maximum cozy vibes.",
+        "action": "Toggle Fairy Lights"
+      },
+      "plants": {
+        "title": "Indoor Tropical Plants",
+        "desc": "Lush indoor greenery adding fresh contrast to the warm oak tones of the diorama.",
+        "fact": "Give the Monstera some water or brush past it to see the leaves rustle!",
+        "action": "Water Plant"
+      }
+    },
+    "quests": {
+      "morning_ritual": {
+        "title": "Morning Startup",
+        "desc": "Discover the PC Workstation, Ergonomic Chair, and Kanban Plan Board."
+      },
+      "feline_friend": {
+        "title": "Feline Friend",
+        "desc": "Find the cat on the rug and pet it 5 times."
+      },
+      "arcade_champ": {
+        "title": "8-Bit Challenger",
+        "desc": "Discover the TV Console and start at least 1 Arcade mini-game."
+      },
+      "time_traveler": {
+        "title": "Time Traveler",
+        "desc": "Experience all 4 room moods: Morning, Sunset, Rainy, and Night."
+      },
+      "memory_keeper": {
+        "title": "Memory Keeper",
+        "desc": "Visit the Polaroid Wall, Bookshelf, and Guestbook."
+      },
+      "relic_hunter": {
+        "title": "Relic Hunter",
+        "desc": "Collect all 8 glowing 3D hidden relics scattered around the room."
+      }
+    },
+    "collectibles": {
+      "floppy": {
+        "title": "Golden 1.44MB Floppy",
+        "hint": "Glittering on the right side near the oak cabinet."
+      },
+      "cartridge": {
+        "title": "Retro Game Cartridge",
+        "hint": "Hidden near the TV entertainment console."
+      },
+      "coffee_bean": {
+        "title": "Golden Espresso Bean",
+        "hint": "Resting near the desk corner and window."
+      },
+      "vinyl_gold": {
+        "title": "Mini Gold Vinyl",
+        "hint": "Look close to the record player along the back wall."
+      },
+      "rubber_duck": {
+        "title": "Debug Rubber Duck",
+        "hint": "Sitting near the front edge of the center rug."
+      },
+      "pixel_star": {
+        "title": "Midnight Pixel Star",
+        "hint": "Shines brightest in the front-right corner during Night Mode (or use Radar Q)."
+      },
+      "origami": {
+        "title": "Rainy Origami Crane",
+        "hint": "Near the front rug edge—glows brightest in Rainy Mode (or use Radar Q)."
+      },
+      "secret_key": {
+        "title": "Secret Room Key",
+        "hint": "Tucked in the open floor space along the right edge."
+      }
+    },
+    "achievements": {
+      "first_step": {
+        "title": "First Footstep",
+        "desc": "Discover your very first landmark in the room."
+      },
+      "curious_mind": {
+        "title": "Curious Mind",
+        "desc": "Discover 6 different landmarks."
+      },
+      "room_cartographer": {
+        "title": "Room Cartographer",
+        "desc": "Discover all 16/16 landmarks across the room."
+      },
+      "cat_whisperer": {
+        "title": "Cat Whisperer",
+        "desc": "Pet the sleeping cat 5 times."
+      },
+      "retro_gamer": {
+        "title": "Retro Gamer",
+        "desc": "Play an arcade game on the 3D Smart TV."
+      },
+      "weather_mage": {
+        "title": "Weather Mage",
+        "desc": "Cycle through Morning, Sunset, Rainy, and Night."
+      },
+      "relic_seeker": {
+        "title": "Relic Seeker",
+        "desc": "Collect your first hidden 3D relic."
+      },
+      "master_collector": {
+        "title": "Master Collector",
+        "desc": "Collect all 8/8 hidden relics."
+      },
+      "tour_graduate": {
+        "title": "Tour Graduate",
+        "desc": "Complete the full 8-stop Guided Tour."
+      },
+      "pixel_legend": {
+        "title": "Pixel Room Legend",
+        "desc": "Reach 100% landmarks, relics, and quests!"
+      },
+      "code_breaker": {
+        "title": "Cross-Space Decoder",
+        "desc": "Piece together 3 room cipher fragments and unlock NOVA42 in Terminal."
+      },
+      "trophy_collector": {
+        "title": "Arcade Trophy Hunter",
+        "desc": "Hit a high-score milestone on the 3D TV to spawn a trophy on the oak cabinet."
+      }
+    },
+    "toast": {
+      "discovered": "New Landmark Discovered",
+      "collected": "Relic Collected",
+      "quest_done": "Quest Completed!",
+      "achievement_unlocked": "Achievement Unlocked!"
+    },
+    "journal": {
+      "title": "Exploration Journal",
+      "tab_codex": "Landmarks",
+      "tab_quests": "Quests",
+      "tab_collectibles": "Relics",
+      "tab_achievements": "Badges",
+      "undiscovered_hint": "Walk up to this spot and press [E] or click it to unlock its story.",
+      "hidden_relic": "Hidden Relic",
+      "go_to": "Walk Here",
+      "autosave_note": "Your progress is saved automatically in your browser.",
+      "reset": "Reset Progress"
+    },
+    "story": {
+      "aurora_label": "Aurora",
+      "follow_firefly": "Follow Firefly",
+      "shard_absorbed": "Spark Absorbed",
+      "finale_title": "Room Awakened",
+      "finale_subtitle": "Aurora Sky & Pixel Crown Unlocked!",
+      "finale_whisper": "All four sparks unite — the room awakens beneath an iridescent Aurora!",
+      "chapters": {
+        "dawn_spark": {
+          "title": "Dawn Spark",
+          "awaken_whisper": "Morning rays meet your desk lamp — the Dawn Spark materializes!",
+          "collect_whisper": "First light settles into the rhythm of creation."
+        },
+        "sunset_rhythm": {
+          "title": "Sunset Rhythm",
+          "awaken_whisper": "Golden hour hums with cozy warmth — the Sunset Spark appears!",
+          "collect_whisper": "Twilight melodies echo across the woven rug."
+        },
+        "rainy_focus": {
+          "title": "Rainy Focus",
+          "awaken_whisper": "Rain patters outside as the cerulean Focus Spark awakens!",
+          "collect_whisper": "Calm focus crystallizes beneath the storm."
+        },
+        "midnight_dream": {
+          "title": "Midnight Dream",
+          "awaken_whisper": "Fairy lights reveal hidden starlight runes — the Midnight Spark awakens!",
+          "collect_whisper": "Starlight completes the room's constellation."
+        }
+      }
+    },
+    "poses": {
+      "sit_chair": "Sit on Chair",
+      "sit_bed": "Sit on Bed",
+      "pet_cat": "Pet Cat"
+    },
+    "customizer": {
+      "title": "Style Studio",
+      "outfit": "Flannel Shirt",
+      "accessory": "Headwear",
+      "rug": "Rug Palette",
+      "locked": "Unlock by completing quests or all 4 Story Shards",
+      "flannels": {
+        "navy": "French Navy",
+        "sage": "Forest Sage",
+        "terracotta": "Terracotta",
+        "charcoal": "Charcoal",
+        "lavender": "Lavender"
+      },
+      "accessories": {
+        "none": "None",
+        "glasses": "Glasses",
+        "headphones": "Headphones",
+        "beanie": "Beanie",
+        "crown": "Crown"
+      },
+      "rugs": {
+        "terracotta": "Terracotta",
+        "matcha": "Matcha",
+        "indigo": "Midnight"
+      }
+    },
+    "tactile": {
+      "keepsake_whisper": "Found a Golden Retro Cassette tucked in the top drawer (+30 XP)!",
+      "plant_bloom_whisper": "Fresh mist made the Monstera burst into tiny blossoms!"
+    },
+    "cipher": {
+      "unlocked_whisper": "Holo Blueprint Protocol & Secret Blueprint Polaroid Unlocked!",
+      "toast_title": "Protocol NOVA42 Unlocked",
+      "toast_sub": "Holo Blueprint + Secret Polaroid Story",
+      "locked_hint": "Find 3 room fragments (Pinboard, Top Drawer, Floor Runes [Q]) & run in Terminal"
+    },
+    "trophies": {
+      "section_title": "3D Arcade Trophies",
+      "unlocked_sub": "New 3D trophy displayed on the oak cabinet!",
+      "spawned_whisper": "A gleaming 3D Arcade Trophy materialized atop the oak cabinet!",
+      "snake": "Emerald Serpent Trophy",
+      "pong": "Neon Paddle Trophy",
+      "dino": "Cyber Dino Trophy",
+      "tetris": "Tetromino Crystal Trophy"
+    },
+    "photo": {
+      "capturing": "Capturing studio frame...",
+      "retake": "Retake",
+      "download": "Download Polaroid",
+      "filters_label": "Film Filter",
+      "poses_label": "Quick Pose",
+      "filters": {
+        "original": "Original",
+        "kodak": "Kodak Warm",
+        "midnight": "Midnight Film",
+        "cyber": "Cyber Neon",
+        "mono": "Mono"
+      },
+      "poses": {
+        "none": "Standing",
+        "sit_chair": "Chair",
+        "sit_bed": "Bed",
+        "pet_cat": "Pet Cat"
+      }
+    },
+    "social": {
+      "live": "Live",
+      "local": "Offline / Local",
+      "connecting": "Connecting...",
+      "panel_title": "Supabase Cloud & Social Room",
+      "cloud_connected": "Live (.env)",
+      "cloud_offline": "Local Mode",
+      "cloud_env_hint": "Add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY to .env (and run supabase/schema_v3.sql) for Live Multiplayer & Cloud Sync.",
+      "name_placeholder": "Display name...",
+      "sync_now": "Cloud Sync",
+      "synced": "Synced",
+      "sync_id_label": "Sync ID",
+      "copy_id": "Copy",
+      "stats_visits": "Visits",
+      "stats_pets": "Cat Pets",
+      "stats_ciphers": "Ciphers",
+      "open_leaderboard": "Leaderboard"
+    },
+    "speedrun": {
+      "start_btn": "8-Relic Run",
+      "cancel": "Cancel Speedrun",
+      "best_label": "Personal Best",
+      "started_whisper": "Speedrun started! Collect all 8 hidden 3D relics as fast as you can!",
+      "finished_title": "Speedrun Complete!",
+      "finished_sub": "Your time has been recorded on the Leaderboard.",
+      "tab_label": "Speedrun"
+    }
   }
 }

@@ -140,6 +140,9 @@ Available commands:
   cowsay <msg>  - Cow says something
   matrix        - Enter the matrix
   hack          - Hacker mode
+  clues         - Inspect hidden room cipher hints
+  unlock <code> - Decode secret room blueprint protocol
+  holo          - Toggle Holo Blueprint mode
 `,
     }),
   },
@@ -334,7 +337,7 @@ drwxr-xr-x  skills/
         'about.txt': aboutMe.intro + '\n\n' + aboutMe.highlights.join('\n'),
         'contact.txt': `Email: ${personalInfo.email}\nGitHub: ${personalInfo.github}`,
         'README.md': `# ${personalInfo.name}\n\n${personalInfo.tagline}\n\nWelcome to my portfolio!`,
-        'secret.sh': '#!/bin/bash\necho "You found the secret!"\n# Just kidding, there\'s nothing here',
+        'secret.sh': '#!/bin/bash\n# PROTOCOL :: CIPHER\n# ① 📋 PlanBoard (Left Wall)\n# ② 🗄️ Top Drawer (Oak Cabinet)\n# ③ 🌙 Floor Runes (Night / Radar [Q])\n# Usage: unlock <CODE>',
       }
       
       if (files[file]) {
@@ -357,6 +360,21 @@ drwxr-xr-x  skills/
   hack: {
     description: 'Hacker mode',
     execute: () => ({ type: 'hack' }),
+  },
+
+  clues: {
+    description: 'Show hidden room cipher hints',
+    execute: () => ({ type: 'info', content: '' }),
+  },
+
+  unlock: {
+    description: 'Unlock secret blueprint protocol',
+    execute: () => ({ type: 'info', content: '' }),
+  },
+
+  holo: {
+    description: 'Toggle Holo Blueprint overlay',
+    execute: () => ({ type: 'info', content: '' }),
   },
   
   sudo: {

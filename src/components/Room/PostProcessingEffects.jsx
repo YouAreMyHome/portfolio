@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import { useThree } from '@react-three/fiber'
 import {
   EffectComposer,
   Bloom,
@@ -19,6 +20,8 @@ import useStore from '../../store/useStore'
  * - Pixelation: Chế độ giả lập Retro Pixel Art khi người dùng bật
  */
 export default function PostProcessingEffects({ graphics = {} }) {
+  const { gl } = useThree()
+  const composerRef = useRef(null)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
   const retroPixelMode = useStore((state) => state.retroPixelMode)
@@ -30,16 +33,26 @@ export default function PostProcessingEffects({ graphics = {} }) {
 
   const isNight = isNightMode || lightingPreset === 'night'
 
+  useEffect(() => {
+    const composer = composerRef.current
+    return () => {
+      if (composer && typeof composer.dispose === 'function') {
+        composer.dispose()
+      }
+      gl.setRenderTarget(null)
+    }
+  }, [gl])
+
   return (
-    <EffectComposer multisampling={composerMultisampling}>
+    <EffectComposer ref={composerRef} multisampling={composerMultisampling}>
       {/* 1. Selective Bloom: Chỉ phát quang các vật thể phát sáng (emissive/LED), triệt tiêu chớp sáng khi xoay camera */}
       <Bloom
         intensity={(isNight ? 0.42 : lightingPreset === 'sunset' ? 0.32 : 0.22) * (bloomIntensity / 0.35)}
         luminanceThreshold={1.05}
         luminanceSmoothing={0.15}
         mipmapBlur
-        radius={0.4}
-        levels={5}
+        radius={0.35}
+        levels={3}
       />
 
       {/* 2. ToneMapping: Tăng độ tương phản màu sắc sống động */}

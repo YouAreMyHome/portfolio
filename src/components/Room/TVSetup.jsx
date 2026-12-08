@@ -4,6 +4,9 @@ import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import TVScreen from './TVScreen'
 import useStore from '../../store/useStore'
+import { texturePool } from './pools/TexturePool'
+
+const tvWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
  * TVSetup - Entertainment Console & Smart TV (Japandi / Modern Hi-Fi Media Bench)
@@ -17,10 +20,7 @@ import useStore from '../../store/useStore'
 const _currentColor = new THREE.Color()
 
 function TVSetup(props) {
-  const lightRefLeft = useRef()
-  const lightRefRight = useRef()
   const haloRef = useRef()
-  const consoleLedRef = useRef()
 
   // Check if game is active - subscribe to boolean only
   const isGameActive = useStore((state) => state.activePanel === 'playground')
@@ -34,8 +34,6 @@ function TVSetup(props) {
     const lerpFactor = Math.min(1, delta * 6)
 
     // Ambilight color animation - Tinh chỉnh dải màu điện ảnh sang trọng (Cinematic Twilight Palette)
-    const targetIntensity = !isNight && !isGameActive ? 0.0 : isGameActive ? 0.55 : 0.32
-
     if (!isGameActive) {
       // Chuyển động màu êm ái giữa xanh sapphire và chàm twilight nhung, độ bão hòa dịu mắt
       const cycle = Math.sin(t * 0.06) * 0.5 + 0.5
@@ -45,27 +43,13 @@ function TVSetup(props) {
       _currentColor.setHex(0x4ade80)
     }
 
-    if (lightRefLeft.current) {
-      lightRefLeft.current.intensity = THREE.MathUtils.lerp(lightRefLeft.current.intensity, targetIntensity, lerpFactor)
-      lightRefLeft.current.color.lerp(_currentColor, lerpFactor)
-    }
-    if (lightRefRight.current) {
-      lightRefRight.current.intensity = THREE.MathUtils.lerp(lightRefRight.current.intensity, targetIntensity, lerpFactor)
-      lightRefRight.current.color.lerp(_currentColor, lerpFactor)
-    }
-
     if (haloRef.current) {
       haloRef.current.material.color.lerp(_currentColor, lerpFactor)
       haloRef.current.material.opacity = THREE.MathUtils.lerp(
         haloRef.current.material.opacity,
-        isNight || isGameActive ? 0.16 : 0.0,
+        isNight || isGameActive ? 0.18 : 0.0,
         lerpFactor
       )
-    }
-
-    if (consoleLedRef.current) {
-      const targetLed = isNight ? 0.35 + Math.sin(t * 3) * 0.15 : 0.12
-      consoleLedRef.current.intensity = targetLed
     }
   })
 
@@ -101,12 +85,26 @@ function TVSetup(props) {
 
         {/* Thân tủ chính (y = 0.12 đến 0.44, tâm tại 0.28) */}
         <RoundedBox args={[1.46, 0.32, 0.4]} radius={0.016} smoothness={4} position={[0, 0.28, 0]} castShadow receiveShadow>
-          <meshStandardMaterial color={oakWood} roughness={0.65} metalness={0.04} />
+          <meshStandardMaterial
+            color={oakWood}
+            map={tvWoodMaps?.map || null}
+            bumpMap={tvWoodMaps?.bumpMap || null}
+            bumpScale={0.007}
+            roughness={0.65}
+            metalness={0.04}
+          />
         </RoundedBox>
 
         {/* Mặt trên bàn vát cạnh (tại y = 0.44) */}
         <RoundedBox args={[1.48, 0.018, 0.42]} radius={0.008} smoothness={4} position={[0, 0.44, 0]} receiveShadow>
-          <meshStandardMaterial color={oakDark} roughness={0.55} metalness={0.05} />
+          <meshStandardMaterial
+            color={oakDark}
+            map={tvWoodMaps?.map || null}
+            bumpMap={tvWoodMaps?.bumpMap || null}
+            bumpScale={0.007}
+            roughness={0.55}
+            metalness={0.05}
+          />
         </RoundedBox>
 
         {/* Cánh cửa tủ kiểu Nan Sọc (Fluted Tambour Accents) */}
@@ -189,7 +187,6 @@ function TVSetup(props) {
           <cylinderGeometry args={[0.065, 0.065, 0.012, 16]} />
           <meshStandardMaterial color="#18181b" roughness={0.7} />
         </mesh>
-        <pointLight ref={consoleLedRef} position={[0, 0.1, 0.1]} distance={0.45} color="#3b82f6" />
       </group>
 
       {/* ── 5. LOA STUDIO MONITOR (Đặt trên kệ bên phải, y = 0.45) ── */}
@@ -215,10 +212,6 @@ function TVSetup(props) {
 
       {/* ── 6. TV SET (Gắn chắc trên chân đế, tâm tại y = 0.96) ── */}
       <group position={[0, 0.96, 0]}>
-        {/* Ambilight vật lý: Dải sáng ngang 16:9 tạo quầng sáng chữ nhật theo khung TV */}
-        <pointLight ref={lightRefLeft} position={[-0.38, 0, -0.05]} intensity={0} distance={2.4} decay={2.0} />
-        <pointLight ref={lightRefRight} position={[0.38, 0, -0.05]} intensity={0} distance={2.4} decay={2.0} />
-
         {/* Quầng sáng tản mờ chữ nhật (Bias Lighting Glow Halo) */}
         <mesh ref={haloRef} position={[0, 0, -0.046]}>
           <planeGeometry args={[1.52, 0.96]} />

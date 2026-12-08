@@ -1,8 +1,6 @@
-import { useState, useEffect } from 'react'
 import useStore from '../../store/useStore'
 import { useSounds } from '../../utils/useSounds'
 import { Cat, PartyPopper } from 'lucide-react'
-import { PortfolioOS } from '../PortfolioOS'
 import {
   ProjectsPanel,
   SkillsPanel,
@@ -23,26 +21,12 @@ function PanelOverlay() {
   const showEasterEgg = useStore((state) => state.showEasterEgg)
   const isNightMode = useStore((state) => state.isNightMode)
   const { playClick } = useSounds()
-  const [osReady, setOsReady] = useState(false)
-
-  // Đợi camera Dolly Zoom áp sát vào màn hình PC trước khi hiển thị PortfolioOS
-  useEffect(() => {
-    if (activePanel === 'projects') {
-      const timer = setTimeout(() => setOsReady(true), 320)
-      return () => clearTimeout(timer)
-    } else {
-      setOsReady(false)
-    }
-  }, [activePanel])
 
   // TVGameOverlay handles 'playground'
   if (activePanel === 'playground') return null
 
-  // Portfolio OS for projects - renders sau nhịp zoom máy quay điện ảnh
-  if (activePanel === 'projects') {
-    if (!osReady) return null
-    return <PortfolioOS onExit={closePanel} />
-  }
+  // WorkstationOverlay handles 'projects' (Góc nhìn trạm máy tính trong phòng 3D - Image 2)
+  if (activePanel === 'projects') return null
 
   if (!activePanel && !showEasterEgg) return null
 

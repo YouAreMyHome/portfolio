@@ -4,6 +4,26 @@ import { RoundedBox, Text, Billboard } from '@react-three/drei'
 import * as THREE from 'three'
 import { useSounds } from '../../utils/useSounds'
 import useStore from '../../store/useStore'
+import playerState from '../../utils/playerState'
+import { usePlayerController } from './PixelPerson/usePlayerController'
+import { texturePool } from './pools/TexturePool'
+
+const _blobShadowGeo = new THREE.PlaneGeometry(0.44, 0.44)
+const _blobShadowMat = new THREE.MeshBasicMaterial({
+  map: texturePool.getBlobShadowTexture(),
+  transparent: true,
+  opacity: 0.9,
+  depthWrite: false,
+})
+const _greetScaleVec = new THREE.Vector3()
+
+const FLANNEL_PALETTES = {
+  navy: { primary: '#1E3A8A', secondary: '#2563EB', dark: '#172554' },
+  sage: { primary: '#166534', secondary: '#15803D', dark: '#14532D' },
+  terracotta: { primary: '#9A3412', secondary: '#C2410C', dark: '#7C2D12' },
+  charcoal: { primary: '#334155', secondary: '#475569', dark: '#1E293B' },
+  lavender: { primary: '#5B21B6', secondary: '#7C3AED', dark: '#4C1D95' },
+}
 
 // ─── Curated High-End Aesthetic Palette (Japandi / Streetwear Developer) ────────
 const C = {
@@ -385,42 +405,42 @@ const Hair = memo(function Hair() {
 })
 
 // ─── Torso (Layered Flannel Overshirt + Ribbed Tee + Lapel Collar) ──────────────
-const Torso = memo(function Torso({ chestRef }) {
+const Torso = memo(function Torso({ chestRef, flannel = FLANNEL_PALETTES.navy }) {
   return (
     <group ref={chestRef}>
       <Voxel position={[0, 0.582, 0.002]} args={[0.198, 0.245, 0.134]} color={C.shirtCream} radius={0.012} />
       <Voxel position={[0, 0.708, 0.015]} args={[0.125, 0.028, 0.105]} color={C.shirtRib} radius={0.008} />
 
-      <Voxel position={[-0.088, 0.578, 0.012]} args={[0.058, 0.248, 0.136]} color={C.flannelNavy} radius={0.014} />
-      <Voxel position={[-0.088, 0.635, 0.014]} args={[0.059, 0.026, 0.138]} color={C.flannelDark} radius={0.008} />
-      <Voxel position={[-0.088, 0.525, 0.014]} args={[0.059, 0.026, 0.138]} color={C.flannelDark} radius={0.008} />
+      <Voxel position={[-0.088, 0.578, 0.012]} args={[0.058, 0.248, 0.136]} color={flannel.primary} radius={0.014} />
+      <Voxel position={[-0.088, 0.635, 0.014]} args={[0.059, 0.026, 0.138]} color={flannel.dark} radius={0.008} />
+      <Voxel position={[-0.088, 0.525, 0.014]} args={[0.059, 0.026, 0.138]} color={flannel.dark} radius={0.008} />
       <Voxel position={[-0.088, 0.580, 0.015]} args={[0.059, 0.009, 0.138]} color={C.flannelOat} opacity={0.8} transparent radius={0.004} />
 
-      <Voxel position={[ 0.088, 0.578, 0.012]} args={[0.058, 0.248, 0.136]} color={C.flannelBlue} radius={0.014} />
-      <Voxel position={[ 0.088, 0.635, 0.014]} args={[0.059, 0.026, 0.138]} color={C.flannelDark} radius={0.008} />
-      <Voxel position={[ 0.088, 0.525, 0.014]} args={[0.059, 0.026, 0.138]} color={C.flannelDark} radius={0.008} />
+      <Voxel position={[ 0.088, 0.578, 0.012]} args={[0.058, 0.248, 0.136]} color={flannel.secondary} radius={0.014} />
+      <Voxel position={[ 0.088, 0.635, 0.014]} args={[0.059, 0.026, 0.138]} color={flannel.dark} radius={0.008} />
+      <Voxel position={[ 0.088, 0.525, 0.014]} args={[0.059, 0.026, 0.138]} color={flannel.dark} radius={0.008} />
       <Voxel position={[ 0.088, 0.580, 0.015]} args={[0.059, 0.009, 0.138]} color={C.flannelOat} opacity={0.8} transparent radius={0.004} />
 
-      <Voxel position={[0, 0.578, -0.068]} args={[0.226, 0.248, 0.024]} color={C.flannelNavy} radius={0.012} />
-      <Voxel position={[0, 0.635, -0.069]} args={[0.227, 0.026, 0.025]} color={C.flannelDark} radius={0.008} />
-      <Voxel position={[0, 0.525, -0.069]} args={[0.227, 0.026, 0.025]} color={C.flannelDark} radius={0.008} />
+      <Voxel position={[0, 0.578, -0.068]} args={[0.226, 0.248, 0.024]} color={flannel.primary} radius={0.012} />
+      <Voxel position={[0, 0.635, -0.069]} args={[0.227, 0.026, 0.025]} color={flannel.dark} radius={0.008} />
+      <Voxel position={[0, 0.525, -0.069]} args={[0.227, 0.026, 0.025]} color={flannel.dark} radius={0.008} />
 
       <Voxel
         position={[-0.068, 0.704, 0.052]}
         args={[0.058, 0.046, 0.085]}
-        color={C.flannelNavy}
+        color={flannel.primary}
         rotation={[0.28, 0.18, 0.12]}
         radius={0.008}
       />
       <Voxel
         position={[ 0.068, 0.704, 0.052]}
         args={[0.058, 0.046, 0.085]}
-        color={C.flannelNavy}
+        color={flannel.primary}
         rotation={[0.28, -0.18, -0.12]}
         radius={0.008}
       />
 
-      <Voxel position={[-0.085, 0.605, 0.082]} args={[0.042, 0.048, 0.010]} color={C.flannelDark} radius={0.004} />
+      <Voxel position={[-0.085, 0.605, 0.082]} args={[0.042, 0.048, 0.010]} color={flannel.dark} radius={0.004} />
       <Voxel position={[-0.082, 0.622, 0.088]} args={[0.008, 0.028, 0.006]} color={C.penSilver} metalness={0.85} roughness={0.2} radius={0.002} />
 
       <Voxel position={[0, 0.448, 0.002]} args={[0.218, 0.038, 0.136]} color={C.beltLeather} radius={0.006} />
@@ -433,11 +453,98 @@ const Torso = memo(function Torso({ chestRef }) {
   )
 })
 
+// ─── Head Accessories (Flyweight Cosmetics) ────────────────────────────────────
+const PixelGlasses = memo(function PixelGlasses() {
+  const frameMat = getVoxelMaterial('#1e293b', 0.35, 0.25)
+  const lensMat = getVoxelMaterial('#38bdf8', 0.12, 0.1, true, 0.32)
+  return (
+    <group>
+      {[-0.062, 0.062].map((gx, i) => (
+        <group key={i} position={[gx, 0.905, 0.126]}>
+          <mesh position={[0, 0.03, 0]} geometry={getVoxelBoxGeo([0.078, 0.01, 0.01])} material={frameMat} />
+          <mesh position={[0, -0.03, 0]} geometry={getVoxelBoxGeo([0.078, 0.01, 0.01])} material={frameMat} />
+          <mesh position={[-0.035, 0, 0]} geometry={getVoxelBoxGeo([0.01, 0.06, 0.01])} material={frameMat} />
+          <mesh position={[0.035, 0, 0]} geometry={getVoxelBoxGeo([0.01, 0.06, 0.01])} material={frameMat} />
+          <mesh position={[0, 0, -0.001]} geometry={getVoxelBoxGeo([0.062, 0.052, 0.006])} material={lensMat} />
+        </group>
+      ))}
+      <mesh position={[0, 0.916, 0.126]} geometry={getVoxelBoxGeo([0.048, 0.01, 0.01])} material={frameMat} />
+      <mesh position={[-0.116, 0.914, 0.06]} geometry={getVoxelBoxGeo([0.008, 0.012, 0.14])} material={frameMat} />
+      <mesh position={[0.116, 0.914, 0.06]} geometry={getVoxelBoxGeo([0.008, 0.012, 0.14])} material={frameMat} />
+    </group>
+  )
+})
+
+const StudioHeadphones = memo(function StudioHeadphones() {
+  const bandMat = getVoxelMaterial('#1e293b', 0.4, 0.25)
+  const cupMat = getVoxelMaterial('#0f172a', 0.45, 0.2)
+  const padMat = getVoxelMaterial('#334155', 0.85, 0.05)
+  const accentMat = getVoxelMaterial('#6366f1', 0.3, 0.45)
+  return (
+    <group>
+      <mesh position={[0, 1.088, 0.01]} geometry={getVoxelBoxGeo([0.268, 0.022, 0.044])} material={bandMat} />
+      <mesh position={[0, 1.074, 0.01]} geometry={getVoxelBoxGeo([0.18, 0.012, 0.036])} material={padMat} />
+      <mesh position={[-0.136, 0.996, 0.01]} geometry={getVoxelBoxGeo([0.018, 0.18, 0.026])} material={bandMat} />
+      <mesh position={[0.136, 0.996, 0.01]} geometry={getVoxelBoxGeo([0.018, 0.18, 0.026])} material={bandMat} />
+      {[-1, 1].map((side) => (
+        <group key={side} position={[side * 0.146, 0.902, 0.008]}>
+          <mesh geometry={getVoxelBoxGeo([0.032, 0.088, 0.088])} material={cupMat} />
+          <mesh position={[-side * 0.018, 0, 0]} geometry={getVoxelBoxGeo([0.016, 0.076, 0.076])} material={padMat} />
+          <mesh position={[side * 0.018, 0, 0]} geometry={getVoxelBoxGeo([0.008, 0.042, 0.042])} material={accentMat} />
+        </group>
+      ))}
+    </group>
+  )
+})
+
+const PixelBeanie = memo(function PixelBeanie() {
+  const cuffMat = getVoxelMaterial('#9a3412', 0.88, 0.02)
+  const knitMat = getVoxelMaterial('#c2410c', 0.85, 0.02)
+  const topMat = getVoxelMaterial('#ea580c', 0.85, 0.02)
+  const pomMat = getVoxelMaterial('#fed7aa', 0.92, 0.02)
+  return (
+    <group>
+      <mesh position={[0, 1.028, 0.008]} geometry={getVoxelBoxGeo([0.252, 0.044, 0.236])} material={cuffMat} />
+      <mesh position={[0, 1.068, 0.006]} geometry={getVoxelBoxGeo([0.236, 0.046, 0.218])} material={knitMat} />
+      <mesh position={[0, 1.098, 0.004]} geometry={getVoxelBoxGeo([0.165, 0.028, 0.155])} material={topMat} />
+      <mesh position={[0, 1.124, 0.004]} geometry={getVoxelBoxGeo([0.056, 0.042, 0.056])} material={pomMat} />
+    </group>
+  )
+})
+
+// ─── Crown Material (Reward Cosmetic) ──────────────────────────────────────────
+const _crownGoldMat = new THREE.MeshStandardMaterial({
+  color: '#fbbf24',
+  emissive: '#f59e0b',
+  emissiveIntensity: 1.25,
+  roughness: 0.2,
+  metalness: 0.85,
+})
+const _crownGemMat = new THREE.MeshStandardMaterial({
+  color: '#38bdf8',
+  emissive: '#38bdf8',
+  emissiveIntensity: 1.4,
+  roughness: 0.15,
+  metalness: 0.3,
+})
+
+const PixelCrown = memo(function PixelCrown() {
+  return (
+    <group position={[0, 1.078, 0.02]}>
+      <mesh position={[0, 0, 0]} geometry={getVoxelBoxGeo([0.13, 0.026, 0.12])} material={_crownGoldMat} />
+      <mesh position={[-0.048, 0.024, 0.044]} geometry={getVoxelBoxGeo([0.024, 0.028, 0.024])} material={_crownGoldMat} />
+      <mesh position={[0, 0.028, 0.044]} geometry={getVoxelBoxGeo([0.028, 0.036, 0.024])} material={_crownGoldMat} />
+      <mesh position={[0.048, 0.024, 0.044]} geometry={getVoxelBoxGeo([0.024, 0.028, 0.024])} material={_crownGoldMat} />
+      <mesh position={[0, 0.004, 0.062]} geometry={getVoxelBoxGeo([0.024, 0.02, 0.01])} material={_crownGemMat} />
+    </group>
+  )
+})
+
 // ─── Arms with Shoulder Joints, Articulated Elbows & Rolled Cuffs ─────────────
-function Arm({ side, activePreset, forearmRef }) {
+function Arm({ side, activePreset, showProps = true, forearmRef, flannel = FLANNEL_PALETTES.navy }) {
   const isLeft = side === 'left'
   const x = isLeft ? -0.158 : 0.158
-  const baseColor = isLeft ? C.flannelNavy : C.flannelBlue
+  const baseColor = isLeft ? flannel.primary : flannel.secondary
 
   return (
     <group position={[x, 0, 0]}>
@@ -446,7 +553,7 @@ function Arm({ side, activePreset, forearmRef }) {
 
       {/* Upper Arm Sleeve */}
       <Voxel position={[0, 0.585, 0]} args={[0.068, 0.138, 0.108]} color={baseColor} radius={0.014} />
-      <Voxel position={[0, 0.612, 0]} args={[0.070, 0.022, 0.110]} color={C.flannelDark} radius={0.006} />
+      <Voxel position={[0, 0.612, 0]} args={[0.070, 0.022, 0.110]} color={flannel.dark} radius={0.006} />
 
       {/* Forearm & Hand with Articulated Elbow Joint at Y = 0.516 */}
       <group ref={forearmRef} position={[0, 0.516, 0]}>
@@ -469,8 +576,8 @@ function Arm({ side, activePreset, forearmRef }) {
           />
 
           {/* Hand Props (Solidly positioned inside hand coordinates) */}
-          {!isLeft && activePreset === 'rainy' && <CoffeeMugHand />}
-          {isLeft && activePreset === 'morning' && <WaterBottleHand />}
+          {showProps && !isLeft && activePreset === 'rainy' && <CoffeeMugHand />}
+          {showProps && isLeft && activePreset === 'morning' && <WaterBottleHand />}
         </group>
       </group>
     </group>
@@ -713,7 +820,8 @@ function FloatingGreeting({ active, headPosRef }) {
     }
     if (textRef.current) {
       const targetScale = active ? 0.048 : 0
-      textRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.25)
+      _greetScaleVec.set(targetScale, targetScale, targetScale)
+      textRef.current.scale.lerp(_greetScaleVec, 0.25)
       textRef.current.material.opacity = THREE.MathUtils.lerp(textRef.current.material.opacity, active ? 0.95 : 0, 0.2)
     }
   })
@@ -828,6 +936,7 @@ function PixelPerson({ scale = 1, ...props }) {
   const leftKneeRef    = useRef()
   const rightLegRef    = useRef()
   const rightKneeRef   = useRef()
+  const blobShadowRef  = useRef()
   const headWorldPos   = useRef(new THREE.Vector3())
   const scaleSync      = useRef(typeof scale === 'number' ? scale : 1)
 
@@ -839,7 +948,22 @@ function PixelPerson({ scale = 1, ...props }) {
   const setIsCharacterSleeping = useStore((state) => state.setIsCharacterSleeping)
   const setBedStage = useStore((state) => state.setBedStage)
   const wakeUpTrigger = useStore((state) => state.wakeUpTrigger)
+  const gameMode = useStore((state) => state.gameMode)
+  const crownEquipped = useStore((state) => state.crownEquipped)
+  const crownUnlocked = useStore((state) => state.crownUnlocked)
+  const avatarFlannel = useStore((state) => state.avatarFlannel)
+  const avatarAccessory = useStore((state) => state.avatarAccessory)
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
+  const flannelPalette = FLANNEL_PALETTES[avatarFlannel] || FLANNEL_PALETTES.navy
+  const activeAccessory =
+    avatarAccessory && avatarAccessory !== 'none'
+      ? avatarAccessory === 'crown' && !crownUnlocked
+        ? 'none'
+        : avatarAccessory
+      : crownEquipped && crownUnlocked
+        ? 'crown'
+        : 'none'
+  const { stepPlayer } = usePlayerController()
 
   const [expression, setExpression] = useState('happy')
   const [isBlinking, setIsBlinking] = useState(false)
@@ -903,9 +1027,10 @@ function PixelPerson({ scale = 1, ...props }) {
   useEffect(() => {
     const isNight = activePreset === 'night'
     const cfg = SCENARIOS[activePreset] || SCENARIOS.morning
+    const isDiorama = useStore.getState().gameMode === 'diorama'
 
     if (groupRef.current) {
-      if (isNight) {
+      if (isDiorama && isNight) {
         groupRef.current.position.set(...cfg.bedSleepPos)
         groupRef.current.rotation.set(...cfg.bedSleepRot)
         nightStageRef.current = 'sleeping'
@@ -914,24 +1039,50 @@ function PixelPerson({ scale = 1, ...props }) {
         setCharacterAction('sleeping')
         setBedStage('sleeping')
       } else {
-        groupRef.current.position.set(...cfg.position)
-        groupRef.current.rotation.set(0, cfg.rotationY, 0)
+        const startPos = isDiorama ? cfg.position : [0.95, 0.007, 1.35]
+        const startRotY = isDiorama ? cfg.rotationY : 0.15
+        groupRef.current.position.set(...startPos)
+        groupRef.current.rotation.set(0, startRotY, 0)
+        playerState.position.set(...startPos)
+        playerState.rotationY = startRotY
+        playerState.targetRotationY = startRotY
         isLyingInBedRef.current = false
         setIsCharacterSleeping(false)
-        setCharacterAction('walking')
+        setCharacterAction(isDiorama ? 'walking' : 'idle')
         setBedStage('none')
       }
     }
 
-    if (isNight) {
+    if (isDiorama && isNight) {
       targetRotYRef.current = 0
     } else {
       targetRotYRef.current = cfg.rotationY
     }
 
-    setExpression(cfg.expression)
+    setExpression(isDiorama ? cfg.expression : 'happy')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Re-sync Diorama AI path when switching back from Explore/Tour to Diorama
+  const prevGameModeRef = useRef(gameMode)
+  useEffect(() => {
+    if (prevGameModeRef.current !== gameMode) {
+      const prevMode = prevGameModeRef.current
+      prevGameModeRef.current = gameMode
+      if (gameMode === 'diorama' && prevMode !== 'diorama' && groupRef.current) {
+        const cfg = SCENARIOS[activePreset] || SCENARIOS.morning
+        if (activePreset === 'night') {
+          nightStageRef.current = 'walk_to_bed'
+          nightTimerRef.current = 0
+          targetRotYRef.current = cfg.bedsideRotY
+        } else {
+          targetRotYRef.current = cfg.rotationY
+          const curPos = groupRef.current.position
+          navQueueRef.current = computeNavPath([curPos.x, curPos.y, curPos.z], activePreset)
+        }
+      }
+    }
+  }, [gameMode, activePreset])
 
   // Wake-up trigger from Sleep HUD or User Action
   const prevWakeUpTrigger = useRef(wakeUpTrigger)
@@ -1036,11 +1187,331 @@ function PixelPerson({ scale = 1, ...props }) {
     if (!groupRef.current) return
     const curPos = groupRef.current.position
     const clockTime = state.clock.elapsedTime
+    const currentMode = useStore.getState().gameMode
 
     // Track head world position for decoupled floating VFX
     if (headGroupRef.current) {
       headGroupRef.current.getWorldPosition(headWorldPos.current)
     }
+
+    // Update grounded blob shadow disc directly on floor (works on mobile even with real-time shadows disabled)
+    if (blobShadowRef.current) {
+      const lying = isLyingInBedRef.current
+      const activePose = currentMode !== 'diorama' ? useStore.getState().explorePose : 'none'
+      const isSitting = activePose === 'sit_chair' || activePose === 'sit_bed'
+      blobShadowRef.current.visible = !lying && !isSitting
+      if (!lying && !isSitting) {
+        blobShadowRef.current.position.set(curPos.x, 0.011, curPos.z)
+        const jumpScale = 1 - Math.min(0.45, playerState.jumpY * 0.45)
+        blobShadowRef.current.scale.setScalar(jumpScale)
+        _blobShadowMat.opacity = Math.max(0.25, 0.9 - playerState.jumpY * 0.5)
+      }
+    }
+
+    // ── EXPLORE / GUIDED TOUR PLAYER CONTROLLER ──
+    if (currentMode !== 'diorama') {
+      if (isLyingInBedRef.current) {
+        isLyingInBedRef.current = false
+        nightStageRef.current = 'idle'
+        curPos.set(-1.4, 0.007, 1.5)
+        groupRef.current.rotation.set(0, Math.PI * 0.5, 0)
+        playerState.rotationY = Math.PI * 0.5
+        safeSetBedStage('none')
+        safeSetIsCharacterSleeping(false)
+        safeSetExpression('happy')
+      }
+      if (leftLegRef.current) leftLegRef.current.visible = true
+      if (rightLegRef.current) rightLegRef.current.visible = true
+
+      const moved = stepPlayer(delta, state.camera, groupRef, gaitPhaseRef)
+      isMovingRef.current = moved
+
+      if (moved) {
+        safeSetCharacterAction('walking')
+        safeSetExpression('happy')
+        const phi = gaitPhaseRef.current
+
+        const computeLeg = (phase) => {
+          const sinP = Math.sin(phase)
+          if (sinP > 0) {
+            const kneeCushion = Math.sin(sinP * Math.PI) * 0.09
+            return { rotX: sinP * 0.42, kneeX: kneeCushion, rotZ: 0.01 }
+          } else {
+            const swingT = -sinP
+            const kneeLift = Math.sin(swingT * Math.PI) * 0.60
+            return { rotX: -swingT * 0.44, kneeX: kneeLift, rotZ: -0.02 }
+          }
+        }
+
+        const leftLegKine = computeLeg(phi)
+        const rightLegKine = computeLeg((phi + Math.PI) % (Math.PI * 2))
+
+        if (leftLegRef.current) {
+          leftLegRef.current.rotation.x = playerState.isJumping ? -0.35 : leftLegKine.rotX
+          leftLegRef.current.rotation.z = leftLegKine.rotZ
+        }
+        if (rightLegRef.current) {
+          rightLegRef.current.rotation.x = playerState.isJumping ? 0.28 : rightLegKine.rotX
+          rightLegRef.current.rotation.z = -rightLegKine.rotZ
+        }
+        if (leftKneeRef.current) leftKneeRef.current.rotation.x = playerState.isJumping ? 0.55 : leftLegKine.kneeX
+        if (rightKneeRef.current) rightKneeRef.current.rotation.x = playerState.isJumping ? 0.45 : rightLegKine.kneeX
+
+        if (upperBodyRef.current) {
+          upperBodyRef.current.position.x = Math.sin(phi) * 0.012
+          upperBodyRef.current.rotation.y = -Math.sin(phi) * 0.085
+          upperBodyRef.current.rotation.z = Math.sin(phi) * 0.022
+          upperBodyRef.current.rotation.x = playerState.isRunning ? 0.08 : 0.02
+          const squashY = playerState.isJumping ? 1.04 : 1
+          upperBodyRef.current.scale.set(1, squashY, 1)
+        }
+        if (leftArmRef.current) {
+          leftArmRef.current.rotation.x = playerState.isJumping ? -0.65 : -Math.sin(phi) * 0.36
+          leftArmRef.current.rotation.z = 0.08
+        }
+        if (rightArmRef.current) {
+          rightArmRef.current.rotation.x = playerState.isJumping ? -0.65 : Math.sin(phi) * 0.36
+          rightArmRef.current.rotation.z = -0.08
+          rightArmRef.current.rotation.y = 0
+        }
+        if (leftForearmRef.current) {
+          leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(
+            leftForearmRef.current.rotation.x,
+            -0.2 - Math.max(0, Math.sin(phi)) * 0.25,
+            delta * 8
+          )
+          leftForearmRef.current.rotation.z = THREE.MathUtils.lerp(leftForearmRef.current.rotation.z, 0, delta * 8)
+        }
+        if (rightForearmRef.current) {
+          rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(
+            rightForearmRef.current.rotation.x,
+            -0.2 - Math.max(0, -Math.sin(phi)) * 0.25,
+            delta * 8
+          )
+          rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(rightForearmRef.current.rotation.z, 0, delta * 8)
+        }
+        if (headGroupRef.current) {
+          headGroupRef.current.rotation.x = 0.03 + Math.abs(Math.sin(phi)) * 0.015
+          headGroupRef.current.rotation.z = -Math.sin(phi) * 0.018
+          headGroupRef.current.rotation.y = THREE.MathUtils.lerp(headGroupRef.current.rotation.y, 0, delta * 6)
+        }
+      } else {
+        const activePose = useStore.getState().explorePose
+        const idleRate = Math.min(1, delta * 8)
+
+        if (activePose === 'sit_chair') {
+          safeSetCharacterAction('idle')
+          safeSetExpression('happy')
+          curPos.x = THREE.MathUtils.lerp(curPos.x, -1.78, idleRate)
+          curPos.y = THREE.MathUtils.lerp(curPos.y, 0.14, idleRate)
+          curPos.z = THREE.MathUtils.lerp(curPos.z, -1.18, idleRate)
+          playerState.position.copy(curPos)
+
+          const targetChairAngle = Math.PI / 4 + 0.2
+          let angleDiff = (targetChairAngle - groupRef.current.rotation.y) % (Math.PI * 2)
+          if (angleDiff > Math.PI) angleDiff -= Math.PI * 2
+          if (angleDiff < -Math.PI) angleDiff += Math.PI * 2
+          groupRef.current.rotation.y += angleDiff * idleRate
+          playerState.rotationY = groupRef.current.rotation.y
+          playerState.targetRotationY = targetChairAngle
+
+          if (leftLegRef.current) {
+            leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, -1.42, idleRate)
+            leftLegRef.current.rotation.z = THREE.MathUtils.lerp(leftLegRef.current.rotation.z, -0.04, idleRate)
+          }
+          if (rightLegRef.current) {
+            rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, -1.42, idleRate)
+            rightLegRef.current.rotation.z = THREE.MathUtils.lerp(rightLegRef.current.rotation.z, 0.04, idleRate)
+          }
+          if (leftKneeRef.current) leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, 1.45, idleRate)
+          if (rightKneeRef.current) rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, 1.45, idleRate)
+          if (upperBodyRef.current) {
+            upperBodyRef.current.position.x = THREE.MathUtils.lerp(upperBodyRef.current.position.x, 0, idleRate)
+            upperBodyRef.current.rotation.x = THREE.MathUtils.lerp(upperBodyRef.current.rotation.x, -0.05, idleRate)
+            upperBodyRef.current.rotation.y = THREE.MathUtils.lerp(upperBodyRef.current.rotation.y, 0, idleRate)
+            upperBodyRef.current.rotation.z = THREE.MathUtils.lerp(upperBodyRef.current.rotation.z, 0, idleRate)
+            upperBodyRef.current.scale.set(1, 1, 1)
+          }
+          if (leftArmRef.current) {
+            leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, -0.48 + Math.sin(clockTime * 6) * 0.04, idleRate)
+            leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, 0.14, idleRate)
+          }
+          if (rightArmRef.current) {
+            rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, -0.48 + Math.cos(clockTime * 6) * 0.04, idleRate)
+            rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -0.14, idleRate)
+          }
+          if (leftForearmRef.current) leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(leftForearmRef.current.rotation.x, -0.72, idleRate)
+          if (rightForearmRef.current) rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, -0.72, idleRate)
+        } else if (activePose === 'sit_bed') {
+          safeSetCharacterAction('idle')
+          safeSetExpression('happy')
+          curPos.x = THREE.MathUtils.lerp(curPos.x, -1.74, idleRate)
+          curPos.y = THREE.MathUtils.lerp(curPos.y, 0.04, idleRate)
+          curPos.z = THREE.MathUtils.lerp(curPos.z, 1.55, idleRate)
+          playerState.position.copy(curPos)
+
+          const targetBedAngle = Math.PI * 0.5
+          let angleDiff = (targetBedAngle - groupRef.current.rotation.y) % (Math.PI * 2)
+          if (angleDiff > Math.PI) angleDiff -= Math.PI * 2
+          if (angleDiff < -Math.PI) angleDiff += Math.PI * 2
+          groupRef.current.rotation.y += angleDiff * idleRate
+          playerState.rotationY = groupRef.current.rotation.y
+          playerState.targetRotationY = targetBedAngle
+
+          if (leftLegRef.current) {
+            leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, -1.35, idleRate)
+            leftLegRef.current.rotation.z = THREE.MathUtils.lerp(leftLegRef.current.rotation.z, -0.05, idleRate)
+          }
+          if (rightLegRef.current) {
+            rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, -1.35, idleRate)
+            rightLegRef.current.rotation.z = THREE.MathUtils.lerp(rightLegRef.current.rotation.z, 0.05, idleRate)
+          }
+          if (leftKneeRef.current) leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, 1.35 + Math.sin(clockTime * 1.8) * 0.08, idleRate)
+          if (rightKneeRef.current) rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, 1.35 - Math.sin(clockTime * 1.8) * 0.08, idleRate)
+          if (upperBodyRef.current) {
+            upperBodyRef.current.position.x = THREE.MathUtils.lerp(upperBodyRef.current.position.x, 0, idleRate)
+            upperBodyRef.current.rotation.x = THREE.MathUtils.lerp(upperBodyRef.current.rotation.x, -0.06, idleRate)
+            upperBodyRef.current.rotation.y = THREE.MathUtils.lerp(upperBodyRef.current.rotation.y, 0, idleRate)
+            upperBodyRef.current.rotation.z = THREE.MathUtils.lerp(upperBodyRef.current.rotation.z, 0, idleRate)
+            upperBodyRef.current.scale.set(1, 1, 1)
+          }
+          if (leftArmRef.current) {
+            leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, 0.12, idleRate)
+            leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, 0.16, idleRate)
+          }
+          if (rightArmRef.current) {
+            rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, 0.12, idleRate)
+            rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -0.16, idleRate)
+          }
+          if (leftForearmRef.current) leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(leftForearmRef.current.rotation.x, -0.25, idleRate)
+          if (rightForearmRef.current) rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, -0.25, idleRate)
+        } else if (activePose === 'pet_cat') {
+          safeSetCharacterAction('petting_cat')
+          safeSetExpression('happy')
+          const cx = playerState.catPos.x
+          const cz = playerState.catPos.z
+          const crouchX = Math.max(-3.1, Math.min(3.1, cx + 0.36))
+          const crouchZ = Math.max(-3.1, Math.min(3.1, cz + 0.16))
+          curPos.x = THREE.MathUtils.lerp(curPos.x, crouchX, idleRate)
+          curPos.y = THREE.MathUtils.lerp(curPos.y, 0.007, idleRate)
+          curPos.z = THREE.MathUtils.lerp(curPos.z, crouchZ, idleRate)
+          playerState.position.copy(curPos)
+
+          const targetPetAngle = Math.atan2(cx - curPos.x, cz - curPos.z)
+          let angleDiff = (targetPetAngle - groupRef.current.rotation.y) % (Math.PI * 2)
+          if (angleDiff > Math.PI) angleDiff -= Math.PI * 2
+          if (angleDiff < -Math.PI) angleDiff += Math.PI * 2
+          groupRef.current.rotation.y += angleDiff * idleRate
+          playerState.rotationY = groupRef.current.rotation.y
+          playerState.targetRotationY = targetPetAngle
+
+          if (leftLegRef.current) {
+            leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, -0.14, idleRate)
+            leftLegRef.current.rotation.z = THREE.MathUtils.lerp(leftLegRef.current.rotation.z, -0.03, idleRate)
+          }
+          if (rightLegRef.current) {
+            rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, 0.08, idleRate)
+            rightLegRef.current.rotation.z = THREE.MathUtils.lerp(rightLegRef.current.rotation.z, 0.03, idleRate)
+          }
+          if (leftKneeRef.current) leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, 0.18, idleRate)
+          if (rightKneeRef.current) rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, 0.08, idleRate)
+          if (upperBodyRef.current) {
+            upperBodyRef.current.position.x = THREE.MathUtils.lerp(upperBodyRef.current.position.x, 0, idleRate)
+            upperBodyRef.current.rotation.x = THREE.MathUtils.lerp(upperBodyRef.current.rotation.x, 0.30, idleRate)
+            upperBodyRef.current.rotation.y = THREE.MathUtils.lerp(upperBodyRef.current.rotation.y, 0.08, idleRate)
+            upperBodyRef.current.rotation.z = THREE.MathUtils.lerp(upperBodyRef.current.rotation.z, -0.02, idleRate)
+            upperBodyRef.current.scale.set(1, 1, 1)
+          }
+          if (leftArmRef.current) {
+            leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, -0.36, idleRate)
+            leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, 0.12, idleRate)
+          }
+          if (leftForearmRef.current) leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(leftForearmRef.current.rotation.x, -0.45, idleRate)
+          const petCycle = (clockTime * 0.416) % 1.0
+          const strokeWave = Math.sin(petCycle * Math.PI * 2)
+          if (rightArmRef.current) {
+            rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, -1.04 - strokeWave * 0.08, delta * 8)
+            rightArmRef.current.rotation.y = THREE.MathUtils.lerp(rightArmRef.current.rotation.y, 0.12, delta * 6)
+            rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -0.06, delta * 6)
+          }
+          if (rightForearmRef.current) {
+            rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, -0.42 + strokeWave * 0.08, delta * 8)
+          }
+        } else {
+          safeSetCharacterAction('idle')
+          if (leftLegRef.current) {
+            leftLegRef.current.rotation.x = THREE.MathUtils.lerp(leftLegRef.current.rotation.x, playerState.isJumping ? -0.25 : 0, idleRate)
+            leftLegRef.current.rotation.z = THREE.MathUtils.lerp(leftLegRef.current.rotation.z, -0.025, idleRate)
+          }
+          if (rightLegRef.current) {
+            rightLegRef.current.rotation.x = THREE.MathUtils.lerp(rightLegRef.current.rotation.x, playerState.isJumping ? 0.2 : 0, idleRate)
+            rightLegRef.current.rotation.z = THREE.MathUtils.lerp(rightLegRef.current.rotation.z, 0.025, idleRate)
+          }
+          if (leftKneeRef.current) leftKneeRef.current.rotation.x = THREE.MathUtils.lerp(leftKneeRef.current.rotation.x, playerState.isJumping ? 0.45 : 0.02, idleRate)
+          if (rightKneeRef.current) rightKneeRef.current.rotation.x = THREE.MathUtils.lerp(rightKneeRef.current.rotation.x, playerState.isJumping ? 0.45 : 0.02, idleRate)
+
+          if (upperBodyRef.current) {
+            upperBodyRef.current.position.x = THREE.MathUtils.lerp(upperBodyRef.current.position.x, 0, idleRate)
+            upperBodyRef.current.rotation.x = THREE.MathUtils.lerp(upperBodyRef.current.rotation.x, 0, idleRate)
+            upperBodyRef.current.rotation.y = THREE.MathUtils.lerp(upperBodyRef.current.rotation.y, 0, idleRate)
+            upperBodyRef.current.rotation.z = THREE.MathUtils.lerp(upperBodyRef.current.rotation.z, 0, idleRate)
+            upperBodyRef.current.scale.set(1, 1, 1)
+          }
+
+          if (wavingTimerRef.current > 0) {
+            wavingTimerRef.current -= delta
+            safeSetExpression('happy')
+            if (rightArmRef.current) {
+              rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, -1.75, delta * 8)
+              rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -0.52, delta * 8)
+              rightArmRef.current.rotation.y = 0.16
+            }
+            if (rightForearmRef.current) {
+              rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, -0.38 + Math.cos(clockTime * 8.5) * 0.12, delta * 12)
+              rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(rightForearmRef.current.rotation.z, -0.35 + Math.sin(clockTime * 8.5) * 0.22, delta * 12)
+            }
+          } else {
+            if (leftArmRef.current) {
+              leftArmRef.current.rotation.x = THREE.MathUtils.lerp(leftArmRef.current.rotation.x, 0.04, idleRate)
+              leftArmRef.current.rotation.z = THREE.MathUtils.lerp(leftArmRef.current.rotation.z, 0.08, idleRate)
+            }
+            if (rightArmRef.current) {
+              rightArmRef.current.rotation.x = THREE.MathUtils.lerp(rightArmRef.current.rotation.x, 0.04, idleRate)
+              rightArmRef.current.rotation.z = THREE.MathUtils.lerp(rightArmRef.current.rotation.z, -0.08, idleRate)
+              rightArmRef.current.rotation.y = THREE.MathUtils.lerp(rightArmRef.current.rotation.y, 0, idleRate)
+            }
+            if (leftForearmRef.current) {
+              leftForearmRef.current.rotation.x = THREE.MathUtils.lerp(leftForearmRef.current.rotation.x, -0.22, idleRate)
+              leftForearmRef.current.rotation.z = THREE.MathUtils.lerp(leftForearmRef.current.rotation.z, 0, idleRate)
+            }
+            if (rightForearmRef.current) {
+              rightForearmRef.current.rotation.x = THREE.MathUtils.lerp(rightForearmRef.current.rotation.x, -0.22, idleRate)
+              rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(rightForearmRef.current.rotation.z, 0, idleRate)
+            }
+          }
+        }
+
+        if (chestRef.current) {
+          const breathCycle = Math.sin(clockTime * 1.5) * 0.024
+          chestRef.current.scale.z = 1 + breathCycle
+          chestRef.current.scale.x = 1 + breathCycle * 0.35
+          chestRef.current.scale.y = 1
+        }
+        if (headGroupRef.current) {
+          const targetHeadRotY = activePose === 'pet_cat' ? -0.1 : THREE.MathUtils.clamp(state.pointer.x * 0.26, -0.38, 0.38)
+          const targetHeadRotX = activePose === 'pet_cat' ? 0.28 : THREE.MathUtils.clamp(-state.pointer.y * 0.16, -0.20, 0.20)
+          const targetHeadRotZ = activePose === 'pet_cat' ? 0.04 : 0
+          headGroupRef.current.rotation.y = THREE.MathUtils.lerp(headGroupRef.current.rotation.y, targetHeadRotY, delta * 4)
+          headGroupRef.current.rotation.x = THREE.MathUtils.lerp(headGroupRef.current.rotation.x, targetHeadRotX, delta * 4)
+          headGroupRef.current.rotation.z = THREE.MathUtils.lerp(headGroupRef.current.rotation.z, targetHeadRotZ, delta * 4)
+        }
+      }
+      return
+    }
+
+    // Keep playerState synced during Diorama mode as well for Minimap tracking
+    playerState.position.copy(curPos)
+    playerState.rotationY = groupRef.current.rotation.y
 
     // ── CASE A: WAKING UP FROM BED (Smooth 4-Stage Biomechanical Awakening) ──
     if (isLyingInBedRef.current && activePreset !== 'night') {
@@ -2181,7 +2652,6 @@ function PixelPerson({ scale = 1, ...props }) {
         ref={groupRef}
         scale={scaleSync.current}
         onClick={handleClick}
-        onPointerDown={handleClick}
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
         {...props}
@@ -2212,17 +2682,17 @@ function PixelPerson({ scale = 1, ...props }) {
           <group ref={upperBodyRef}>
             <group position={[0, -0.435, 0]}>
               {/* Layered Flannel & Tee Torso với chestRef thở sinh học */}
-              <Torso chestRef={chestRef} />
+              <Torso chestRef={chestRef} flannel={flannelPalette} />
 
               {/* Articulated Arms with Elbow Pivots (Container Offset Shoulder Pivots) */}
               <group ref={leftArmRef} position={[-0.158, 0.672, 0]}>
                 <group position={[0.158, -0.672, 0]}>
-                  <Arm side="left" activePreset={activePreset} forearmRef={leftForearmRef} />
+                  <Arm side="left" activePreset={activePreset} showProps={gameMode === 'diorama'} forearmRef={leftForearmRef} flannel={flannelPalette} />
                 </group>
               </group>
               <group ref={rightArmRef} position={[0.158, 0.672, 0]}>
                 <group position={[-0.158, -0.672, 0]}>
-                  <Arm side="right" activePreset={activePreset} forearmRef={rightForearmRef} />
+                  <Arm side="right" activePreset={activePreset} showProps={gameMode === 'diorama'} forearmRef={rightForearmRef} flannel={flannelPalette} />
                 </group>
               </group>
 
@@ -2231,6 +2701,10 @@ function PixelPerson({ scale = 1, ...props }) {
                 <group position={[0, -0.758, -0.008]}>
                   <Head expression={expression} isBlinking={isBlinking} />
                   <Hair />
+                  {activeAccessory === 'glasses' && <PixelGlasses />}
+                  {activeAccessory === 'headphones' && <StudioHeadphones />}
+                  {activeAccessory === 'beanie' && <PixelBeanie />}
+                  {activeAccessory === 'crown' && <PixelCrown />}
                 </group>
               </group>
             </group>
@@ -2239,8 +2713,15 @@ function PixelPerson({ scale = 1, ...props }) {
       </group>
 
       {/* ── 6. World-Space Decoupled Visual Effects ── */}
-      {activePreset === 'sunset' && <FloatingHearts />}
-      {activePreset === 'night' && <FloatingZzz headPosRef={headWorldPos} />}
+      <mesh
+        ref={blobShadowRef}
+        position={[0.95, 0.011, 1.35]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        geometry={_blobShadowGeo}
+        material={_blobShadowMat}
+      />
+      {gameMode === 'diorama' && activePreset === 'sunset' && <FloatingHearts />}
+      {gameMode === 'diorama' && activePreset === 'night' && <FloatingZzz headPosRef={headWorldPos} />}
       <FloatingGreeting active={isWaving} headPosRef={headWorldPos} />
     </>
   )

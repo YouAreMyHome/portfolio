@@ -10,10 +10,13 @@ import {
   CloudRain,
   Moon,
   ChevronDown,
+  CloudLightning,
+  Sparkles,
+  Zap,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
-import { useSounds, useSoundStore } from '../../utils/useSounds'
+import { useSounds, useSoundStore, resumeAudioContext } from '../../utils/useSounds'
 import './HUD.css'
 
 /**
@@ -31,6 +34,11 @@ function HUD({ isTouchDevice = false }) {
   const setLightingPreset = useStore((state) => state.setLightingPreset)
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const showWelcome = useStore((state) => state.showWelcome)
+  const ambientAudioOn = useStore((state) => state.ambientAudioOn)
+  const toggleAmbientAudio = useStore((state) => state.toggleAmbientAudio)
+  const graphicsMode = useStore((state) => state.graphicsMode)
+  const toggleGraphicsMode = useStore((state) => state.toggleGraphicsMode)
+  const auroraUnlocked = useStore((state) => state.auroraUnlocked)
 
   const { isMuted, toggleMute } = useSoundStore()
   const { playHover, playClick } = useSounds()
@@ -135,13 +143,16 @@ function HUD({ isTouchDevice = false }) {
 
   const hoverText = getHoverText()
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
-  const isDark = isNightMode || activePreset === 'rainy' || activePreset === 'sunset'
+  const isDark = isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
 
   const presetList = [
     { id: 'morning', label: t('hud.preset.morning', 'Morning'), emoji: '☀️', icon: Sun },
     { id: 'sunset', label: t('hud.preset.sunset', 'Sunset'), emoji: '🌇', icon: Sunset },
     { id: 'rainy', label: t('hud.preset.rainy', 'Rainy'), emoji: '🌧️', icon: CloudRain },
     { id: 'night', label: t('hud.preset.night', 'Night'), emoji: '🌙', icon: Moon },
+    ...(auroraUnlocked
+      ? [{ id: 'aurora', label: t('game.story.aurora_label', 'Aurora'), emoji: '✨', icon: Sparkles }]
+      : []),
   ]
 
   const currentPreset = presetList.find((p) => p.id === activePreset) || presetList[0]
@@ -158,16 +169,30 @@ function HUD({ isTouchDevice = false }) {
         </div>
       )}
 
-      {/* Top-left branding */}
-      <div className={`hud-brand ${isDark ? 'dark' : ''}`}>
-        <span className="hud-brand-name">{t('hud.title')}</span>
-        <span className="hud-brand-mood">
-          {currentPreset.emoji} {currentPreset.label}
-        </span>
-      </div>
-
       {/* Top-right controls — clean & minimal */}
       <div className={`hud-controls ${isDark ? 'dark' : ''}`}>
+        {/* Graphics Quality Toggle (Smooth 60 FPS vs High Bloom) */}
+        <button
+          className={`hud-btn ${graphicsMode === 'high' ? 'active' : ''}`}
+          onClick={toggleGraphicsMode}
+          title={t(`game.hud.gfx_${graphicsMode}`)}
+          aria-label="Toggle graphics quality"
+        >
+          {graphicsMode === 'high' ? <Sparkles size={15} /> : <Zap size={15} />}
+        </button>
+
+        {/* Ambient Soundscape toggle */}
+        <button
+          className={`hud-btn ${ambientAudioOn ? 'active' : ''}`}
+          onClick={() => {
+            resumeAudioContext()
+            toggleAmbientAudio()
+          }}
+          title={t('game.hud.ambient_audio')}
+          aria-label="Toggle ambient audio"
+        >
+          <CloudLightning size={15} />
+        </button>
         {/* Ambient Preset Picker */}
         <div className="hud-preset-wrapper" ref={presetRef}>
           <button

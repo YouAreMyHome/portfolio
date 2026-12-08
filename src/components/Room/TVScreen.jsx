@@ -9,6 +9,7 @@ import { useRef, useEffect, useState, useCallback, useMemo, memo } from 'react'
 import { track } from '@vercel/analytics'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import useStore from '../../store/useStore'
 
 import {
   CANVAS_WIDTH,
@@ -260,6 +261,7 @@ function TVScreen({ isActive }) {
     if (!game) return
 
     track('game_start', { game: gameId })
+    useStore.getState().recordTvGamePlayed?.()
     gameStateRef.current = game.createState()
     inputRef.current = {}
     setCurrentScreen(gameId)
@@ -285,6 +287,8 @@ function TVScreen({ isActive }) {
     if (game.scoreType === 'wins' && state.winner === 'PLAYER') {
       scoreValue = scores[game.id] + 1
     }
+
+    useStore.getState().recordArcadeScore?.(game.id, scoreValue)
 
     if (game.scoreType === 'highScore' && isNewHighScore(game.id, state.score)) {
       saveGameScore(game.id, state.score)

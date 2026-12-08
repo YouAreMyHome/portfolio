@@ -59,11 +59,12 @@ export function useMobile() {
  * Get optimized graphics settings based on device
  * Full quality for all devices with mathematically responsive zoom
  */
-export function getGraphicsSettings(isMobile, isTablet) {
+export function getGraphicsSettings(isMobile, isTablet, graphicsMode = 'smooth') {
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
   const width = typeof window !== 'undefined' ? window.innerWidth : 1200
   const height = typeof window !== 'undefined' ? window.innerHeight : 800
   const aspect = width / height
+  const isHigh = graphicsMode === 'high'
 
   // Tính toán zoom ban đầu chuẩn xác theo tỉ lệ màn hình
   const responsiveZoom = aspect < 0.65
@@ -79,8 +80,8 @@ export function getGraphicsSettings(isMobile, isTablet) {
     return {
       shadows: false,
       postProcessing: false,
-      pixelRatio: Math.min(dpr, 1.2),
-      antialias: false,
+      pixelRatio: Math.min(dpr, 1.35),
+      antialias: true,
       aoSamples: 4,
       bloomIntensity: 0.22,
       softShadows: false,
@@ -101,9 +102,9 @@ export function getGraphicsSettings(isMobile, isTablet) {
   if (isTablet) {
     return {
       shadows: true,
-      postProcessing: true,
-      pixelRatio: Math.min(dpr, 1.5),
-      antialias: false,
+      postProcessing: isHigh,
+      pixelRatio: Math.min(dpr, isHigh ? 1.6 : 1.35),
+      antialias: true,
       aoSamples: 6,
       bloomIntensity: 0.28,
       softShadows: false,
@@ -112,30 +113,31 @@ export function getGraphicsSettings(isMobile, isTablet) {
       contactShadows: true,
       contactShadowFramesMain: 1,
       contactShadowFramesRug: 1,
-      contactShadowResolutionMain: 384,
-      contactShadowResolutionRug: 192,
+      contactShadowResolutionMain: 256,
+      contactShadowResolutionRug: 128,
       composerMultisampling: 0,
       zoom: responsiveZoom,
       isTablet: true,
     }
   }
 
-  // Desktop tối ưu mượt mà 60-120 FPS đẳng cấp Awwwards (Zoom 95 bố cục ấm cúng, đầy đặn)
+  // Desktop: 'smooth' dùng MSAA gốc không qua multi-pass EffectComposer để đạt 60-120 FPS cực mượt;
+  // 'high' bật Bloom + SMAA + ACES Filmic.
   return {
     shadows: true,
-    postProcessing: true,
-    pixelRatio: Math.min(dpr, 1.5), // Giới hạn 1.5x kết hợp SMAA: Sắc nét hoàn hảo, giảm 45% GPU fillrate, triệt tiêu giật lag khi xoay camera
-    antialias: false, // Tắt antialias canvas khi có EffectComposer SMAA để tránh đệm kép
+    postProcessing: isHigh,
+    pixelRatio: Math.min(dpr, isHigh ? 1.75 : 1.5),
+    antialias: true,
     aoSamples: 8,
     bloomIntensity: 0.35,
-    softShadows: true,
+    softShadows: isHigh,
     shadowSamples: 8,
     shadowSize: 20,
     contactShadows: true,
     contactShadowFramesMain: 1,
     contactShadowFramesRug: 1,
-    contactShadowResolutionMain: 512,
-    contactShadowResolutionRug: 256,
+    contactShadowResolutionMain: 256,
+    contactShadowResolutionRug: 128,
     composerMultisampling: 0,
     zoom: responsiveZoom,
     isMobile: false,

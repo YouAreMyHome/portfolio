@@ -11,7 +11,13 @@ import Room from './components/Room/Room'
 import SceneLighting from './components/Room/SceneLighting'
 import CameraController from './components/Room/CameraController'
 import PostProcessingEffects from './components/Room/PostProcessingEffects'
+import AdaptiveFpsGovernor from './components/Room/AdaptiveFpsGovernor'
 import HUD from './components/UI/HUD'
+import GameHUD from './components/UI/GameHUD'
+import RoomMinimap from './components/UI/RoomMinimap'
+import DialogueBox from './components/UI/DialogueBox'
+import DiscoveryToast from './components/UI/DiscoveryToast'
+import MobileGameControls from './components/UI/MobileGameControls'
 import ConstructionHUD from './components/UI/ConstructionHUD'
 import ClockTimeDisplay from './components/UI/ClockTimeDisplay'
 import TransitionOverlay from './components/UI/TransitionOverlay'
@@ -26,6 +32,7 @@ import { setCameraInteracting, updateCameraInteractionTime } from './utils/camer
 
 // Lazy load UI overlay components
 const PanelOverlay = lazy(() => import('./components/UI/PanelOverlay'))
+const WorkstationOverlay = lazy(() => import('./components/UI/WorkstationOverlay'))
 const TVGameOverlay = lazy(() => import('./components/UI/TVGameOverlay'))
 const KanbanOverlay = lazy(() => import('./components/UI/KanbanOverlay'))
 const MusicPlayer = lazy(() => import('./components/UI/MusicPlayer'))
@@ -34,6 +41,9 @@ const GuestbookOverlay = lazy(() => import('./components/UI/GuestbookOverlay'))
 const LeaderboardOverlay = lazy(() => import('./components/UI/LeaderboardOverlay'))
 const PhotoMode = lazy(() => import('./components/UI/PhotoMode'))
 const AdminIndex = lazy(() => import('./components/Admin/index'))
+const ExplorationJournal = lazy(() => import('./components/UI/ExplorationJournal'))
+const CustomizerModal = lazy(() => import('./components/UI/CustomizerModal'))
+const SocialDock = lazy(() => import('./components/UI/SocialDock'))
 
 /**
  * THE DEV'S PIXEL ROOM
@@ -46,6 +56,7 @@ const AMBIENT_BG_COLORS = {
   sunset: '#2a110a',
   rainy: '#18202d',
   night: '#090d16',
+  aurora: '#131129',
 }
 
 // Background color controller component
@@ -87,6 +98,7 @@ function SoundSystem() {
 // Dynamic scene background mượt mà đồng bộ 100% với body
 function SmoothSceneBackground({ targetColor }) {
   const { scene } = useThree()
+  const initialColorRef = useRef(targetColor)
   const targetColorObj = useRef(new THREE.Color(targetColor))
 
   useEffect(() => {
@@ -95,12 +107,20 @@ function SmoothSceneBackground({ targetColor }) {
 
   useFrame((_, delta) => {
     if (scene.background && scene.background.isColor) {
-      if (scene.background.equals(targetColorObj.current)) return
-      scene.background.lerp(targetColorObj.current, 1 - Math.exp(-3.5 * delta))
+      const target = targetColorObj.current
+      const diff =
+        Math.abs(scene.background.r - target.r) +
+        Math.abs(scene.background.g - target.g) +
+        Math.abs(scene.background.b - target.b)
+      if (diff < 0.0005) {
+        if (diff > 0) scene.background.copy(target)
+        return
+      }
+      scene.background.lerp(target, 1 - Math.exp(-3.5 * Math.min(delta, 0.05)))
     }
   })
 
-  return <color attach="background" args={[targetColor]} />
+  return <color attach="background" args={[initialColorRef.current]} />
 }
 
 // Scene component - chứa tất cả 3D elements
@@ -164,22 +184,25 @@ function Scene({ isNightMode, graphics = {} }) {
         {/* Camera Controller - animate camera for TV view */}
         <CameraController controlsRef={controlsRef} />
 
+        {/* Adaptive FPS Governor & Synchronous Photo Capture */}
+        <AdaptiveFpsGovernor />
+
         {/* OrbitControls - Quán tính xoay mượt mà chuẩn Awwwards */}
         <OrbitControls
           ref={controlsRef}
           enableDamping
-          dampingFactor={0.05}
+          dampingFactor={0.085}
           minZoom={graphics.isMobile ? 22 : graphics.isTablet ? 32 : 40}
           maxZoom={graphics.isMobile ? 130 : 160}
           minAzimuthAngle={-Math.PI / 2.8}
           maxAzimuthAngle={Math.PI / 2.8}
           minPolarAngle={Math.PI / 7}
           maxPolarAngle={Math.PI / 2.3}
-          rotateSpeed={0.92}
+          rotateSpeed={1.0}
           enablePan={controlsEnabled}
           enableRotate={controlsEnabled}
           enableZoom={controlsEnabled}
-          panSpeed={0.5}
+          panSpeed={0.65}
           target={[0, 0.5, 0]}
           touches={{
             ONE: 1, // ROTATE
@@ -211,8 +234,9 @@ function AppContent() {
   const setCriticalAssetsReady = useStore((state) => state.setCriticalAssetsReady)
   const setLoadingMetrics = useStore((state) => state.setLoadingMetrics)
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
+  const graphicsMode = useStore((state) => state.graphicsMode)
   const { isMobile, isTablet, isTouchDevice } = useMobile()
-  const graphics = getGraphicsSettings(isMobile, isTablet)
+  const graphics = getGraphicsSettings(isMobile, isTablet, graphicsMode)
 
   // Smart idle: dừng render loop khi tab trình duyệt bị ẩn
   const [isTabHidden, setIsTabHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
@@ -311,6 +335,9 @@ function AppContent() {
         import('./components/UI/KanbanOverlay')
         import('./components/UI/MusicPlayer')
         import('./components/UI/PolaroidLightbox')
+        import('./components/UI/ExplorationJournal')
+        import('./components/UI/CustomizerModal')
+        import('./components/UI/SocialDock')
       })
     }, 1200)
 
@@ -346,7 +373,8 @@ function AppContent() {
             depth: true
           }}
           dpr={graphics.pixelRatio}
-          onCreated={({ camera }) => {
+          onCreated={({ gl, camera }) => {
+            gl.toneMappingExposure = 1.06
             camera.lookAt(0, 0, 0)
           }}
         >
@@ -357,6 +385,9 @@ function AppContent() {
       <Suspense fallback={<OverlayFallback />}>
         {/* HTML Overlay Panels */}
         <PanelOverlay />
+
+        {/* 3D Computer Workstation Overlay (Image 2) */}
+        <WorkstationOverlay />
 
         {/* TV Game Overlay - Retro game console */}
         <TVGameOverlay />
@@ -375,10 +406,26 @@ function AppContent() {
 
         {/* Admin CMS Portal */}
         <AdminIndex />
+
+        {/* Exploration Journal & Codex */}
+        <ExplorationJournal />
+
+        {/* Avatar & Rug Studio Customizer */}
+        <CustomizerModal />
+
+        {/* Live Cloud & Social Room Dock */}
+        <SocialDock />
       </Suspense>
 
       {/* Architectural Procedural Genesis HUD */}
       <ConstructionHUD />
+
+      {/* Game HUD, Minimap, RPG Dialogue, Toasts & Mobile Controls */}
+      <GameHUD isTouchDevice={isTouchDevice} />
+      <RoomMinimap />
+      <DialogueBox />
+      <DiscoveryToast />
+      <MobileGameControls isTouchDevice={isTouchDevice} />
 
       {/* HUD */}
       <HUD isTouchDevice={isTouchDevice} />

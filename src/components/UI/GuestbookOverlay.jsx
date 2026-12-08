@@ -4,6 +4,7 @@ import { X, Send, Pin, Sparkles, MessageSquareHeart } from 'lucide-react'
 import useStore from '../../store/useStore'
 import dataService from '../../services/dataService'
 import { useSounds } from '../../utils/useSounds'
+import { eventBus, APP_EVENTS } from '../../utils/eventBus'
 
 const NOTE_COLORS = [
   { label: 'Vàng nắng', bg: '#fef08a', text: '#713f12', border: '#fde047' },
@@ -59,6 +60,7 @@ export default function GuestbookOverlay() {
 
       if (newNote) {
         setNotes((prev) => [newNote, ...prev])
+        eventBus.emit(APP_EVENTS.GUESTBOOK_UPDATED, newNote)
         setMessage('')
         playSuccess()
       }
@@ -73,7 +75,7 @@ export default function GuestbookOverlay() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75">
         <motion.div
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}

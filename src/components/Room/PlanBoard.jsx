@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { Text } from '@react-three/drei'
 import * as THREE from 'three'
 import InteractiveObject from './InteractiveObject'
 import useStore from '../../store/useStore'
@@ -16,6 +17,14 @@ const columnHeaderGeo = new THREE.BoxGeometry(0.3, 0.06, 0.006)
 const boardFrameGeo = new THREE.BoxGeometry(1.15, 0.9, 0.04)
 const boardInnerGeo = new THREE.BoxGeometry(1.05, 0.8, 0.01)
 const pinGeo = new THREE.SphereGeometry(0.018, 8, 8)
+const cipherNoteGeo = new THREE.BoxGeometry(0.2, 0.11, 0.008)
+const cipherStripeGeo = new THREE.BoxGeometry(0.018, 0.11, 0.01)
+const cipherNoteMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.55 })
+const cipherStripeMat = new THREE.MeshStandardMaterial({
+  color: '#22d3ee',
+  emissive: '#06b6d4',
+  emissiveIntensity: 1.1,
+})
 
 // Shared Materials Cache
 const _matCache = new Map()
@@ -99,6 +108,21 @@ function PlanBoard() {
         {[[-0.48, 0.35], [0.48, 0.35], [-0.48, -0.35], [0.48, -0.35]].map(([x, y], i) => (
           <mesh key={i} position={[x, y, 0.05]} geometry={pinGeo} material={PIN_MATERIALS[i]} />
         ))}
+
+        {/* Cipher Clue #1: NOVA42 Fragment */}
+        <group position={[0.35, -0.29, 0.036]}>
+          <mesh geometry={cipherNoteGeo} material={cipherNoteMat} />
+          <mesh position={[-0.088, 0, 0.001]} geometry={cipherStripeGeo} material={cipherStripeMat} />
+          <Text
+            position={[0.01, 0, 0.006]}
+            fontSize={0.048}
+            color="#38bdf8"
+            anchorX="center"
+            anchorY="middle"
+          >
+            ① NO
+          </Text>
+        </group>
       </group>
     </InteractiveObject>
   )

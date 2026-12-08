@@ -1,9 +1,10 @@
 /**
  * Portfolio OS - Main Desktop Coordinator
  * Windows 95 inspired portfolio operating system
+ * Supports both 3D Monitor Embedding (via Drei Html transform) and Fullscreen modes.
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useRef, memo } from 'react'
 import {
   Monitor,
   FolderOpen,
@@ -14,9 +15,14 @@ import {
   Power,
   Volume2,
   LayoutGrid,
+  ArrowLeft,
+  Maximize2,
+  Tv,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { DESKTOP_ICONS } from './osConfig'
 import useStore from '../../store/useStore'
+import { emitSound } from '../../utils/eventBus'
 import OSWindow from './OSWindow'
 import TerminalApp from './apps/TerminalApp'
 import SkillsApp from './apps/SkillsApp'
@@ -45,40 +51,62 @@ const ICON_MAP_SMALL = {
   'admin-console': <Sliders size={16} />,
 }
 
-function PortfolioOS({ onExit }) {
-  const [windows, setWindows] = useState([])
-  const [activeWindowId, setActiveWindowId] = useState(null)
+/**
+ * PortfolioOSDesktop - Core interactive Windows 95 desktop environment
+ * Can be mounted directly inside the 3D monitor in the room or in fullscreen mode.
+ */
+export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
+  onExit,
+  onOpenFullscreen,
+  crtFilter = false,
+}) {
+  const { t } = useTranslation()
+  const openAdmin = useStore((state) => state.openAdmin)
+
+  // Mở sẵn cửa sổ My Projects khi vừa bước vào góc làm việc
+  const [windows, setWindows] = useState(() => [
+    {
+      id: 'window-1',
+      appId: 'projects',
+      title: 'My Projects',
+      icon: '□',
+      size: { width: 490, height: 350 },
+      position: { x: 75, y: 35 },
+      isMinimized: false,
+      isMaximized: false,
+    },
+  ])
+  const [activeWindowId, setActiveWindowId] = useState('window-1')
   const [selectedIcon, setSelectedIcon] = useState(null)
   const [showStartMenu, setShowStartMenu] = useState(false)
   const [currentTime, setCurrentTime] = useState(new Date())
 
-  // Update time every minute
+  // Cập nhật đồng hồ mỗi phút
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 60000)
     return () => clearInterval(timer)
   }, [])
 
-  // Window counter for unique IDs
-  const windowCounter = useRef(0)
+  const windowCounter = useRef(1)
 
   const openApp = useCallback(
     (appId) => {
       setShowStartMenu(false)
+      emitSound('click')
 
-      // Check if already open
+      // Nếu cửa sổ đang mở thì focus vào nó
       const existingWindow = windows.find((w) => w.appId === appId && !w.isMinimized)
       if (existingWindow) {
         setActiveWindowId(existingWindow.id)
         return
       }
 
-      // App configurations
       const appConfigs = {
-        skills: { title: 'My Computer', icon: '▣', size: { width: 500, height: 450 } },
-        projects: { title: 'My Projects', icon: '□', size: { width: 550, height: 450 } },
-        terminal: { title: 'Terminal', icon: '■', size: { width: 650, height: 400 } },
-        about: { title: 'About Me.txt', icon: '≡', size: { width: 450, height: 400 } },
-        recycle: { title: 'Recycle Bin', icon: '✘', size: { width: 450, height: 380 } },
+        skills: { title: 'My Computer', icon: '▣', size: { width: 470, height: 340 } },
+        projects: { title: 'My Projects', icon: '□', size: { width: 490, height: 350 } },
+        terminal: { title: 'Terminal', icon: '■', size: { width: 510, height: 330 } },
+        about: { title: 'About Me.txt', icon: '≡', size: { width: 430, height: 330 } },
+        recycle: { title: 'Recycle Bin', icon: '✘', size: { width: 410, height: 290 } },
       }
 
       const config = appConfigs[appId]
@@ -89,8 +117,8 @@ function PortfolioOS({ onExit }) {
         appId,
         ...config,
         position: {
-          x: 100 + ((windows.length * 30) % 200),
-          y: 50 + ((windows.length * 30) % 150),
+          x: 50 + ((windows.length * 25) % 140),
+          y: 25 + ((windows.length * 25) % 90),
         },
         isMinimized: false,
         isMaximized: false,
@@ -104,6 +132,7 @@ function PortfolioOS({ onExit }) {
 
   const closeWindow = useCallback(
     (windowId) => {
+      emitSound('click')
       setWindows((prev) => prev.filter((w) => w.id !== windowId))
       if (activeWindowId === windowId) {
         setActiveWindowId(windows.length > 1 ? windows[windows.length - 2]?.id : null)
@@ -113,12 +142,14 @@ function PortfolioOS({ onExit }) {
   )
 
   const minimizeWindow = useCallback((windowId) => {
+    emitSound('click')
     setWindows((prev) =>
       prev.map((w) => (w.id === windowId ? { ...w, isMinimized: true } : w))
     )
   }, [])
 
   const maximizeWindow = useCallback((windowId) => {
+    emitSound('click')
     setWindows((prev) =>
       prev.map((w) => (w.id === windowId ? { ...w, isMaximized: !w.isMaximized } : w))
     )
@@ -137,8 +168,6 @@ function PortfolioOS({ onExit }) {
     )
   }, [])
 
-  const openAdmin = useStore((state) => state.openAdmin)
-
   const handleIconDoubleClick = (icon) => {
     if (icon.app === 'admin') {
       openAdmin()
@@ -147,15 +176,15 @@ function PortfolioOS({ onExit }) {
     openApp(icon.app)
   }
 
-  // Detect touch device
+  // Hỗ trợ cảm ứng trên thiết bị di động
   const [isTouchDevice, setIsTouchDevice] = useState(false)
-
   useEffect(() => {
     setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0)
   }, [])
 
   const handleIconClick = (e, icon) => {
     e.stopPropagation()
+    emitSound('click')
     if (isTouchDevice) {
       if (selectedIcon === icon.id) {
         handleIconDoubleClick(icon)
@@ -185,8 +214,14 @@ function PortfolioOS({ onExit }) {
   }
 
   return (
-    <div className="portfolio-os" onClick={() => setShowStartMenu(false)}>
-      {/* Desktop */}
+    <div
+      className={`portfolio-os ${crtFilter ? 'crt-scanlines-on' : ''}`}
+      onClick={() => setShowStartMenu(false)}
+    >
+      {/* Hiệu ứng mờ scanline kính CRT nhẹ nhàng */}
+      <div className="crt-scanline-subtle" />
+
+      {/* Desktop Workspace */}
       <div className="os-desktop" onClick={() => setSelectedIcon(null)}>
         {DESKTOP_ICONS.map((icon) => (
           <div
@@ -201,7 +236,7 @@ function PortfolioOS({ onExit }) {
         ))}
       </div>
 
-      {/* Windows */}
+      {/* Windows Layer */}
       {windows.map((win) => (
         <OSWindow
           key={win.id}
@@ -239,12 +274,14 @@ function PortfolioOS({ onExit }) {
               </div>
             ))}
             <div className="start-menu-divider" />
-            <div className="start-menu-item" onClick={onExit}>
-              <span className="menu-icon">
-                <Power size={16} />
-              </span>
-              <span>Shut Down...</span>
-            </div>
+            {onExit && (
+              <div className="start-menu-item" onClick={onExit}>
+                <span className="menu-icon">
+                  <Power size={16} />
+                </span>
+                <span>{t('os.step_back', 'Rời bàn làm việc...')}</span>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -255,6 +292,7 @@ function PortfolioOS({ onExit }) {
           className="start-button"
           onClick={(e) => {
             e.stopPropagation()
+            emitSound('click')
             setShowStartMenu(!showStartMenu)
           }}
         >
@@ -278,8 +316,17 @@ function PortfolioOS({ onExit }) {
         </div>
 
         <div className="system-tray">
+          {onOpenFullscreen && (
+            <button
+              className="tray-fullscreen-btn"
+              onClick={onOpenFullscreen}
+              title={t('os.fullscreen', 'Toàn màn hình')}
+            >
+              <Maximize2 size={13} />
+            </button>
+          )}
           <span>
-            <Volume2 size={16} />
+            <Volume2 size={14} />
           </span>
           <span className="tray-time">
             {currentTime.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
@@ -288,6 +335,64 @@ function PortfolioOS({ onExit }) {
       </div>
     </div>
   )
+})
+
+/**
+ * PortfolioOS - Fullscreen/Modal operating system wrapper
+ * Rendered when user requests full-viewport focus.
+ */
+function PortfolioOS({ onExit }) {
+  const { t } = useTranslation()
+  const [crtFilter, setCrtFilter] = useState(false)
+  const [isPoweringOff, setIsPoweringOff] = useState(false)
+
+  const handlePowerOff = useCallback(() => {
+    if (isPoweringOff) return
+    setIsPoweringOff(true)
+    emitSound('click')
+    emitSound('panelClose')
+    setTimeout(() => {
+      onExit()
+    }, 380)
+  }, [isPoweringOff, onExit])
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handlePowerOff()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handlePowerOff])
+
+  return (
+    <div className={`workstation-environment mode-fullscreen ${isPoweringOff ? 'is-shutting-down' : ''}`}>
+      {/* Top bar */}
+      <div className="workstation-top-bar">
+        <button className="workstation-exit-btn" onClick={handlePowerOff}>
+          <ArrowLeft size={16} />
+          <span>{t('os.back_to_room', 'Rời bàn làm việc')}</span>
+          <kbd className="exit-kbd">ESC</kbd>
+        </button>
+
+        <div className="workstation-quick-controls">
+          <button
+            className={`osd-btn ${crtFilter ? 'active' : ''}`}
+            onClick={() => setCrtFilter((prev) => !prev)}
+            title={t('os.crt_filter', 'Hiệu ứng CRT')}
+          >
+            <Tv size={12} />
+            <span>CRT</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="fullscreen-os-container">
+        <PortfolioOSDesktop onExit={handlePowerOff} crtFilter={crtFilter} />
+      </div>
+    </div>
+  )
 }
 
-export default PortfolioOS
+export default memo(PortfolioOS)

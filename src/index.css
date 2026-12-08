@@ -119,9 +119,10 @@ body {
   background: var(--pixel-secondary);
 }
 
-/* Canvas cursor */
+/* Canvas cursor & razor-sharp WebGL rendering (override body pixelated) */
 canvas {
   cursor: grab;
+  image-rendering: auto;
 }
 
 canvas:active {

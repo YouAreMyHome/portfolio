@@ -19,6 +19,7 @@ export const createThemeSlice = (set, get) => ({
   isNightMode: defaultAmbientPreset === 'night',
   lightingPreset: defaultAmbientPreset,
   retroPixelMode: false,
+  graphicsMode: 'smooth', // 'smooth' (60+ FPS native) | 'high' (Bloom + SMAA + 1024 shadows)
   deskLampOn: defaultAmbientPreset === 'night',
   stringLightsOn: false,
 
@@ -66,6 +67,8 @@ export const createThemeSlice = (set, get) => ({
       lightingPreset: preset,
       isNightMode: isNight,
     })
+    get().recordPresetVisited?.(preset)
+    get().checkStoryTriggers?.({ preset })
   },
 
   toggleRetroPixelMode: () => {
@@ -73,14 +76,23 @@ export const createThemeSlice = (set, get) => ({
     set((state) => ({ retroPixelMode: !state.retroPixelMode }))
   },
 
+  toggleGraphicsMode: () => {
+    emitSound('click')
+    set((state) => ({
+      graphicsMode: state.graphicsMode === 'high' ? 'smooth' : 'high',
+    }))
+  },
+
   toggleDeskLamp: () => {
     emitSound('click')
     set((state) => ({ deskLampOn: !state.deskLampOn }))
+    get().checkStoryTriggers?.({ deskLampToggled: true })
   },
 
   toggleStringLights: () => {
     emitSound('click')
     set((state) => ({ stringLightsOn: !state.stringLightsOn }))
+    get().checkStoryTriggers?.({ stringLightsToggled: true })
   },
 
   toggleAutoScenario: () => {

@@ -2,6 +2,12 @@ import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
 import gsap from 'gsap'
+import useStore from '../../store/useStore'
+import { cameraState } from '../../utils/cameraState'
+import playerState, { setPlayerClickPath } from '../../utils/playerState'
+import { findPathAStar } from './PixelPerson/roomNavGrid'
+import { emitSound } from '../../utils/eventBus'
+import { texturePool } from './pools/TexturePool'
 
 /**
  * Floor - Sàn gỗ kiến trúc thi công từng nan ván gỗ (Procedural Plank-by-Plank Assembly)
@@ -12,22 +18,34 @@ import gsap from 'gsap'
  * 4. Thảm len Japandi cuộn mở bung ra từ tâm phòng
  */
 
-// Shared Flyweight Materials (Roughness 0.58 & metalness 0.0 - Không lóa chói dưới nắng)
+const oakMaps = texturePool.getOakWoodMaps()
+const rugMaps = texturePool.getRugWeaveMaps()
+
+// Shared Flyweight Materials (Roughness 0.54 & Procedural Wood Grain)
 const mainFloorMat = new THREE.MeshStandardMaterial({
   color: '#7a522f',
-  roughness: 0.58,
+  map: oakMaps?.map || null,
+  bumpMap: oakMaps?.bumpMap || null,
+  bumpScale: 0.008,
+  roughness: 0.54,
   metalness: 0.0,
 })
 
 const plankMatA = new THREE.MeshStandardMaterial({
   color: '#875d38',
-  roughness: 0.58,
+  map: oakMaps?.map || null,
+  bumpMap: oakMaps?.bumpMap || null,
+  bumpScale: 0.008,
+  roughness: 0.54,
   metalness: 0.0,
 })
 
 const plankMatB = new THREE.MeshStandardMaterial({
   color: '#6e4726',
-  roughness: 0.58,
+  map: oakMaps?.map || null,
+  bumpMap: oakMaps?.bumpMap || null,
+  bumpScale: 0.008,
+  roughness: 0.54,
   metalness: 0.0,
 })
 
@@ -37,9 +55,22 @@ const grooveMat = new THREE.MeshBasicMaterial({
   transparent: true,
 })
 
-// Thảm len Japandi ấm cúng
-const rugBaseMat = new THREE.MeshStandardMaterial({ color: '#cfc5b4', roughness: 0.95, metalness: 0.0 })
-const rugInnerMat = new THREE.MeshStandardMaterial({ color: '#ede6db', roughness: 0.96 })
+// Thảm len Japandi ấm cúng với bump dệt sợi
+const rugBaseMat = new THREE.MeshStandardMaterial({
+  color: '#cfc5b4',
+  map: rugMaps?.map || null,
+  bumpMap: rugMaps?.bumpMap || null,
+  bumpScale: 0.012,
+  roughness: 0.95,
+  metalness: 0.0,
+})
+const rugInnerMat = new THREE.MeshStandardMaterial({
+  color: '#ede6db',
+  map: rugMaps?.map || null,
+  bumpMap: rugMaps?.bumpMap || null,
+  bumpScale: 0.012,
+  roughness: 0.96,
+})
 const rugBorderMat = new THREE.MeshStandardMaterial({ color: '#8c4e3e', roughness: 0.92 })
 const rugStripeMatA = new THREE.MeshStandardMaterial({ color: '#a05442', roughness: 0.90 })
 const rugStripeMatB = new THREE.MeshStandardMaterial({ color: '#4f5f4e', roughness: 0.90 })
@@ -62,6 +93,12 @@ const FRINGE_OFFSETS = [
   0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5
 ]
 
+const RUG_THEMES = {
+  terracotta: { inner: '#ede6db', border: '#8c4e3e', stripeA: '#a05442', stripeB: '#4f5f4e' },
+  matcha: { inner: '#eef3ea', border: '#4a6b53', stripeA: '#5c8366', stripeB: '#8ca382' },
+  indigo: { inner: '#e8edf5', border: '#334155', stripeA: '#475569', stripeB: '#6366f1' },
+}
+
 const NUM_PLANKS = 16
 
 const Floor = forwardRef(function Floor({ timeline }, ref) {
@@ -70,6 +107,37 @@ const Floor = forwardRef(function Floor({ timeline }, ref) {
   const rugGroupRef = useRef()
   const plankRefs = useRef([])
   const tasselsRef = useRef()
+  const pointerDownPos = useRef({ x: 0, y: 0 })
+  const rugTheme = useStore((state) => state.rugTheme)
+
+  useEffect(() => {
+    const theme = RUG_THEMES[rugTheme] || RUG_THEMES.terracotta
+    rugInnerMat.color.set(theme.inner)
+    rugBorderMat.color.set(theme.border)
+    rugStripeMatA.color.set(theme.stripeA)
+    rugStripeMatB.color.set(theme.stripeB)
+  }, [rugTheme])
+
+  const handleFloorPointerDown = (e) => {
+    pointerDownPos.current.x = e.clientX
+    pointerDownPos.current.y = e.clientY
+  }
+
+  const handleFloorClick = (e) => {
+    e.stopPropagation()
+    const state = useStore.getState()
+    if (state.gameMode !== 'explore' || state.activePanel !== null || state.activeDialogue) return
+    if (cameraState.isInteracting) return
+
+    const dx = Math.abs(e.clientX - pointerDownPos.current.x)
+    const dy = Math.abs(e.clientY - pointerDownPos.current.y)
+    if (dx > 6 || dy > 6) return
+    if (!e.point || e.point.y < -0.05) return
+
+    const path = findPathAStar(playerState.position.x, playerState.position.z, e.point.x, e.point.z)
+    setPlayerClickPath(path, { x: e.point.x, z: e.point.z })
+    emitSound('click')
+  }
 
   useImperativeHandle(ref, () => ({
     plinth: plinthRef.current,
@@ -188,7 +256,7 @@ const Floor = forwardRef(function Floor({ timeline }, ref) {
   }, [timeline])
 
   return (
-    <group>
+    <group onPointerDown={handleFloorPointerDown} onClick={handleFloorClick}>
       {/* ── 0. Bệ móng Diorama đùn lên từ hư vô ── */}
       <mesh
         ref={plinthRef}

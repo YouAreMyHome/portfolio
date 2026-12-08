@@ -4,6 +4,9 @@ import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
+import { texturePool } from './pools/TexturePool'
+
+const linenMaps = texturePool.getLinenFabricMaps()
 
 /**
  * Bed - Giường ngủ bệt Japandi cao cấp & Tủ đầu giường tiện nghi
@@ -16,7 +19,13 @@ const bedLegGeo = new THREE.CylinderGeometry(0.032, 0.038, 0.09, 12)
 const bedFerruleGeo = new THREE.CylinderGeometry(0.034, 0.038, 0.024, 12)
 const bedLegMat = new THREE.MeshStandardMaterial({ color: '#8a5e38', roughness: 0.6 })
 const bedBrassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })
-const headboardTuftMat = new THREE.MeshStandardMaterial({ color: '#ece5db', roughness: 0.88 })
+const headboardTuftMat = new THREE.MeshStandardMaterial({
+  color: '#ece5db',
+  map: linenMaps?.map || null,
+  bumpMap: linenMaps?.bumpMap || null,
+  bumpScale: 0.008,
+  roughness: 0.88,
+})
 
 // Reusable Color instances for phone glow (Zero GC in useFrame)
 const _phoneNightColor = new THREE.Color('#38bdf8')
@@ -53,6 +62,20 @@ function Bed() {
     const isRecliningStage = bedStage === 'recline_to_pillow'
     const isSleepingStage = isSleeping || bedStage === 'sleeping'
     const isOccupied = isSittingStage || isSwingingStage || isRecliningStage || isSleepingStage
+
+    // Idle-throttle when daytime & bed is completely at rest
+    if (
+      !isNight &&
+      !isOccupied &&
+      duvetRef.current &&
+      Math.abs(duvetRef.current.position.z - 0.34) < 0.001 &&
+      pillowLeftRef.current &&
+      pillowLeftRef.current.scale.y > 0.998 &&
+      phoneRef.current &&
+      phoneRef.current.material.emissiveIntensity === 0.25
+    ) {
+      return
+    }
 
     if (phoneRef.current) {
       if (isNight) {
@@ -179,15 +202,6 @@ function Bed() {
           </group>
         ))}
 
-        {/* ── Floating Bed Japandi LED Underglow (Dải sáng hắt chân giường) ── */}
-        <pointLight
-          position={[0, 0.04, 0]}
-          intensity={isNight ? 0.75 : lightingPreset === 'sunset' ? 0.35 : 0}
-          color="#fbbf24"
-          distance={2.8}
-          decay={1.8}
-        />
-
         {/* ── 2. ĐẦU GIƯỜNG BỌC NỆM MÚI DỌC (Upholstered Slatted Headboard) ── */}
         <group position={[0, 0.72, -1.04]}>
           {/* Khung gỗ viền đầu giường */}
@@ -229,7 +243,13 @@ function Bed() {
             smoothness={4}
             position={[0, -0.06, 0]}
           >
-            <meshStandardMaterial color="#eae4d8" roughness={0.9} />
+            <meshStandardMaterial
+              color="#eae4d8"
+              map={linenMaps?.map || null}
+              bumpMap={linenMaps?.bumpMap || null}
+              bumpScale={0.008}
+              roughness={0.9}
+            />
           </RoundedBox>
         </group>
 
@@ -237,7 +257,13 @@ function Bed() {
         {/* 2 gối ngủ chính có độ phồng êm */}
         <group ref={pillowLeftRef} position={[-0.38, 0.45, -0.68]} rotation={[-0.15, 0, 0]}>
           <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={4} castShadow>
-            <meshStandardMaterial color="#ffffff" roughness={0.9} />
+            <meshStandardMaterial
+              color="#ffffff"
+              map={linenMaps?.map || null}
+              bumpMap={linenMaps?.bumpMap || null}
+              bumpScale={0.008}
+              roughness={0.9}
+            />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
           <mesh ref={pillowIndentRef} position={[0, 0.065, 0]}>
@@ -248,7 +274,13 @@ function Bed() {
 
         <group ref={pillowRightRef} position={[0.38, 0.45, -0.68]} rotation={[-0.15, 0, 0]}>
           <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={4} castShadow>
-            <meshStandardMaterial color="#ffffff" roughness={0.9} />
+            <meshStandardMaterial
+              color="#ffffff"
+              map={linenMaps?.map || null}
+              bumpMap={linenMaps?.bumpMap || null}
+              bumpScale={0.008}
+              roughness={0.9}
+            />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
           <mesh position={[0, 0.065, 0]}>
@@ -280,7 +312,13 @@ function Bed() {
             castShadow
             receiveShadow
           >
-            <meshStandardMaterial color="#cf7f7f" roughness={0.85} />
+            <meshStandardMaterial
+              color="#cf7f7f"
+              map={linenMaps?.map || null}
+              bumpMap={linenMaps?.bumpMap || null}
+              bumpScale={0.008}
+              roughness={0.85}
+            />
           </RoundedBox>
 
           {/* Mép gập ngược phía trên lộ lớp lót lụa mềm mại */}
@@ -292,14 +330,26 @@ function Bed() {
             castShadow
             receiveShadow
           >
-            <meshStandardMaterial color="#fcf8f2" roughness={0.92} />
+            <meshStandardMaterial
+              color="#fcf8f2"
+              map={linenMaps?.map || null}
+              bumpMap={linenMaps?.bumpMap || null}
+              bumpScale={0.006}
+              roughness={0.92}
+            />
           </RoundedBox>
 
           {/* ── 6. DẢI CHĂN LEN TRANG TRÍ (Terracotta Waffle Throw Runner) ── */}
           <group position={[0, 0.062, 0.4]}>
             {/* Dải chăn vắt ngang đuôi giường */}
             <RoundedBox args={[1.45, 0.035, 0.46]} radius={0.015} smoothness={4} castShadow receiveShadow>
-              <meshStandardMaterial color="#b85842" roughness={0.92} />
+              <meshStandardMaterial
+                color="#b85842"
+                map={linenMaps?.map || null}
+                bumpMap={linenMaps?.bumpMap || null}
+                bumpScale={0.01}
+                roughness={0.92}
+              />
             </RoundedBox>
             {/* Vân dệt nổi nhẹ (Waffle Weave) */}
             {[-0.16, 0, 0.16].map((z, widx) => (
@@ -392,15 +442,6 @@ function Bed() {
             <sphereGeometry args={[0.01, 8, 8]} />
             <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.2} />
           </mesh>
-
-          {/* Chiếu sáng 2700K tỏa ấm cúng quanh góc ngủ (Dịu nhẹ, không gây cháy sáng đệm và tường) */}
-          <pointLight
-            position={[0, 0.24, 0]}
-            intensity={isNight ? 0.35 : lightingPreset === 'sunset' ? 0.28 : lightingPreset === 'rainy' ? 0.22 : 0.08}
-            color="#fcd34d"
-            distance={2.4}
-            decay={2.0}
-          />
         </group>
 
         {/* B. Ly nước thủy tinh trong suốt (Glass of Water) */}

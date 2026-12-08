@@ -60,6 +60,8 @@ export const createOverlaySlice = (set, get) => ({
     const clicks = catClicks + 1
     emitSound('meow')
     set({ catClicks: clicks })
+    get().recordCatPet?.()
+    get().checkStoryTriggers?.({ catPetted: true })
 
     if (clicks >= 5) {
       emitSound('easterEgg')
@@ -71,12 +73,18 @@ export const createOverlaySlice = (set, get) => ({
   resetEasterEgg: () => set({ showEasterEgg: false, catClicks: 0 }),
 
   // Record Player controls
-  setRecordPlaying: (playing) => set({ isRecordPlaying: playing }),
+  setRecordPlaying: (playing) => {
+    set({ isRecordPlaying: playing })
+    if (playing) get().checkStoryTriggers?.({ landmarkId: 'recordplayer' })
+  },
   setShowMusicPlayer: (show) => set({ showMusicPlayer: show }),
   toggleRecordPlayer: () => {
     const { showMusicPlayer } = get()
     emitSound('click')
-    if (!showMusicPlayer) emitAnalytics('music_player_open')
+    if (!showMusicPlayer) {
+      emitAnalytics('music_player_open')
+      get().checkStoryTriggers?.({ landmarkId: 'recordplayer' })
+    }
     set({ showMusicPlayer: !showMusicPlayer })
   },
 

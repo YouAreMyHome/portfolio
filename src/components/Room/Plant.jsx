@@ -1,7 +1,17 @@
 import React, { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import useStore from '../../store/useStore'
+import playerState from '../../utils/playerState'
+import { emitSound, emitVfxBurst } from '../../utils/eventBus'
+
+const _plantVfxPos = [0, 0.5, 0]
+const blossomGeo = new THREE.SphereGeometry(0.024, 8, 8)
+const blossomCenterGeo = new THREE.SphereGeometry(0.012, 6, 6)
+const blossomMatCoral = new THREE.MeshStandardMaterial({ color: '#fb7185', roughness: 0.45 })
+const blossomMatCream = new THREE.MeshStandardMaterial({ color: '#fef3c7', roughness: 0.45 })
+const blossomMatLavender = new THREE.MeshStandardMaterial({ color: '#c084fc', roughness: 0.45 })
+const blossomMatCenter = new THREE.MeshStandardMaterial({ color: '#fbbf24', roughness: 0.35 })
 
 /* ─────────────────────────────────────────────────────────────────
    1. MONSTERA DELICIOSA (Trầu bà lá xẻ Nam Mỹ cao cấp)
@@ -9,14 +19,56 @@ import * as THREE from 'three'
    - Cuống lá uốn cong tự nhiên theo trọng lực, đung đưa nhẹ trong gió
    - Chậu gốm tráng men gân sọc đặt trên giá gỗ 3 chân sang trọng
 ───────────────────────────────────────────────────────────────── */
-function MonsteraPlant() {
+function MonsteraPlant({ worldPosition = [0, 0, 0] }) {
   const crownRef = useRef()
+  const bloomRef = useRef()
+  const swayRef = useRef({ angleZ: 0, velZ: 0, angleX: 0, velX: 0, lastRustleAt: 0 })
+  const plantWatered = useStore((state) => state.plantWatered)
 
-  useFrame(({ clock }) => {
-    if (!crownRef.current) return
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05)
     const t = clock.elapsedTime
-    crownRef.current.rotation.z = Math.sin(t * 0.45) * 0.015
-    crownRef.current.rotation.x = Math.sin(t * 0.35 + 0.8) * 0.012
+    const s = swayRef.current
+
+    if (crownRef.current) {
+      if (playerState.isMoving) {
+        const dx = worldPosition[0] - playerState.position.x
+        const dz = worldPosition[2] - playerState.position.z
+        const distSq = dx * dx + dz * dz
+        if (distSq < 0.72) {
+          s.velZ += Math.sin(t * 16) * 0.65 * dt + 0.14
+          s.velX += Math.cos(t * 14) * 0.55 * dt
+          if (t - s.lastRustleAt > 1.3) {
+            s.lastRustleAt = t
+            emitSound('plantRustle')
+            _plantVfxPos[0] = worldPosition[0]
+            _plantVfxPos[1] = 0.65
+            _plantVfxPos[2] = worldPosition[2]
+            emitVfxBurst({ position: _plantVfxPos, color: '#4ade80', type: 'footstep', count: 4 })
+          }
+        }
+      }
+
+      const accelZ = -55 * s.angleZ - 5.5 * s.velZ
+      const accelX = -55 * s.angleX - 5.5 * s.velX
+      s.velZ += accelZ * dt
+      s.angleZ = THREE.MathUtils.clamp(s.angleZ + s.velZ * dt, -0.24, 0.24)
+      s.velX += accelX * dt
+      s.angleX = THREE.MathUtils.clamp(s.angleX + s.velX * dt, -0.22, 0.22)
+
+      crownRef.current.rotation.z = Math.sin(t * 0.45) * 0.015 + s.angleZ
+      crownRef.current.rotation.x = Math.sin(t * 0.35 + 0.8) * 0.012 + s.angleX
+    }
+
+    if (bloomRef.current) {
+      const targetScale = plantWatered ? 1 : 0.001
+      const curScale = bloomRef.current.scale.x
+      if (Math.abs(curScale - targetScale) > 0.002) {
+        const nextScale = THREE.MathUtils.lerp(curScale, targetScale, Math.min(1, dt * 6.5))
+        bloomRef.current.scale.setScalar(nextScale)
+        bloomRef.current.visible = nextScale > 0.01
+      }
+    }
   })
 
   // Dữ liệu các tán lá Monstera: [góc quay Y, độ ngả, chiều dài, độ rộng, màu sắc]
@@ -125,6 +177,31 @@ function MonsteraPlant() {
             </group>
           </group>
         ))}
+
+        {/* Hoa nở rộ khi cây được tưới nước (Blooming Flowers on Watering) */}
+        <group ref={bloomRef} scale={0.001} visible={false}>
+          {[
+            { pos: [0.18, 0.24, 0.14], mat: blossomMatCoral },
+            { pos: [-0.16, 0.28, 0.10], mat: blossomMatCream },
+            { pos: [0.02, 0.32, -0.16], mat: blossomMatLavender },
+          ].map((fl, fIdx) => (
+            <group key={fIdx} position={fl.pos}>
+              {[0, 1, 2, 3].map((pIdx) => {
+                const a = (pIdx / 4) * Math.PI * 2
+                return (
+                  <mesh
+                    key={pIdx}
+                    position={[Math.cos(a) * 0.018, 0, Math.sin(a) * 0.018]}
+                    geometry={blossomGeo}
+                    material={fl.mat}
+                    castShadow
+                  />
+                )
+              })}
+              <mesh position={[0, 0.008, 0]} geometry={blossomCenterGeo} material={blossomMatCenter} />
+            </group>
+          ))}
+        </group>
       </group>
     </group>
   )
@@ -148,13 +225,37 @@ const succulentUpperMat = new THREE.MeshStandardMaterial({ color: '#86efac', rou
 const succulentUpperTipMat = new THREE.MeshStandardMaterial({ color: '#f43f5e', roughness: 0.5 })
 const succulentCenterMat = new THREE.MeshStandardMaterial({ color: '#bbf7d0', roughness: 0.5 })
 
-function SucculentPlant() {
+function SucculentPlant({ worldPosition = [0, 0, 0] }) {
   const plantRef = useRef()
+  const swayRef = useRef({ angle: 0, vel: 0, lastRustleAt: 0 })
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
     if (!plantRef.current) return
+    const dt = Math.min(delta, 0.05)
     const t = clock.elapsedTime
+    const s = swayRef.current
+
+    if (playerState.isMoving) {
+      const dx = worldPosition[0] - playerState.position.x
+      const dz = worldPosition[2] - playerState.position.z
+      if (dx * dx + dz * dz < 0.72) {
+        s.vel += Math.sin(t * 15) * 0.6 * dt + 0.12
+        if (t - s.lastRustleAt > 1.3) {
+          s.lastRustleAt = t
+          emitSound('plantRustle')
+          _plantVfxPos[0] = worldPosition[0]
+          _plantVfxPos[1] = 0.42
+          _plantVfxPos[2] = worldPosition[2]
+          emitVfxBurst({ position: _plantVfxPos, color: '#86efac', type: 'footstep', count: 3 })
+        }
+      }
+    }
+
+    const accel = -55 * s.angle - 5.5 * s.vel
+    s.vel += accel * dt
+    s.angle = THREE.MathUtils.clamp(s.angle + s.vel * dt, -0.22, 0.22)
     plantRef.current.rotation.y = Math.sin(t * 0.3) * 0.01
+    plantRef.current.rotation.z = s.angle
   })
 
   return (
@@ -218,10 +319,14 @@ function SucculentPlant() {
 /**
  * Plant Component tổng hợp
  */
-function Plant({ variant = 'tropical', ...props }) {
+function Plant({ variant = 'tropical', position = [0, 0, 0], ...props }) {
   return (
-    <group {...props}>
-      {variant === 'tropical' ? <MonsteraPlant /> : <SucculentPlant />}
+    <group position={position} {...props}>
+      {variant === 'tropical' ? (
+        <MonsteraPlant worldPosition={position} />
+      ) : (
+        <SucculentPlant worldPosition={position} />
+      )}
     </group>
   )
 }

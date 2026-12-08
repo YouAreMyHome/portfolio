@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { TERMINAL_COMMANDS, TERMINAL_WELCOME } from '../osConfig'
 import { personalInfo } from '../../../data/portfolio'
+import { SECRET_CIPHER_CODE } from '../../../data/explorationData'
+import useStore from '../../../store/useStore'
 
 export default function TerminalApp() {
   const [history, setHistory] = useState([{ type: 'success', content: TERMINAL_WELCOME }])
@@ -34,6 +36,64 @@ export default function TerminalApp() {
 
     setCommandHistory((prev) => [...prev, cmd])
     setHistoryIndex(-1)
+
+    if (command === 'clues') {
+      const st = useStore.getState()
+      setHistory((prev) => [
+        ...prev,
+        {
+          type: 'info',
+          content: `\n=== ROOM CIPHER PROTOCOL ===\n① 📋 PlanBoard   (Left Wall)\n② 🗄️ Top Drawer  (Right Cabinet)\n③ 🌙 Floor Runes (Night / Radar [Q])\n\nCombine fragments and run:  unlock <CODE>\nStatus: ${st.holoBlueprintUnlocked ? 'UNLOCKED [NOVA42]' : 'LOCKED'}\n`,
+        },
+      ])
+      return
+    }
+
+    if (command === 'unlock') {
+      const code = args.join('').replace(/[^a-z0-9]/gi, '').toUpperCase()
+      if (!code) {
+        setHistory((prev) => [
+          ...prev,
+          { type: 'error', content: "Usage: unlock <CODE> — type 'clues' to inspect hidden room fragments." },
+        ])
+        return
+      }
+      if (code === SECRET_CIPHER_CODE) {
+        useStore.getState().unlockCipherReward()
+        setHistory((prev) => [
+          ...prev,
+          {
+            type: 'success',
+            content:
+              '\n╔═══════════════════════════════════════════════╗\n║   🔷 PROTOCOL NOVA42 :: ACCESS GRANTED!       ║\n╠═══════════════════════════════════════════════╣\n║  • Holo Blueprint Mode   : ACTIVE             ║\n║  • Secret Polaroid Story : UNLOCKED           ║\n║  • Bonus Experience      : +200 XP            ║\n╚═══════════════════════════════════════════════╝\n',
+          },
+        ])
+      } else {
+        setHistory((prev) => [
+          ...prev,
+          { type: 'error', content: `Invalid cipher "${code}". Type 'clues' for room hints.` },
+        ])
+      }
+      return
+    }
+
+    if (command === 'holo') {
+      const st = useStore.getState()
+      if (!st.holoBlueprintUnlocked) {
+        setHistory((prev) => [
+          ...prev,
+          { type: 'error', content: "Holo Blueprint is locked. Run 'clues' & 'unlock <CODE>' first." },
+        ])
+        return
+      }
+      st.toggleHoloBlueprint()
+      const nowOn = useStore.getState().holoBlueprintOn
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: `Holo Blueprint Overlay: ${nowOn ? 'ON' : 'OFF'}` },
+      ])
+      return
+    }
 
     const handler = TERMINAL_COMMANDS[command]
     if (handler) {

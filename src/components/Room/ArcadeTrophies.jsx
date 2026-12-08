@@ -1,0 +1,129 @@
+import { useRef, memo } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import useStore from '../../store/useStore'
+
+// Shared Flyweight Geometries & Materials for 3D Mini Arcade Trophies
+const baseGeo = new THREE.CylinderGeometry(0.032, 0.038, 0.022, 12)
+const trimGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.006, 12)
+const voxSmallGeo = new THREE.BoxGeometry(0.018, 0.018, 0.018)
+const voxTinyGeo = new THREE.BoxGeometry(0.012, 0.012, 0.012)
+const paddleGeo = new THREE.BoxGeometry(0.01, 0.044, 0.012)
+const ballGeo = new THREE.SphereGeometry(0.008, 8, 8)
+
+const obsidianMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.5 })
+const brassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.24 })
+
+const snakeMat = new THREE.MeshStandardMaterial({
+  color: '#4ade80',
+  emissive: '#22c55e',
+  emissiveIntensity: 1.15,
+  roughness: 0.3,
+})
+const pongMat = new THREE.MeshStandardMaterial({
+  color: '#22d3ee',
+  emissive: '#06b6d4',
+  emissiveIntensity: 1.2,
+  roughness: 0.25,
+})
+const pongBallMat = new THREE.MeshStandardMaterial({
+  color: '#ffffff',
+  emissive: '#38bdf8',
+  emissiveIntensity: 1.4,
+})
+const dinoMat = new THREE.MeshStandardMaterial({
+  color: '#f97316',
+  emissive: '#ea580c',
+  emissiveIntensity: 1.1,
+  roughness: 0.35,
+})
+const tetrisMat = new THREE.MeshStandardMaterial({
+  color: '#a855f7',
+  emissive: '#9333ea',
+  emissiveIntensity: 1.2,
+  roughness: 0.25,
+})
+const eyeMat = new THREE.MeshBasicMaterial({ color: '#fef08a' })
+
+const TROPHY_SLOTS = [
+  { id: 'snake', x: -0.14 },
+  { id: 'pong', x: -0.045 },
+  { id: 'dino', x: 0.05 },
+  { id: 'tetris', x: 0.145 },
+]
+
+function ArcadeTrophies({ position = [0, 0, 0] }) {
+  const unlockedTrophies = useStore((state) => state.unlockedTrophies)
+  const figurineRefs = useRef([])
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime
+    for (let i = 0; i < figurineRefs.current.length; i++) {
+      const ref = figurineRefs.current[i]
+      if (!ref) continue
+      ref.rotation.y = t * 0.9 + i * 0.8
+      ref.position.y = 0.042 + Math.sin(t * 2.2 + i * 1.1) * 0.005
+    }
+  })
+
+  if (!unlockedTrophies || unlockedTrophies.length === 0) return null
+
+  return (
+    <group position={position}>
+      {TROPHY_SLOTS.map((slot, idx) => {
+        if (!unlockedTrophies.includes(slot.id)) return null
+        return (
+          <group key={slot.id} position={[slot.x, 0, 0]}>
+            <mesh position={[0, 0.011, 0]} geometry={baseGeo} material={obsidianMat} castShadow />
+            <mesh position={[0, 0.023, 0]} geometry={trimGeo} material={brassMat} />
+
+            <group ref={(el) => (figurineRefs.current[idx] = el)} position={[0, 0.042, 0]}>
+              {slot.id === 'snake' && (
+                <group>
+                  <mesh position={[-0.01, -0.006, 0.01]} geometry={voxSmallGeo} material={snakeMat} />
+                  <mesh position={[0.008, -0.006, 0.01]} geometry={voxSmallGeo} material={snakeMat} />
+                  <mesh position={[0.008, -0.006, -0.008]} geometry={voxSmallGeo} material={snakeMat} />
+                  <mesh position={[-0.006, 0.012, -0.004]} geometry={voxSmallGeo} material={snakeMat} />
+                  <mesh position={[-0.006, 0.026, 0.008]} geometry={voxSmallGeo} material={snakeMat} />
+                  <mesh position={[-0.011, 0.03, 0.017]} geometry={voxTinyGeo} material={eyeMat} />
+                  <mesh position={[-0.001, 0.03, 0.017]} geometry={voxTinyGeo} material={eyeMat} />
+                </group>
+              )}
+
+              {slot.id === 'pong' && (
+                <group>
+                  <mesh position={[-0.019, 0.014, 0]} geometry={paddleGeo} material={pongMat} />
+                  <mesh position={[0.019, 0.018, 0]} geometry={paddleGeo} material={pongMat} />
+                  <mesh position={[0, 0.016, 0]} geometry={ballGeo} material={pongBallMat} />
+                </group>
+              )}
+
+              {slot.id === 'dino' && (
+                <group>
+                  <mesh position={[0, 0.002, 0]} geometry={voxSmallGeo} material={dinoMat} />
+                  <mesh position={[0, 0.018, 0.006]} geometry={voxSmallGeo} material={dinoMat} />
+                  <mesh position={[0.006, 0.034, 0.012]} geometry={voxSmallGeo} material={dinoMat} />
+                  <mesh position={[0, -0.012, -0.014]} geometry={voxTinyGeo} material={dinoMat} />
+                  <mesh position={[-0.006, -0.012, 0.004]} geometry={voxTinyGeo} material={dinoMat} />
+                  <mesh position={[0.006, -0.012, 0.004]} geometry={voxTinyGeo} material={dinoMat} />
+                  <mesh position={[0.012, 0.038, 0.016]} geometry={voxTinyGeo} material={eyeMat} />
+                </group>
+              )}
+
+              {slot.id === 'tetris' && (
+                <group>
+                  <mesh position={[-0.018, 0.005, 0]} geometry={voxSmallGeo} material={tetrisMat} />
+                  <mesh position={[0, 0.005, 0]} geometry={voxSmallGeo} material={tetrisMat} />
+                  <mesh position={[0.018, 0.005, 0]} geometry={voxSmallGeo} material={tetrisMat} />
+                  <mesh position={[0, 0.023, 0]} geometry={voxSmallGeo} material={tetrisMat} />
+                </group>
+              )}
+            </group>
+          </group>
+        )
+      })}
+    </group>
+  )
+}
+
+export default memo(ArcadeTrophies)

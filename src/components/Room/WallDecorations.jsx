@@ -1,11 +1,11 @@
-import { useEffect, useState, memo } from 'react'
+import { useEffect, useState, useMemo, memo } from 'react'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import InteractiveObject from './InteractiveObject'
 import DigitalGallery from './DigitalGallery'
 import useStore from '../../store/useStore'
 import { IMAGES } from '../../data/images'
-import { POLAROID_STORIES } from '../../data/polaroidData'
+import { getPolaroidStories } from '../../data/polaroidData'
 import { emitSound } from '../../utils/eventBus'
 
 /**
@@ -212,17 +212,6 @@ function NordicArtSconce({ position, isLit }) {
           toneMapped={false}
         />
       </mesh>
-
-      {/* Luồng sáng rọi mềm chiếu vào tác phẩm nghệ thuật bên dưới */}
-      {isLit && (
-        <pointLight
-          position={[0, -0.06, 0.18]}
-          intensity={0.20}
-          distance={1.6}
-          decay={2.0}
-          color="#fffbeb"
-        />
-      )}
     </group>
   )
 }
@@ -317,17 +306,6 @@ function NordicFestoonLights({ position, isLit, stringLightsOn, isNight, onToggl
             </mesh>
           </group>
         ))}
-
-        {/* Soft Ambient Fairy Lights Wash - Phủ nhẹ nhàng vào lòng phòng, triệt tiêu hoàn toàn vệt cháy tròn sát tường */}
-        {isLit && (
-          <pointLight
-            position={[0.42, -0.25, 0.0]}
-            intensity={stringLightsOn ? 0.30 : 0.16}
-            distance={4.2}
-            decay={2.0}
-            color="#fed7aa"
-          />
-        )}
       </group>
     </InteractiveObject>
   )
@@ -401,7 +379,7 @@ function Polaroid({
   const texture = useSafeTexture(imagePath)
 
   const handleClick = () => {
-    const gallery = allImages ?? ALL_POLAROIDS
+    const gallery = allImages ?? getPolaroidStories(useStore.getState().holoBlueprintUnlocked)
     const idx = gallery.findIndex((item) => (typeof item === 'object' ? item.src : item) === imagePath)
     openPolaroid(gallery, idx < 0 ? 0 : idx)
   }
@@ -466,14 +444,13 @@ function Polaroid({
   )
 }
 
-// Tất cả ảnh polaroid & gallery trong phòng — lightbox có thể di chuyển giữa các ảnh
-const ALL_POLAROIDS = POLAROID_STORIES
-
 function WallDecorations() {
   const stringLightsOn = useStore((state) => state.stringLightsOn)
   const toggleStringLights = useStore((state) => state.toggleStringLights)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
+  const holoBlueprintUnlocked = useStore((state) => state.holoBlueprintUnlocked)
+  const allPolaroids = useMemo(() => getPolaroidStories(holoBlueprintUnlocked), [holoBlueprintUnlocked])
   const isNight = isNightMode || lightingPreset === 'night'
   const isLit = stringLightsOn || isNight || lightingPreset === 'sunset'
 
@@ -489,7 +466,7 @@ function WallDecorations() {
         rotation={[0, 0, 0]}
         tilt={0}
         imagePath={IMAGES.frame1}
-        allImages={ALL_POLAROIDS}
+        allImages={allPolaroids}
         size={[0.2, 0.25]}
         frameSize={[0.25, 0.3]}
         frameColor="#4A3520"
@@ -537,7 +514,7 @@ function WallDecorations() {
         rotation={[0, Math.PI / 2, 0]}
         tilt={0.06}
         imagePath={IMAGES.polaroid1}
-        allImages={ALL_POLAROIDS}
+        allImages={allPolaroids}
         tapeColor="#f6bd60"
       />
 
@@ -547,7 +524,7 @@ function WallDecorations() {
         rotation={[0, Math.PI / 2, 0]}
         tilt={-0.08}
         imagePath={IMAGES.polaroid2}
-        allImages={ALL_POLAROIDS}
+        allImages={allPolaroids}
         tapeColor="#84a59d"
       />
     </group>

@@ -176,5 +176,443 @@
       "label": "Đêm",
       "action": "Đắp chăn ngủ say"
     }
+  },
+  "os": {
+    "back_to_room": "Rời bàn làm việc",
+    "step_back": "Lùi lại",
+    "monitor_title": "NGHIA.DEV WORKSTATION",
+    "fullscreen": "Toàn màn hình",
+    "desk_view": "Góc nhìn bàn",
+    "crt_filter": "Hiệu ứng CRT",
+    "power_off": "Tắt màn hình"
+  },
+  "workstation": {
+    "back_to_room": "Quay lại phòng",
+    "status": "DEV RIG // DUAL DISPLAY",
+    "focus_monitor": "Focus màn hình",
+    "desk_view": "Góc nhìn bàn",
+    "fullscreen": "Toàn màn hình",
+    "toggle_lamp": "Đèn bàn",
+    "interactive_hint": "Thao tác trực tiếp trên màn hình máy tính 3D",
+    "project_counter": "Dự án",
+    "prev": "Trước",
+    "next": "Sau",
+    "live_demo": "Live Demo",
+    "source_code": "Mã nguồn"
+  },
+  "game": {
+    "modes": {
+      "explore": "Khám phá",
+      "tour": "Tham quan",
+      "diorama": "Tự động"
+    },
+    "ranks": {
+      "visitor": "Khách ghé thăm",
+      "curious": "Người tò mò",
+      "explorer": "Nhà thám hiểm",
+      "master": "Chủ nhân Phòng"
+    },
+    "categories": {
+      "workspace": "Góc Làm Việc",
+      "cozy": "Góc Thư Giãn",
+      "tech": "Công Nghệ & Game",
+      "art": "Nghệ Thuật & Ký Ức"
+    },
+    "hud": {
+      "open_journal": "Mở Nhật ký Khám phá (J)",
+      "active_quest": "Nhiệm vụ",
+      "radar_hint": "Quét Radar Khám phá (Q)",
+      "cam_follow": "Camera theo nhân vật (Tab)",
+      "cam_overview": "Camera toàn cảnh (Tab)",
+      "toggle_minimap": "Bật/tắt Minimap (M)",
+      "photo_mode": "Chụp ảnh Polaroid",
+      "toggle_crown": "Đội/Tháo Vương miện Pixel",
+      "holo_blueprint": "Bật/Tắt Lưới Holo Blueprint",
+      "customizer": "Tùy chỉnh Nhân vật & Thảm",
+      "ambient_audio": "Âm thanh không gian 3D (Thời tiết, Mèo gừ, Đồng hồ)",
+      "gfx_smooth": "Đồ họa: Mượt tối đa (60+ FPS) — Nhấn để bật Bloom",
+      "gfx_high": "Đồ họa: Cao cấp (Bloom + SMAA) — Nhấn để tối ưu FPS",
+      "new_tag": "MỚI",
+      "ctrl_move": "Di chuyển",
+      "ctrl_run": "Chạy",
+      "ctrl_jump": "Nhảy",
+      "ctrl_interact": "Tương tác",
+      "ctrl_click_floor": "Click sàn để đi"
+    },
+    "minimap": {
+      "title": "Bản đồ Phòng",
+      "click_hint": "Click để đi tới"
+    },
+    "dialogue": {
+      "close": "Đóng [Esc]",
+      "skip_typing": "Nhấn để hiện toàn bộ"
+    },
+    "tour": {
+      "step_label": "Trạm Tham Quan",
+      "prev": "Trạm trước",
+      "next": "Tiếp theo",
+      "finish": "Hoàn tất Tour",
+      "pc": "Chào mừng đến góc sáng tạo trung tâm! Đây là trạm Workstation màn hình kép chạy PortfolioOS mô phỏng hệ điều hành nơi mình xây dựng các sản phẩm Web & 3D.",
+      "cat": "Làm quen với chú mèo Mướp xám đang cuộn tròn trên thảm len Japandi nhé. Thử vuốt ve chú ấy 5 lần xem có điều kỳ diệu gì xảy ra!",
+      "bed": "Góc giường bệt Japandi tối giản với dải đèn LED hắt gầm ấm áp — nơi nạp lại năng lượng sau những giờ code xuyên đêm và cũng là cổng liên hệ trực tiếp với mình.",
+      "window": "Ô cửa sổ lớn đón ánh sáng tự nhiên. Mỗi lần chạm vào đây, căn phòng chuyển mình qua 4 khoảnh khắc: Ban Mai, Hoàng Hôn, Mưa Rơi và Đêm Khuya.",
+      "recordplayer": "Máy đĩa than Mid-Century cổ điển mang đến những giai điệu Lo-Fi thư giãn. Bạn có thể mở trình phát nhạc ngay tại đây để vừa chill vừa đi dạo.",
+      "tv": "Khu vực giải trí với chiếc Smart TV kết nối máy console Next-Gen! Bên trong có sẵn 4 tựa game arcade retro: Snake, Pong, Dino Run và Tetris.",
+      "books": "Kệ sách gỗ sồi Bắc Âu lưu giữ những cuốn sách gối đầu giường về Clean Architecture, Design Systems và Creative Coding.",
+      "polaroid": "Tường ảnh Polaroid ghi lại những kỷ niệm gia đình, tuổi thơ và những cột mốc đáng nhớ trong hành trình trưởng thành của mình."
+    },
+    "landmarks": {
+      "pc": {
+        "title": "Trạm PC & PortfolioOS",
+        "desc": "Bộ máy tính dual-monitor chạy PortfolioOS tùy biến với Terminal, trình xem Dự án và hồ sơ kỹ thuật.",
+        "fact": "Mẹo: Nhấn nút bên dưới để phóng to vào màn hình và dùng thử PortfolioOS tương tác!",
+        "action": "Mở Máy Tính"
+      },
+      "chair": {
+        "title": "Ghế Công Thái Học",
+        "desc": "Chiếc ghế đồng hành hàng nghìn giờ lập trình, nơi lưu giữ tiểu sử, kinh nghiệm và hành trình nghề nghiệp của mình.",
+        "fact": "Mẹo: Ghế đặt ngay góc 45° hướng về cụm màn hình kép.",
+        "action": "Xem Về Mình"
+      },
+      "desklamp": {
+        "title": "Đèn Bàn Kiến Trúc",
+        "desc": "Đèn bàn ánh sáng ấm 2700K giúp bảo vệ mắt khi làm việc muộn vào ban đêm.",
+        "fact": "Bật đèn bàn vào buổi tối sẽ làm bàn phím và cốc cà phê nổi bật hơn.",
+        "action": "Bật / Tắt Đèn Bàn"
+      },
+      "planboard": {
+        "title": "Bảng Kế Hoạch Kanban",
+        "desc": "Bảng ghim tường phân chia cột Cần Làm, Đang Làm và Hoàn Thành để quản lý các ý tưởng sản phẩm.",
+        "fact": "Bạn có thể kéo thả trực tiếp các thẻ công việc trên bảng Kanban này.",
+        "action": "Mở Bảng Kanban"
+      },
+      "bed": {
+        "title": "Giường Ngủ Japandi",
+        "desc": "Giường gỗ bệt kết hợp gối ôm êm ái. Trong chế độ Tự động ban đêm, nhân vật sẽ tự bước lên giường đắp chăn đi ngủ.",
+        "fact": "Chạm vào giường để gửi tin nhắn hoặc kết nối trực tiếp với mình.",
+        "action": "Mở Trang Liên Hệ"
+      },
+      "cat": {
+        "title": "Mèo Mướp Thư Giãn",
+        "desc": "Cư dân bốn chân lười biếng nhất căn phòng. Chú mèo luôn nằm ngủ khò khò trên tấm thảm len giữa nhà.",
+        "fact": "Bí mật: Vuốt ve mèo đủ 5 lần để mở khóa hiệu ứng Easter Egg đặc biệt!",
+        "action": "Vuốt Ve Mèo"
+      },
+      "window": {
+        "title": "Cửa Sổ 4 Mùa",
+        "desc": "Khung cửa sổ gỗ nhìn ra bầu trời ngoài kia, mang theo tia nắng sớm, hoàng hôn rực rỡ, hạt mưa rơi hay ánh trăng đêm.",
+        "fact": "Trải nghiệm đủ 4 thời tiết để hoàn thành nhiệm vụ Nhà Điều Khiển Thời Tiết!",
+        "action": "Đổi Thời Tiết"
+      },
+      "recordplayer": {
+        "title": "Máy Đĩa Than Lo-Fi",
+        "desc": "Chiếc máy nghe nhạc vinyl cổ điển phát những bản beat nhẹ nhàng giúp bạn thư thái khi tham quan phòng.",
+        "fact": "Nhạc nền sẽ tiếp tục phát ngay cả khi bạn thu nhỏ trình phát nhạc.",
+        "action": "Mở Trình Phát Nhạc"
+      },
+      "tv": {
+        "title": "Góc TV & Arcade 8-Bit",
+        "desc": "Kệ gỗ sồi cùng Smart TV 4K chạy 4 mini-game cổ điển được vẽ trực tiếp lên CanvasTexture 3D.",
+        "fact": "Có 4 game ẩn bên trong: Snake, Pong, Dino Run và Tetris kèm bảng xếp hạng!",
+        "action": "Chơi Mini-Game"
+      },
+      "clock": {
+        "title": "Đồng Hồ Treo Tường",
+        "desc": "Đồng hồ khung gỗ sồi hiển thị chính xác thời gian thực của hệ thống ngay trên kim giờ, phút, giây 3D.",
+        "fact": "Nhấn để xem giờ hiện tại với độ chính xác từng giây.",
+        "action": "Xem Giờ Hiện Tại"
+      },
+      "cabinet": {
+        "title": "Tủ Ngăn Kéo Gỗ Sồi",
+        "desc": "Chiếc tủ gọn gàng ở góc phòng lưu trữ phụ kiện máy ảnh, dây cáp và sổ tay phác thảo ý tưởng.",
+        "fact": "Hãy thử kéo mở ngăn kéo trên cùng — có một kỷ vật ẩn đang chờ bạn!",
+        "action": "Mở / Đóng Ngăn Kéo"
+      },
+      "books": {
+        "title": "Kệ Sách Lập Trình",
+        "desc": "Những cuốn sách kinh điển về Design Systems, Clean Architecture, Algorithms và Creative Coding.",
+        "fact": "Mỗi cuốn sách đều có tóm tắt chương và ghi chú đọc sách bên trong.",
+        "action": "Mở Tủ Sách"
+      },
+      "guestbook": {
+        "title": "Bảng Sổ Lưu Niệm",
+        "desc": "Những mảnh giấy ghi chú vàng ghim trên tường trái nơi khách tham quan để lại lời nhắn kỷ niệm.",
+        "fact": "Bạn có thể viết một tờ note mới dán lên tường phòng đấy!",
+        "action": "Viết Lưu Niệm"
+      },
+      "polaroid": {
+        "title": "Góc Ảnh Polaroid",
+        "desc": "Bộ sưu tập ảnh phim chụp gia đình, quê hương Bến Tre và những khoảnh khắc đáng nhớ.",
+        "fact": "Mở Lightbox để đọc câu chuyện đằng sau từng bức ảnh.",
+        "action": "Xem Bộ Ảnh"
+      },
+      "lightswitch": {
+        "title": "Công Tắc Đèn Dây",
+        "desc": "Công tắc điều khiển dải đèn dây Fairy Lights giăng dọc theo bức tường kỷ niệm.",
+        "fact": "Đèn dây kết hợp với chế độ Ban Đêm tạo nên không gian cực kỳ ấm cúng.",
+        "action": "Bật / Tắt Đèn Dây"
+      },
+      "plants": {
+        "title": "Cây Xanh Trong Phòng",
+        "desc": "Chậu cây nhiệt đới lá xanh mướt giúp thanh lọc không khí và cân bằng sắc gỗ ấm của căn phòng.",
+        "fact": "Thử tưới nước cho cây hoặc chạm nhẹ vào tán lá khi đi ngang qua nhé!",
+        "action": "Tưới Nước"
+      }
+    },
+    "quests": {
+      "morning_ritual": {
+        "title": "Khởi Động Ngày Mới",
+        "desc": "Khám phá Bàn PC, Ghế Công Thái Học và Bảng Kế Hoạch Kanban."
+      },
+      "feline_friend": {
+        "title": "Người Bạn Bốn Chân",
+        "desc": "Tìm chú mèo trên thảm và vuốt ve đủ 5 lần."
+      },
+      "arcade_champ": {
+        "title": "Cao Thủ 8-Bit",
+        "desc": "Khám phá Kệ TV và chơi thử ít nhất 1 tựa game Arcade."
+      },
+      "time_traveler": {
+        "title": "Du Hành 4 Mùa",
+        "desc": "Trải nghiệm cả 4 khung cảnh: Sáng, Hoàng Hôn, Mưa Rơi và Ban Đêm."
+      },
+      "memory_keeper": {
+        "title": "Người Giữ Ký Ức",
+        "desc": "Ghé thăm Góc Ảnh Polaroid, Kệ Sách và Sổ Lưu Niệm."
+      },
+      "relic_hunter": {
+        "title": "Thợ Săn Kỷ Vật",
+        "desc": "Thu thập đủ toàn bộ 8 kỷ vật 3D phát sáng rải rác trong phòng."
+      }
+    },
+    "collectibles": {
+      "floppy": {
+        "title": "Đĩa Mềm Vàng 1.44MB",
+        "hint": "Lấp lánh ở góc phải căn phòng gần khu vực tủ gỗ."
+      },
+      "cartridge": {
+        "title": "Băng Game Retro",
+        "hint": "Nằm gần kệ TV và khu giải trí."
+      },
+      "coffee_bean": {
+        "title": "Hạt Cà Phê Vàng",
+        "hint": "Rơi gần khu vực bàn làm việc và cửa sổ."
+      },
+      "vinyl_gold": {
+        "title": "Đĩa Than Mini Vàng",
+        "hint": "Tìm gần máy phát nhạc đĩa than ở tường sau."
+      },
+      "rubber_duck": {
+        "title": "Vịt Cao Su Debug",
+        "hint": "Nằm ở phía trước thảm trung tâm gần góc giường."
+      },
+      "pixel_star": {
+        "title": "Ngôi Sao Pixel Đêm",
+        "hint": "Tỏa sáng rực rỡ nhất ở góc trước bên phải khi bật chế độ Ban Đêm (hoặc dùng Radar Q)."
+      },
+      "origami": {
+        "title": "Hạc Giấy Ngày Mưa",
+        "hint": "Nằm ở phía trước tấm thảm, lấp lánh rõ hơn vào ngày Mưa (hoặc dùng Radar Q)."
+      },
+      "secret_key": {
+        "title": "Chìa Khóa Bí Mật",
+        "hint": "Ẩn gần cạnh phải phòng ở khu vực trống."
+      }
+    },
+    "achievements": {
+      "first_step": {
+        "title": "Bước Chân Đầu Tiên",
+        "desc": "Khám phá địa điểm đầu tiên trong phòng."
+      },
+      "curious_mind": {
+        "title": "Tâm Hồn Tò Mò",
+        "desc": "Khám phá 6 địa điểm khác nhau."
+      },
+      "room_cartographer": {
+        "title": "Nhà Vẽ Bản Đồ",
+        "desc": "Khám phá toàn bộ 16/16 địa điểm trong phòng."
+      },
+      "cat_whisperer": {
+        "title": "Người Hiểu Tiếng Mèo",
+        "desc": "Vuốt ve chú mèo cưng 5 lần."
+      },
+      "retro_gamer": {
+        "title": "Game Thủ Cổ Điển",
+        "desc": "Chơi thử một tựa game trên chiếc TV 3D."
+      },
+      "weather_mage": {
+        "title": "Phù Thủy Thời Tiết",
+        "desc": "Trải nghiệm đủ 4 khung thời tiết Sáng, Chiều, Mưa, Đêm."
+      },
+      "relic_seeker": {
+        "title": "Thợ Tìm Kho Báu",
+        "desc": "Nhặt được kỷ vật 3D đầu tiên."
+      },
+      "master_collector": {
+        "title": "Bậc Thầy Sưu Tầm",
+        "desc": "Thu thập trọn bộ 8/8 kỷ vật ẩn."
+      },
+      "tour_graduate": {
+        "title": "Hướng Dẫn Viên Tập Sự",
+        "desc": "Hoàn thành toàn bộ chuyến Tham quan 8 trạm."
+      },
+      "pixel_legend": {
+        "title": "Huyền Thoại Pixel Room",
+        "desc": "Đạt 100% địa điểm, kỷ vật và nhiệm vụ trong phòng!"
+      },
+      "code_breaker": {
+        "title": "Giải Mã Không Gian",
+        "desc": "Tìm 3 mảnh mật mã trong phòng và nhập vào Terminal của PortfolioOS."
+      },
+      "trophy_collector": {
+        "title": "Sưu Tầm Cúp Arcade",
+        "desc": "Đạt mốc điểm cao trên TV 3D để mở khóa cúp trưng bày trên tủ gỗ."
+      }
+    },
+    "toast": {
+      "discovered": "Khám phá địa điểm mới",
+      "collected": "Thu thập kỷ vật",
+      "quest_done": "Hoàn thành nhiệm vụ!",
+      "achievement_unlocked": "Mở khóa huy hiệu!"
+    },
+    "journal": {
+      "title": "Nhật Ký Khám Phá",
+      "tab_codex": "Địa Điểm",
+      "tab_quests": "Nhiệm Vụ",
+      "tab_collectibles": "Kỷ Vật",
+      "tab_achievements": "Huy Hiệu",
+      "undiscovered_hint": "Hãy đi tới khu vực này và nhấn [E] hoặc click để mở khóa câu chuyện.",
+      "hidden_relic": "Kỷ Vật Bí Ẩn",
+      "go_to": "Đi tới đây",
+      "autosave_note": "Tiến độ được tự động lưu trên trình duyệt.",
+      "reset": "Đặt lại tiến độ"
+    },
+    "story": {
+      "aurora_label": "Cực Quang",
+      "follow_firefly": "Theo Đom Đóm",
+      "shard_absorbed": "Hấp thụ Mảnh Ánh Sáng",
+      "finale_title": "Căn Phòng Thức Tỉnh",
+      "finale_subtitle": "Mở khóa bầu trời Cực Quang & Vương miện!",
+      "finale_whisper": "Bốn mảnh ký ức đã hội tụ — bầu trời Cực Quang bừng sáng giữa căn phòng!",
+      "chapters": {
+        "dawn_spark": {
+          "title": "Tia Nắng Đầu Ngày",
+          "awaken_whisper": "Ánh ban mai chạm vào bàn làm việc — Tia Nắng Đầu Ngày đã hiện hình!",
+          "collect_whisper": "Mảnh Bình Minh hòa vào nhịp gõ phím đầu ngày."
+        },
+        "sunset_rhythm": {
+          "title": "Giai Điệu Hoàng Hôn",
+          "awaken_whisper": "Sắc cam hoàng hôn ngân vang cùng tiếng nhạc — Mảnh Hoàng Hôn xuất hiện!",
+          "collect_whisper": "Giai điệu chiều tà lắng đọng trên tấm thảm ấm."
+        },
+        "rainy_focus": {
+          "title": "Tĩnh Lặng Ngày Mưa",
+          "awaken_whisper": "Ngoài hiên mưa rơi, trong phòng ánh lam Tĩnh Lặng vừa thức giấc!",
+          "collect_whisper": "Giọt mưa hòa cùng sắc xanh tập trung."
+        },
+        "midnight_dream": {
+          "title": "Giấc Mơ Nửa Đêm",
+          "awaken_whisper": "Đèn dây thắp sáng cổ ngữ trên sàn — Giấc Mơ Nửa Đêm đã hé lộ!",
+          "collect_whisper": "Ánh sao đêm khuya đã thắp trọn chòm sao ký ức."
+        }
+      }
+    },
+    "poses": {
+      "sit_chair": "Ngồi ghế",
+      "sit_bed": "Ngồi giường",
+      "pet_cat": "Ngồi vuốt mèo"
+    },
+    "customizer": {
+      "title": "Studio Phong Cách",
+      "outfit": "Áo Flannel",
+      "accessory": "Phụ Kiện Đầu",
+      "rug": "Màu Thảm Phòng",
+      "locked": "Mở khóa khi hoàn thành nhiệm vụ / 4 Mảnh Ký Ức",
+      "flannels": {
+        "navy": "Xanh Navy",
+        "sage": "Xanh Rêu",
+        "terracotta": "Cam Đất",
+        "charcoal": "Xám Than",
+        "lavender": "Tím Oải Hương"
+      },
+      "accessories": {
+        "none": "Mặc định",
+        "glasses": "Kính",
+        "headphones": "Tai nghe",
+        "beanie": "Mũ len",
+        "crown": "Vương miện"
+      },
+      "rugs": {
+        "terracotta": "Đất Nung",
+        "matcha": "Matcha",
+        "indigo": "Chàm Đêm"
+      }
+    },
+    "tactile": {
+      "keepsake_whisper": "Tìm thấy Băng Cassette Vàng ẩn trong ngăn kéo (+30 XP)!",
+      "plant_bloom_whisper": "Chậu Monstera vừa đâm chồi nảy nở những bông hoa nhỏ xinh!"
+    },
+    "cipher": {
+      "unlocked_whisper": "Mở khóa Giao Thức Holo Blueprint & Ảnh Kỷ Niệm Bí Mật!",
+      "toast_title": "Giải Mã NOVA42 Thành Công",
+      "toast_sub": "Mở khóa Holo Blueprint + Polaroid Bí Mật",
+      "locked_hint": "Tìm 3 ký hiệu ẩn: Bảng ghim, Ngăn kéo trên, Sàn [Q] rồi nhập vào Terminal"
+    },
+    "trophies": {
+      "section_title": "Bộ Sưu Tập Cúp Arcade 3D",
+      "unlocked_sub": "Cúp 3D mới xuất hiện trên mặt tủ gỗ!",
+      "spawned_whisper": "Một chiếc Cúp Arcade 3D vừa hiện hình trên mặt tủ góc phòng!",
+      "snake": "Cúp Rắn Săn Mồi",
+      "pong": "Cúp Bóng Bàn Neon",
+      "dino": "Cúp Khủng Long Chạy",
+      "tetris": "Cúp Khối Xếp Hình"
+    },
+    "photo": {
+      "capturing": "Đang chụp góc nhìn...",
+      "retake": "Chụp lại",
+      "download": "Tải ảnh Polaroid",
+      "filters_label": "Bộ lọc màu",
+      "poses_label": "Tạo dáng",
+      "filters": {
+        "original": "Nguyên bản",
+        "kodak": "Kodak Ấm",
+        "midnight": "Phim Đêm",
+        "cyber": "Cyber Neon",
+        "mono": "Đơn sắc"
+      },
+      "poses": {
+        "none": "Đứng tự do",
+        "sit_chair": "Ngồi ghế",
+        "sit_bed": "Ngồi giường",
+        "pet_cat": "Vuốt mèo"
+      }
+    },
+    "social": {
+      "live": "Trực tuyến",
+      "local": "Offline / Local",
+      "connecting": "Đang kết nối...",
+      "panel_title": "Máy Chủ Supabase & Social Room",
+      "cloud_connected": "Đã nối .env",
+      "cloud_offline": "Chế độ Local",
+      "cloud_env_hint": "Thêm VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY vào .env (và chạy supabase/schema_v3.sql) để bật Multiplayer & Cloud Sync.",
+      "name_placeholder": "Tên hiển thị...",
+      "sync_now": "Lưu Cloud",
+      "synced": "Đã lưu",
+      "sync_id_label": "Mã đồng bộ",
+      "copy_id": "Sao chép",
+      "stats_visits": "Lượt ghé",
+      "stats_pets": "Vuốt mèo",
+      "stats_ciphers": "Giải mã",
+      "open_leaderboard": "Bảng Xếp Hạng"
+    },
+    "speedrun": {
+      "start_btn": "Đua 8 Kỷ Vật",
+      "cancel": "Hủy phiên đua",
+      "best_label": "Kỷ lục cá nhân",
+      "started_whisper": "Bắt đầu Speedrun! Thu thập đủ 8 kỷ vật 3D nhanh nhất có thể!",
+      "finished_title": "Hoàn Thành Speedrun!",
+      "finished_sub": "Thành tích đã được ghi nhận vào Bảng Xếp Hạng.",
+      "tab_label": "Speedrun"
+    }
   }
 }

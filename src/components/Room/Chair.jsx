@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
+import useStore from '../../store/useStore'
 
 /**
  * GamingChair - Ghế Công Thái Học / Gaming Cao Cấp (Ergonomic Executive Gaming Chair)
@@ -39,7 +40,12 @@ function GamingChair(props) {
   useFrame(({ clock }, delta) => {
     const t = clock.elapsedTime
     if (upperBodyRef.current) {
-      const targetRotY = hovered ? Math.sin(t * 2) * 0.12 : Math.sin(t * 0.6) * 0.03
+      const isOccupied = useStore.getState().explorePose === 'sit_chair'
+      const targetRotY = isOccupied
+        ? Math.sin(t * 0.8) * 0.04
+        : hovered
+          ? Math.sin(t * 2) * 0.12
+          : Math.sin(t * 0.6) * 0.03
       const factor = 1 - Math.exp(-5 * delta)
       upperBodyRef.current.rotation.y += (targetRotY - upperBodyRef.current.rotation.y) * factor
     }

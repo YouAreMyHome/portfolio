@@ -1,0 +1,62 @@
+.room-minimap-wrap {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 49;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+  contain: layout style;
+  user-select: none;
+}
+
+.room-minimap-wrap.dark {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
+}
+
+.room-minimap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.room-minimap-wrap.dark .room-minimap-header {
+  color: #94a3b8;
+}
+
+.room-minimap-canvas {
+  width: 152px;
+  height: 152px;
+  border-radius: 10px;
+  cursor: crosshair;
+  display: block;
+}
+
+.room-minimap-hint {
+  font-size: 10px;
+  text-align: center;
+  color: #64748b;
+}
+
+.room-minimap-wrap.dark .room-minimap-hint {
+  color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .room-minimap-wrap {
+    display: none;
+  }
+}

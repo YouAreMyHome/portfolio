@@ -1,26 +1,35 @@
-import { useRef, useMemo, useEffect, memo } from 'react'
-import { useFrame } from '@react-three/fiber'
-import { RoundedBox, ContactShadows } from '@react-three/drei'
+import { useRef, useMemo, useEffect, useState, memo } from 'react'
+import { RoundedBox, ContactShadows, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
+import dataService from '../../services/dataService'
+import { projects as defaultProjects, personalInfo } from '../../data/portfolio'
+import { IMAGES } from '../../data/images'
+import { PortfolioOSDesktop } from '../PortfolioOS/PortfolioOS'
+import { texturePool } from './pools/TexturePool'
+
+const deskWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
- * Create realistic monitor screen texture with static content
- * Only redraws occasionally for cursor blink effect
+ * High-DPI Monitor Texture Hook (1024x600 2x Retina Canvas)
+ * Generates razor-sharp textures with anisotropic filtering and mipmaps.
  */
-function useMonitorTexture(type) {
+function useMonitorTexture(type, activeProject = null) {
   const canvasRef = useRef(null)
   const textureRef = useRef(null)
+  const avatarImgRef = useRef(null)
 
   const { canvas, texture } = useMemo(() => {
     const cvs = document.createElement('canvas')
-    cvs.width = 512
-    cvs.height = 320
+    cvs.width = 1024
+    cvs.height = 600
 
     const tex = new THREE.CanvasTexture(cvs)
-    tex.minFilter = THREE.LinearFilter
+    tex.minFilter = THREE.LinearMipmapLinearFilter
     tex.magFilter = THREE.LinearFilter
+    tex.generateMipmaps = true
+    tex.anisotropy = 16
     tex.colorSpace = THREE.SRGBColorSpace
 
     return { canvas: cvs, texture: tex }
@@ -29,320 +38,598 @@ function useMonitorTexture(type) {
   canvasRef.current = canvas
   textureRef.current = texture
 
-  // Initial draw - Static 100% crisp render, zero main-thread texture upload stalls
+  // Preload avatar image for profile screen
+  useEffect(() => {
+    if (type === 'profile' && !avatarImgRef.current) {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.src = IMAGES.avatar
+      img.onload = () => {
+        avatarImgRef.current = img
+        if (canvasRef.current && textureRef.current) {
+          const ctx = canvasRef.current.getContext('2d')
+          drawProfileScreen(ctx, img)
+          textureRef.current.needsUpdate = true
+        }
+      }
+      avatarImgRef.current = img
+    }
+  }, [type])
+
+  // Render texture when type or activeProject changes
   useEffect(() => {
     if (!canvasRef.current) return
     const ctx = canvasRef.current.getContext('2d')
-    if (type === 'code') {
-      drawCodeEditor(ctx, true)
+    if (type === 'profile') {
+      drawProfileScreen(ctx, avatarImgRef.current)
     } else {
-      drawBrowser(ctx)
+      drawOSPreview(ctx, activeProject)
     }
     if (textureRef.current) {
       textureRef.current.needsUpdate = true
     }
-  }, [type])
+  }, [type, activeProject])
 
   return texture
 }
 
 /**
- * Draw VS Code style editor
+ * Draw High-DPI Personal Branding & Developer Profile Screen (Screen 1 - Left Monitor)
+ * 1024x600 Retina Canvas Texture with Avatar, Personal Details, Status, and Tech Stack
  */
-function drawCodeEditor(ctx, showCursor) {
-  const W = 512, H = 320
+function drawProfileScreen(ctx, avatarImg) {
+  const W = 1024, H = 600
 
-  // Background
-  ctx.fillStyle = '#1e1e1e'
+  // 1. Deep Space Cyber Background with Gradient
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H)
+  bgGrad.addColorStop(0, '#0a0e17')
+  bgGrad.addColorStop(0.5, '#0b1324')
+  bgGrad.addColorStop(1, '#080d1a')
+  ctx.fillStyle = bgGrad
   ctx.fillRect(0, 0, W, H)
 
-  // Activity bar (left)
-  ctx.fillStyle = '#333333'
-  ctx.fillRect(0, 0, 35, H)
-
-  // Activity bar icons (VS Code style)
-  const icons = ['◇', '○', '⌥', '▸', '□']
-  ctx.font = '14px Consolas, monospace'
-  icons.forEach((icon, i) => {
-    ctx.fillText(icon, 10, 30 + i * 35)
-  })
-
-  // Sidebar (file explorer)
-  ctx.fillStyle = '#252526'
-  ctx.fillRect(35, 0, 100, H)
-
-  // File tree
-  ctx.fillStyle = '#cccccc'
-  ctx.font = '10px Consolas, monospace'
-  const files = ['▼ src', '  ◇ App.jsx', '  ◇ index.js', '  ▼ components', '    ◇ Room.jsx', '◇ package.json']
-  files.forEach((file, i) => {
-    ctx.fillStyle = i === 1 ? '#ffffff' : '#cccccc'
-    ctx.fillText(file, 42, 25 + i * 16)
-  })
-
-  // Tab bar
-  ctx.fillStyle = '#2d2d2d'
-  ctx.fillRect(135, 0, W - 135, 28)
-
-  // Active tab
-  ctx.fillStyle = '#1e1e1e'
-  ctx.fillRect(135, 0, 80, 28)
-  ctx.fillStyle = '#ffffff'
-  ctx.fillText('â—‡ App.jsx', 145, 18)
-
-  // Editor content - actual code
-  ctx.fillStyle = '#1e1e1e'
-  ctx.fillRect(135, 28, W - 135, H - 28)
-
-  // Line numbers
-  ctx.fillStyle = '#858585'
-  ctx.font = '11px Consolas, monospace'
-  for (let i = 1; i <= 18; i++) {
-    ctx.fillText(i.toString().padStart(2), 142, 42 + i * 15)
+  // 2. Subtle Blueprint / Cyber Grid
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.04)'
+  ctx.lineWidth = 1
+  for (let x = 0; x < W; x += 32) {
+    ctx.beginPath()
+    ctx.moveTo(x, 0)
+    ctx.lineTo(x, H)
+    ctx.stroke()
+  }
+  for (let y = 0; y < H; y += 32) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(W, y)
+    ctx.stroke()
   }
 
-  // Code content with syntax highlighting
-  const codeLines = [
-    { text: 'import', color: '#c586c0' },
-    { text: ' { useState } ', color: '#9cdcfe' },
-    { text: 'from', color: '#c586c0' },
-    { text: " 'react'", color: '#ce9178' },
-    { text: '', color: '' },
-    { text: 'function ', color: '#c586c0' },
-    { text: 'App', color: '#dcdcaa' },
-    { text: '() {', color: '#d4d4d4' },
-    { text: '  const ', color: '#c586c0' },
-    { text: '[count, setCount]', color: '#9cdcfe' },
-    { text: ' = useState(', color: '#d4d4d4' },
-    { text: '0', color: '#b5cea8' },
-    { text: ')', color: '#d4d4d4' },
-    { text: '', color: '' },
-    { text: '  return (', color: '#d4d4d4' },
-    { text: '    <div className=', color: '#569cd6' },
-    { text: '"app"', color: '#ce9178' },
-    { text: '>', color: '#569cd6' },
+  // Radial ambient glow behind avatar
+  const avatarGlow = ctx.createRadialGradient(185, 200, 10, 185, 200, 240)
+  avatarGlow.addColorStop(0, 'rgba(56, 189, 248, 0.16)')
+  avatarGlow.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = avatarGlow
+  ctx.fillRect(0, 0, 400, 450)
+
+  // 3. Window Title Bar
+  ctx.fillStyle = '#0f172a'
+  ctx.fillRect(0, 0, W, 46)
+  ctx.strokeStyle = '#1e293b'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.moveTo(0, 46)
+  ctx.lineTo(W, 46)
+  ctx.stroke()
+
+  // Window Dots (macOS / Linux terminal style)
+  const dots = [
+    { x: 26, color: '#ef4444' },
+    { x: 44, color: '#eab308' },
+    { x: 62, color: '#22c55e' },
+  ]
+  dots.forEach(({ x, color }) => {
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.arc(x, 23, 6, 0, Math.PI * 2)
+    ctx.fill()
+  })
+
+  // Title bar text
+  ctx.fillStyle = '#94a3b8'
+  ctx.font = '13px Consolas, "JetBrains Mono", monospace'
+  ctx.fillText('letrongnghia.me // DEVELOPER_IDENTITY.PROFILE', 90, 27)
+
+  // Status tag on top right
+  ctx.fillStyle = '#22c55e'
+  ctx.beginPath()
+  ctx.arc(870, 23, 4.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#86efac'
+  ctx.font = 'bold 12px Consolas, monospace'
+  ctx.fillText('RIG DUAL // IPS ACTIVE', 884, 27)
+
+  // 4. Left Card Container (Avatar & Meta Info)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.roundRect(32, 64, 305, 505, 14)
+  ctx.fill()
+  ctx.stroke()
+
+  // Avatar Halo / Ring
+  const ax = 184, ay = 175, ar = 78
+  ctx.save()
+  ctx.shadowColor = '#38bdf8'
+  ctx.shadowBlur = 18
+  ctx.strokeStyle = '#38bdf8'
+  ctx.lineWidth = 3.5
+  ctx.beginPath()
+  ctx.arc(ax, ay, ar + 3, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.restore()
+
+  // Avatar Image
+  if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(ax, ay, ar, 0, Math.PI * 2)
+    ctx.clip()
+    ctx.drawImage(avatarImg, ax - ar, ay - ar, ar * 2, ar * 2)
+    ctx.restore()
+  } else {
+    // Procedural Avatar Fallback
+    const pGrad = ctx.createLinearGradient(ax - ar, ay - ar, ax + ar, ay + ar)
+    pGrad.addColorStop(0, '#0284c7')
+    pGrad.addColorStop(1, '#4f46e5')
+    ctx.fillStyle = pGrad
+    ctx.beginPath()
+    ctx.arc(ax, ay, ar, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 36px "Segoe UI", sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('LTN', ax, ay + 12)
+    ctx.textAlign = 'left'
+  }
+
+  // Status Badge Pill
+  ctx.fillStyle = 'rgba(34, 197, 94, 0.16)'
+  ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(58, 276, 252, 28, 14)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.fillStyle = '#22c55e'
+  ctx.beginPath()
+  ctx.arc(76, 290, 4.5, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#4ade80'
+  ctx.font = 'bold 11px "Segoe UI", sans-serif'
+  ctx.fillText('AVAILABLE FOR PROJECTS', 90, 294)
+
+  // Info details in left card
+  const leftDetails = [
+    { label: 'ROLE', value: 'Full-Stack Developer' },
+    { label: 'UNI', value: personalInfo.title || 'HUFLIT (2022 - 2026)' },
+    { label: 'LOC', value: 'Ho Chi Minh City, VN' },
+    { label: 'FOCUS', value: '3D WebGL • React' },
+    { label: 'EMAIL', value: personalInfo.email || 'ltn66441@gmail.com' },
   ]
 
-  let y = 42
-  codeLines.forEach((line, i) => {
-    if (line.text) {
-      ctx.fillStyle = line.color
-      ctx.fillText(line.text, 168, y + i * 15)
+  leftDetails.forEach(({ label, value }, idx) => {
+    const ly = 332 + idx * 42
+    ctx.fillStyle = '#64748b'
+    ctx.font = 'bold 10px Consolas, monospace'
+    ctx.fillText(label, 52, ly)
+    ctx.fillStyle = '#f1f5f9'
+    ctx.font = '12px "Segoe UI", sans-serif'
+    ctx.fillText(value, 52, ly + 17)
+
+    if (idx < leftDetails.length - 1) {
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      ctx.moveTo(52, ly + 25)
+      ctx.lineTo(315, ly + 25)
+      ctx.stroke()
     }
   })
 
-  // Blinking cursor - now controlled by showCursor parameter
-  if (showCursor) {
-    ctx.fillStyle = '#aeafad'
-    ctx.fillRect(168 + 8 * 10, 42 + 8 * 15 - 11, 2, 14)
-  }
+  // 5. Right Card Container (Developer Bio & Tech Matrix)
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'
+  ctx.lineWidth = 1.5
+  ctx.beginPath()
+  ctx.roundRect(355, 64, 637, 505, 14)
+  ctx.fill()
+  ctx.stroke()
 
-  // Minimap (right side)
-  ctx.fillStyle = '#252526'
-  ctx.fillRect(W - 40, 28, 40, H - 28)
+  // Tag Badge on top of right card
+  ctx.fillStyle = 'rgba(2, 132, 199, 0.22)'
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(380, 84, 250, 24, 6)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = '#38bdf8'
+  ctx.font = 'bold 10px Consolas, monospace'
+  ctx.fillText('PORTFOLIO DEVELOPER IDENTITY', 392, 100)
 
-  // Minimap lines (static pattern)
-  const minimapWidths = [18, 25, 12, 30, 15, 22, 28, 10, 20, 14, 26, 18, 22, 30, 12, 24, 16, 28, 20, 14, 25, 18, 22, 30, 15, 20, 28, 12, 24, 18]
-  for (let i = 0; i < 30; i++) {
-    ctx.fillStyle = `rgba(255,255,255,${0.12})`
-    ctx.fillRect(W - 38, 35 + i * 8, minimapWidths[i], 2)
-  }
-
-  // Status bar
-  ctx.fillStyle = '#007acc'
-  ctx.fillRect(0, H - 22, W, 22)
+  // Hero Name: LÊ TRỌNG NGHĨA
   ctx.fillStyle = '#ffffff'
-  ctx.font = '10px sans-serif'
-  ctx.fillText('ðŸ”€ main  âœ“ Ln 8, Col 25  UTF-8  JavaScript React', 10, H - 8)
+  ctx.font = 'bold 36px "Segoe UI", sans-serif'
+  ctx.fillText('LÊ TRỌNG NGHĨA', 380, 150)
 
-  // Scanlines effect (subtle)
-  ctx.fillStyle = 'rgba(0,0,0,0.03)'
-  for (let y = 0; y < H; y += 2) {
-    ctx.fillRect(0, y, W, 1)
-  }
-}
+  // Subtitle / English Name & Title
+  ctx.fillStyle = '#38bdf8'
+  ctx.font = '16px "Segoe UI", sans-serif'
+  ctx.fillText('Le Trong Nghia  •  Full-Stack Developer & Creative Engineer', 380, 178)
 
-/**
- * Draw Browser/Design view (static - no animation)
- */
-function drawBrowser(ctx) {
-  const W = 512, H = 320
-
-  // Browser chrome
-  ctx.fillStyle = '#f1f3f4'
-  ctx.fillRect(0, 0, W, 50)
-
-  // Tab
-  ctx.fillStyle = '#ffffff'
-  ctx.beginPath()
-  ctx.roundRect(8, 8, 140, 30, 8)
-  ctx.fill()
-
-  ctx.fillStyle = '#333'
-  ctx.font = '11px sans-serif'
-  ctx.fillText('ðŸŒ letrongnghia.me', 20, 28)
-
-  // Address bar
-  ctx.fillStyle = '#e8eaed'
-  ctx.beginPath()
-  ctx.roundRect(160, 12, 280, 26, 13)
-  ctx.fill()
-
-  ctx.fillStyle = '#5f6368'
-  ctx.font = '11px sans-serif'
-  ctx.fillText('ðŸ”’ https://letrongnghia.me', 175, 30)
-
-  // Browser buttons
-  ctx.fillStyle = '#5f6368'
-  ctx.font = '16px sans-serif'
-  ctx.fillText('â† â†’ âŸ³', 455, 30)
-
-  // Page content - Hero section
-  ctx.fillStyle = '#0f172a'
-  ctx.fillRect(0, 50, W, H - 50)
-
-  // Gradient overlay
-  const gradient = ctx.createLinearGradient(0, 50, 0, H)
-  gradient.addColorStop(0, '#0f172a')
-  gradient.addColorStop(1, '#1e293b')
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 50, W, H - 50)
-
-  // Static decorative particles (no animation)
-  ctx.fillStyle = 'rgba(74, 222, 128, 0.3)'
-  const particlePositions = [
-    { x: 60, y: 100 }, { x: 140, y: 85 }, { x: 220, y: 110 },
-    { x: 300, y: 90 }, { x: 380, y: 105 }, { x: 450, y: 95 }
-  ]
-  particlePositions.forEach((p, i) => {
-    ctx.beginPath()
-    ctx.arc(p.x, p.y, 3 + (i % 3), 0, Math.PI * 2)
-    ctx.fill()
-  })
-
-  // Avatar
-  ctx.fillStyle = '#4ade80'
-  ctx.beginPath()
-  ctx.arc(80, 130, 35, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#1e293b'
-  ctx.font = '30px sans-serif'
-  ctx.fillText('ðŸ‘¨â€ðŸ’»', 57, 142)
-
-  // Text content
-  ctx.fillStyle = '#f8fafc'
-  ctx.font = 'bold 22px sans-serif'
-  ctx.fillText("Hi, I'm Nghia ðŸ‘‹", 140, 110)
-
-  ctx.fillStyle = '#94a3b8'
-  ctx.font = '12px sans-serif'
-  ctx.fillText('Full-stack Developer', 140, 135)
-  ctx.fillText('Building web experiences with React & Node.js', 140, 155)
-
-  // CTA Buttons
-  ctx.fillStyle = '#4ade80'
-  ctx.beginPath()
-  ctx.roundRect(140, 175, 100, 30, 6)
-  ctx.fill()
-  ctx.fillStyle = '#0f172a'
-  ctx.font = 'bold 11px sans-serif'
-  ctx.fillText('View Projects', 158, 194)
-
-  ctx.strokeStyle = '#4ade80'
+  // Divider Line
+  const divGrad = ctx.createLinearGradient(380, 196, 950, 196)
+  divGrad.addColorStop(0, '#38bdf8')
+  divGrad.addColorStop(0.7, '#6366f1')
+  divGrad.addColorStop(1, 'transparent')
+  ctx.strokeStyle = divGrad
   ctx.lineWidth = 2
   ctx.beginPath()
-  ctx.roundRect(255, 175, 80, 30, 6)
+  ctx.moveTo(380, 196)
+  ctx.lineTo(950, 196)
   ctx.stroke()
-  ctx.fillStyle = '#4ade80'
-  ctx.fillText('Contact', 275, 194)
 
-  // Cards section
-  ctx.fillStyle = '#1e293b'
-  const cardY = 230
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = '#1e293b'
+  // Bio Highlights
+  const bullets = [
+    '▹ Sinh viên chuyên ngành Công Nghệ Thông Tin tại HUFLIT (2022 - 2026)',
+    '▹ Chuyên sâu phát triển Web hiện đại, Interactive 3D WebGL & React Three Fiber',
+    '▹ Đam mê tối ưu hiệu năng 60 FPS, Low Draw Calls và trải nghiệm người dùng tinh tế',
+  ]
+  bullets.forEach((b, i) => {
+    ctx.fillStyle = '#cbd5e1'
+    ctx.font = '13px "Segoe UI", sans-serif'
+    ctx.fillText(b, 380, 226 + i * 24)
+  })
+
+  // Tech Stack Matrix Section
+  ctx.fillStyle = '#94a3b8'
+  ctx.font = 'bold 11px Consolas, monospace'
+  ctx.fillText('KỸ NĂNG & CÔNG NGHỆ CỐT LÕI (CORE TECH MATRIX)', 380, 314)
+
+  const chipsRow1 = ['React 18', 'Three.js', 'React Three Fiber', 'Node.js', 'TypeScript']
+  const chipsRow2 = ['TailwindCSS', 'Zustand v4', 'Supabase', 'Vite 5', 'WebGL / Shaders', 'Git']
+
+  const drawChip = (label, x, y, bg = 'rgba(30, 41, 59, 0.95)', border = 'rgba(125, 211, 252, 0.35)', color = '#e0f2fe') => {
+    ctx.font = 'bold 11px "Segoe UI", sans-serif'
+    const tw = ctx.measureText(label).width
+    const cw = tw + 22
+    ctx.fillStyle = bg
+    ctx.strokeStyle = border
+    ctx.lineWidth = 1
     ctx.beginPath()
-    ctx.roundRect(20 + i * 160, cardY, 145, 70, 8)
+    ctx.roundRect(x, y, cw, 28, 6)
     ctx.fill()
+    ctx.stroke()
 
-    ctx.fillStyle = ['#f87171', '#fbbf24', '#60a5fa'][i]
-    ctx.fillRect(20 + i * 160, cardY, 145, 25)
-
-    ctx.fillStyle = '#94a3b8'
-    ctx.font = '10px sans-serif'
-    ctx.fillText(['ðŸš€ Project 1', 'ðŸŽ¨ Project 2', 'âš¡ Project 3'][i], 30 + i * 160, cardY + 50)
+    ctx.fillStyle = color
+    ctx.fillText(label, x + 11, y + 18)
+    return cw + 10
   }
 
-  // Scanlines
-  ctx.fillStyle = 'rgba(0,0,0,0.02)'
+  let chipX1 = 380
+  chipsRow1.forEach((chip) => {
+    chipX1 += drawChip(chip, chipX1, 328, 'rgba(14, 116, 144, 0.25)', 'rgba(56, 189, 248, 0.45)', '#7dd3fc')
+  })
+
+  let chipX2 = 380
+  chipsRow2.forEach((chip) => {
+    chipX2 += drawChip(chip, chipX2, 366, 'rgba(30, 41, 59, 0.85)', 'rgba(148, 163, 184, 0.25)', '#e2e8f0')
+  })
+
+  // Links & Social Footer Box
+  ctx.fillStyle = 'rgba(10, 15, 30, 0.85)'
+  ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)'
+  ctx.lineWidth = 1
+  ctx.beginPath()
+  ctx.roundRect(380, 420, 585, 84, 8)
+  ctx.fill()
+  ctx.stroke()
+
+  ctx.fillStyle = '#64748b'
+  ctx.font = 'bold 10px Consolas, monospace'
+  ctx.fillText('CONNECT & VERIFICATION', 400, 442)
+
+  const links = [
+    { label: 'GitHub', val: 'github.com/YouAreMyHome' },
+    { label: 'LinkedIn', val: 'in/youaremyhome' },
+    { label: 'Website', val: 'letrongnghia.me' },
+  ]
+  links.forEach(({ label, val }, i) => {
+    const lx = 400 + i * 190
+    ctx.fillStyle = '#38bdf8'
+    ctx.font = 'bold 11px Consolas, monospace'
+    ctx.fillText(label, lx, 468)
+    ctx.fillStyle = '#94a3b8'
+    ctx.font = '11px "Segoe UI", sans-serif'
+    ctx.fillText(val, lx, 488)
+  })
+
+  // Bottom Notice
+  ctx.fillStyle = '#475569'
+  ctx.font = '11px Consolas, monospace'
+  ctx.fillText('Interactive Workstation // Click Right Screen to interact with PortfolioOS', 380, 545)
+
+  // 6. Realistic Scanline Overlay
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.025)'
   for (let y = 0; y < H; y += 2) {
     ctx.fillRect(0, y, W, 1)
   }
 }
 
 /**
- * Monitor Component - Realistic with animated screen
+ * Draw Windows 95 Retro-Modern Desktop Preview (Screen 2 - Right Monitor when idle)
+ * 1024x600 Retina Canvas Texture with Teal Wallpaper, Icons, Window, and Taskbar
  */
-const Monitor = ({ type, position, rotation, onClick, noStand = false }) => {
-  const screenTexture = useMonitorTexture(type)
-  const glowColor = type === 'code' ? '#4ade80' : '#60a5fa'
+function drawOSPreview(ctx, project = null) {
+  const W = 1024, H = 600
+
+  // 1. Classic Windows 95 Teal Desktop
+  ctx.fillStyle = '#008080'
+  ctx.fillRect(0, 0, W, H)
+
+  // 2. Desktop Icons on Left
+  const icons = [
+    { name: 'My Computer', icon: '💻' },
+    { name: 'My Projects', icon: '📁' },
+    { name: 'Terminal', icon: '⌨️' },
+    { name: 'About Me.txt', icon: '📝' },
+    { name: 'Recycle Bin', icon: '🗑️' },
+    { name: 'Admin CMS', icon: '⚙️' },
+  ]
+
+  icons.forEach(({ name, icon }, i) => {
+    const ix = 35
+    const iy = 30 + i * 82
+
+    // Selection highlight for "My Projects"
+    if (i === 1) {
+      ctx.fillStyle = 'rgba(0, 0, 128, 0.5)'
+      ctx.fillRect(ix - 12, iy - 10, 80, 72)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'
+      ctx.strokeRect(ix - 12, iy - 10, 80, 72)
+    }
+
+    ctx.font = '32px sans-serif'
+    ctx.fillText(icon, ix + 10, iy + 26)
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = '12px "Segoe UI", Tahoma, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(name, ix + 28, iy + 52)
+    ctx.textAlign = 'left'
+  })
+
+  // 3. Open Window: "My Projects"
+  const wx = 180, wy = 45, ww = 780, wh = 490
+
+  // Window Shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+  ctx.fillRect(wx + 8, wy + 8, ww, wh)
+
+  // Window Chassis
+  ctx.fillStyle = '#c0c0c0'
+  ctx.fillRect(wx, wy, ww, wh)
+
+  // 3D Bevel border for classic window
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(wx, wy + wh)
+  ctx.lineTo(wx, wy)
+  ctx.lineTo(wx + ww, wy)
+  ctx.stroke()
+
+  ctx.strokeStyle = '#808080'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(wx + ww, wy)
+  ctx.lineTo(wx + ww, wy + wh)
+  ctx.lineTo(wx, wy + wh)
+  ctx.stroke()
+
+  // Title Bar Gradient (Active Blue)
+  const titleGrad = ctx.createLinearGradient(wx + 4, wy + 4, wx + ww - 8, wy + 4)
+  titleGrad.addColorStop(0, '#000080')
+  titleGrad.addColorStop(1, '#1084d0')
+  ctx.fillStyle = titleGrad
+  ctx.fillRect(wx + 4, wy + 4, ww - 8, 28)
+
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 13px "Segoe UI", Tahoma, sans-serif'
+  ctx.fillText('📁  My Projects - Portfolio Showcase', wx + 12, wy + 23)
+
+  // Title bar buttons (_, □, ✕)
+  const btnX = wx + ww - 76
+  const drawWinBtn = (symbol, bx) => {
+    ctx.fillStyle = '#c0c0c0'
+    ctx.fillRect(bx, wy + 7, 20, 20)
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 1
+    ctx.strokeRect(bx, wy + 7, 20, 20)
+    ctx.fillStyle = '#000000'
+    ctx.font = 'bold 11px Tahoma, sans-serif'
+    ctx.fillText(symbol, bx + 5, wy + 21)
+  }
+  drawWinBtn('_', btnX)
+  drawWinBtn('□', btnX + 22)
+  drawWinBtn('✕', btnX + 44)
+
+  // Window Content Area
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(wx + 6, wy + 36, ww - 12, wh - 42)
+  ctx.strokeStyle = '#808080'
+  ctx.strokeRect(wx + 6, wy + 36, ww - 12, wh - 42)
+
+  // Mock Project Cards inside window
+  const projectsMock = [
+    { title: project?.title || "The Dev's Pixel Room", tech: 'Three.js • R3F • Zustand', role: project?.role || '3D Interactive Portfolio' },
+    { title: 'PortfolioOS Desktop', tech: 'React • Windows 95 UI', role: 'Virtual Desktop Experience' },
+    { title: 'Arcade Mini-Games Hub', tech: 'Canvas 2D • Game Loop', role: 'Retro Console Collection' },
+    { title: 'Admin CMS Management', tech: 'Supabase • CRUD API', role: 'Portfolio Control Center' },
+  ]
+
+  projectsMock.forEach(({ title, tech, role }, pi) => {
+    const px = wx + 24 + (pi % 2) * 370
+    const py = wy + 55 + Math.floor(pi / 2) * 205
+    const pw = 350, ph = 185
+
+    // Card background
+    ctx.fillStyle = '#f8fafc'
+    ctx.strokeStyle = '#cbd5e1'
+    ctx.lineWidth = 1.5
+    ctx.beginPath()
+    ctx.roundRect(px, py, pw, ph, 8)
+    ctx.fill()
+    ctx.stroke()
+
+    // Card Header Bar
+    ctx.fillStyle = '#1e293b'
+    ctx.beginPath()
+    ctx.roundRect(px, py, pw, 78, [8, 8, 0, 0])
+    ctx.fill()
+
+    ctx.fillStyle = '#38bdf8'
+    ctx.font = 'bold 10px Consolas, monospace'
+    ctx.fillText(role.toUpperCase(), px + 14, py + 22)
+
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 15px "Segoe UI", sans-serif'
+    ctx.fillText(title.slice(0, 28), px + 14, py + 48)
+
+    // Card Body
+    ctx.fillStyle = '#475569'
+    ctx.font = '12px "Segoe UI", sans-serif'
+    ctx.fillText(`Tech: ${tech}`, px + 14, py + 110)
+
+    // Action button
+    ctx.fillStyle = '#0284c7'
+    ctx.beginPath()
+    ctx.roundRect(px + 14, py + 135, 110, 30, 6)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 11px "Segoe UI", sans-serif'
+    ctx.fillText('▶ Live Demo', px + 30, py + 154)
+
+    ctx.fillStyle = '#f1f5f9'
+    ctx.strokeStyle = '#cbd5e1'
+    ctx.beginPath()
+    ctx.roundRect(px + 135, py + 135, 95, 30, 6)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = '#334155'
+    ctx.fillText('</> Code', px + 158, py + 154)
+  })
+
+  // 4. Taskbar at Bottom
+  ctx.fillStyle = '#c0c0c0'
+  ctx.fillRect(0, H - 42, W, 42)
+
+  // 3D Bevel top border
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 2
+  ctx.beginPath()
+  ctx.moveTo(0, H - 42)
+  ctx.lineTo(W, H - 42)
+  ctx.stroke()
+
+  // Start Button
+  const sbw = 88, sbh = 30
+  ctx.fillStyle = '#c0c0c0'
+  ctx.fillRect(6, H - 36, sbw, sbh)
+  ctx.strokeStyle = '#ffffff'
+  ctx.lineWidth = 2
+  ctx.strokeRect(6, H - 36, sbw, sbh)
+
+  ctx.fillStyle = '#000000'
+  ctx.font = 'bold 13px Tahoma, sans-serif'
+  ctx.fillText('🏁 Start', 18, H - 16)
+
+  // Active Taskbar Tab: My Projects
+  const tbw = 190
+  ctx.fillStyle = '#dfdfdf'
+  ctx.fillRect(102, H - 36, tbw, sbh)
+  ctx.strokeStyle = '#808080'
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(102, H - 36, tbw, sbh)
+  ctx.fillStyle = '#000000'
+  ctx.font = 'bold 12px Tahoma, sans-serif'
+  ctx.fillText('📁 My Projects', 118, H - 16)
+
+  // System Tray on Right
+  ctx.strokeStyle = '#808080'
+  ctx.strokeRect(W - 120, H - 36, 114, sbh)
+  ctx.fillStyle = '#000000'
+  ctx.font = '12px Tahoma, sans-serif'
+  ctx.fillText('🔊  12:00 PM', W - 105, H - 16)
+
+  // 5. Scanlines
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.025)'
+  for (let y = 0; y < H; y += 2) {
+    ctx.fillRect(0, y, W, 1)
+  }
+}
+
+/**
+ * Monitor Component - Micro-bezel 3D Display with High-DPI screen
+ */
+const Monitor = ({
+  type,
+  position,
+  rotation,
+  onClick,
+  noStand = false,
+  activeProject = null,
+  isWorkstationActive = false,
+  onExit = null,
+}) => {
+  const screenTexture = useMonitorTexture(type, activeProject)
+  const glowColor = type === 'profile' ? '#38bdf8' : '#60a5fa'
 
   return (
     <group position={position} rotation={rotation} onClick={onClick}>
-      {/* Screen light emission */}
-      <pointLight
-        color={glowColor}
-        intensity={0.08}
-        distance={0.8}
-        decay={2}
-        position={[0, 0, 0.3]}
-      />
-
-      {/* Ambient screen glow */}
-      <rectAreaLight
-        color={glowColor}
-        intensity={0.12}
-        width={0.6}
-        height={0.35}
-        position={[0, 0, 0.1]}
-      />
-
-      {/* Monitor bezel - outer frame */}
-      <RoundedBox args={[0.72, 0.44, 0.025]} radius={0.008} smoothness={4} castShadow>
-        <meshStandardMaterial color="#0a0a0a" roughness={0.3} metalness={0.8} />
+      {/* Monitor chassis - Ultra-slim micro-bezel 2mm */}
+      <RoundedBox args={[0.686, 0.406, 0.02]} radius={0.005} smoothness={4} castShadow>
+        <meshStandardMaterial color="#0c0d12" roughness={0.25} metalness={0.85} />
       </RoundedBox>
 
-      {/* Inner bezel */}
-      <mesh position={[0, 0, 0.013]}>
-        <boxGeometry args={[0.69, 0.41, 0.002]} />
-        <meshStandardMaterial color="#151515" roughness={0.5} />
-      </mesh>
-
-      {/* Screen panel with texture */}
-      <mesh position={[0, 0, 0.015]}>
+      {/* Screen panel with High-DPI texture */}
+      <mesh position={[0, 0, 0.011]}>
         <planeGeometry args={[0.67, 0.39]} />
         <meshBasicMaterial map={screenTexture} toneMapped={false} />
       </mesh>
 
-      {/* Screen emissive layer (bloom effect) */}
-      <mesh position={[0, 0, 0.017]}>
+      {/* Screen emissive bloom layer */}
+      <mesh position={[0, 0, 0.012]}>
         <planeGeometry args={[0.67, 0.39]} />
         <meshStandardMaterial
           transparent
-          opacity={0.15}
+          opacity={0.12}
           emissive={glowColor}
-          emissiveIntensity={0.08}
+          emissiveIntensity={0.06}
           toneMapped={false}
           depthWrite={false}
         />
       </mesh>
 
       {/* Glass reflection layer */}
-      <mesh position={[0, 0, 0.019]}>
+      <mesh position={[0, 0, 0.013]}>
         <planeGeometry args={[0.67, 0.39]} />
         <meshStandardMaterial
           transparent
-          opacity={0.08}
+          opacity={0.06}
           roughness={0.1}
           metalness={0.1}
           color="#ffffff"
@@ -350,13 +637,43 @@ const Monitor = ({ type, position, rotation, onClick, noStand = false }) => {
         />
       </mesh>
 
-      {/* Power LED */}
-      <mesh position={[0.3, -0.19, 0.014]}>
-        <circleGeometry args={[0.004, 16]} />
-        <meshBasicMaterial color="#4ade80" toneMapped={false} />
+      {/* ── MÀN HÌNH TƯƠNG TÁC THỜI GIAN THỰC (PORTFOLIO OS TRÊN MẶT MÀN HÌNH 3D) ── */}
+      {isWorkstationActive && type === 'os' && (
+        <Html
+          transform
+          position={[0, 0, 0.014]}
+          distanceFactor={0.335}
+          style={{
+            width: '800px',
+            height: '465px',
+            userSelect: 'none',
+          }}
+        >
+          <div
+            style={{
+              width: '800px',
+              height: '465px',
+              position: 'relative',
+              overflow: 'hidden',
+              borderRadius: '2px',
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerMove={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <PortfolioOSDesktop onExit={onExit} />
+          </div>
+        </Html>
+      )}
+
+      {/* Power LED Indicator */}
+      <mesh position={[0.31, -0.19, 0.012]}>
+        <circleGeometry args={[0.0035, 16]} />
+        <meshBasicMaterial color={type === 'profile' ? '#38bdf8' : '#4ade80'} toneMapped={false} />
       </mesh>
 
-      {/* Monitor stand — áº©n khi arm-mounted */}
+      {/* Monitor stand — ẩn khi arm-mounted */}
       {!noStand && (
         <group position={[0, -0.27, -0.02]}>
           <mesh castShadow>
@@ -373,6 +690,7 @@ const Monitor = ({ type, position, rotation, onClick, noStand = false }) => {
   )
 }
 
+
 // ── Flyweight Assets cho Keyboard (Tránh tạo 52 geometries & materials lặp lại) ──
 const sharedKeyGeo = new THREE.BoxGeometry(0.024, 0.012, 0.022)
 const sharedSpacebarGeo = new THREE.BoxGeometry(0.16, 0.012, 0.022)
@@ -387,19 +705,32 @@ const hairpinCrossGeo = new THREE.BoxGeometry(0.007, 0.007, 0.062)
 const hairpinMat = new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.88, roughness: 0.14 })
 
 function DeskSetup({ onProjectClick }) {
-  const pcRgbRef = useRef()
-  const kbRgbRef = useRef()
   const deskLampOn = useStore((state) => state.deskLampOn)
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
+  const activePanel = useStore((state) => state.activePanel)
+  const closePanel = useStore((state) => state.closePanel)
+  const activeProjectIndex = useStore((state) => state.activeProjectIndex)
+  const [projectList, setProjectList] = useState(defaultProjects)
+
+  useEffect(() => {
+    let isMounted = true
+    dataService.getProjects().then((data) => {
+      if (isMounted && data && data.length > 0) {
+        setProjectList(data)
+      }
+    })
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const currentProject =
+    activePanel === 'projects' && projectList.length > 0
+      ? projectList[activeProjectIndex % projectList.length]
+      : null
 
   const DESK_H = 0.76   // Y-center của mặt bàn (dày 0.05 → top tại +0.025)
   const LEG_H = 0.74
-
-  useFrame((state) => {
-    const t = state.clock.elapsedTime
-    if (pcRgbRef.current) pcRgbRef.current.color.setHSL((t * 0.12) % 1, 0.95, 0.5)
-    if (kbRgbRef.current) kbRgbRef.current.color.setHSL((t * 0.12 + 0.33) % 1, 0.85, 0.5)
-  })
 
   return (
     <group position={[-2.8, 0, -2.5]} rotation={[0, Math.PI / 4, 0]}>
@@ -456,9 +787,6 @@ function DeskSetup({ onProjectClick }) {
           <meshBasicMaterial color="#6366f1" transparent opacity={0.55} />
         </mesh>
 
-        {/* RGB internal glow */}
-        <pointLight ref={pcRgbRef} position={[-0.05, 0.26, 0]} distance={0.5} intensity={0.6} />
-
         {/* Rubber feet */}
         {[[-0.09, -0.13], [0.09, -0.13], [-0.09, 0.13], [0.09, 0.13]].map(([x, z], i) => (
           <mesh key={i} position={[x, 0.007, z]}>
@@ -476,7 +804,13 @@ function DeskSetup({ onProjectClick }) {
 
         {/* Mặt bàn dark walnut */}
         <RoundedBox args={[2.3, 0.05, 1.1]} radius={0.013} smoothness={4} castShadow receiveShadow>
-          <meshStandardMaterial color="#1c1008" roughness={0.58} />
+          <meshStandardMaterial
+            color="#1c1008"
+            map={deskWoodMaps?.map || null}
+            bumpMap={deskWoodMaps?.bumpMap || null}
+            bumpScale={0.006}
+            roughness={0.58}
+          />
         </RoundedBox>
         {/* Grain highlight */}
         <mesh position={[0, 0.026, 0]}>
@@ -571,6 +905,9 @@ function DeskSetup({ onProjectClick }) {
           position={[0.50, 0.44, -0.27]}
           rotation={[0, -0.13, 0]}
           noStand
+          activeProject={currentProject}
+          isWorkstationActive={activePanel === 'projects'}
+          onExit={closePanel}
         />
 
         {/* ── KEYBOARD (mechanical, per-key RGB) ── */}
@@ -596,8 +933,6 @@ function DeskSetup({ onProjectClick }) {
           })}
           {/* Spacebar */}
           <mesh position={[0, 0.02, 0.064]} geometry={sharedSpacebarGeo} material={spacebarMat} />
-          {/* RGB underglow */}
-          <pointLight ref={kbRgbRef} intensity={0.25} distance={0.35} position={[0, -0.008, 0.04]} />
         </group>
 
         {/* ── MOUSE (ergonomic) ── */}
@@ -730,13 +1065,6 @@ function DeskSetup({ onProjectClick }) {
                 <boxGeometry args={[0.26, 0.003, 0.026]} />
                 <meshBasicMaterial color={deskLampOn ? "#fff8e1" : "#334155"} />
               </mesh>
-              <pointLight
-                color="#fff5cc"
-                intensity={deskLampOn ? 0.65 : 0}
-                distance={1.2}
-                decay={2}
-                position={[0, -0.05, 0.08]}
-              />
             </group>
           </group>
         </group>

@@ -242,16 +242,6 @@ function DigitalGallery({
             </mesh>
           ))}
         </group>
-        
-        {/* Ambient forward glow from screen into room */}
-        <spotLight 
-          position={[0, 0, 0.05]} 
-          angle={Math.PI / 2.8}
-          penumbra={0.9}
-          intensity={isHovered ? 0.25 : 0.08} 
-          distance={1.0} 
-          color="#87CEEB"
-        />
       </group>
     </InteractiveObject>
   )

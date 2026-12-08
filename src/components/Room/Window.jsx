@@ -198,6 +198,49 @@ function createSceneryTexture(preset) {
       ctx.lineTo(rx - 8, ry + 36)
       ctx.stroke()
     }
+  } else if (preset === 'aurora') {
+    const sky = ctx.createLinearGradient(0, 0, 0, H)
+    sky.addColorStop(0, '#09071a')
+    sky.addColorStop(0.55, '#1e1b4b')
+    sky.addColorStop(1, '#312e81')
+    ctx.fillStyle = sky
+    ctx.fillRect(0, 0, W, H)
+
+    // Iridescent Aurora Ribbons
+    const ribbon1 = ctx.createLinearGradient(0, 90, W, 280)
+    ribbon1.addColorStop(0, 'rgba(52, 211, 153, 0.05)')
+    ribbon1.addColorStop(0.35, 'rgba(56, 189, 248, 0.55)')
+    ribbon1.addColorStop(0.7, 'rgba(192, 132, 252, 0.55)')
+    ribbon1.addColorStop(1, 'rgba(52, 211, 153, 0.05)')
+    ctx.fillStyle = ribbon1
+    ctx.beginPath()
+    ctx.moveTo(0, 170)
+    ctx.bezierCurveTo(140, 80, 320, 260, W, 130)
+    ctx.lineTo(W, 250)
+    ctx.bezierCurveTo(320, 350, 140, 190, 0, 260)
+    ctx.closePath()
+    ctx.fill()
+
+    // Twinkling stars
+    ctx.fillStyle = '#e0f2fe'
+    for (let s = 0; s < 22; s++) {
+      ctx.beginPath()
+      ctx.arc((s * 73 + 29) % W, (s * 41 + 25) % 340, (s % 3) * 0.7 + 1.1, 0, Math.PI * 2)
+      ctx.fill()
+    }
+
+    // Silhouette mountain ridge
+    ctx.fillStyle = '#0f172a'
+    ctx.beginPath()
+    ctx.moveTo(0, 480)
+    ctx.lineTo(140, 390)
+    ctx.lineTo(290, 450)
+    ctx.lineTo(420, 380)
+    ctx.lineTo(W, 440)
+    ctx.lineTo(W, H)
+    ctx.lineTo(0, H)
+    ctx.closePath()
+    ctx.fill()
   } else {
     // Night sky
     const sky = ctx.createLinearGradient(0, 0, 0, H)

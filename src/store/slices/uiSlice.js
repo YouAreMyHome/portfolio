@@ -9,6 +9,15 @@ export const createUISlice = (set, get) => ({
   isZoomed: false,
   hoveredObject: null,
   showClockTime: false,
+  activeProjectIndex: 0,
+  showPortfolioOS: false,
+  isMonitorFocused: false,
+
+  setActiveProjectIndex: (index) => set({ activeProjectIndex: index }),
+  setShowPortfolioOS: (show) => set({ showPortfolioOS: show }),
+  togglePortfolioOS: () => set((state) => ({ showPortfolioOS: !state.showPortfolioOS })),
+  toggleMonitorFocus: () => set((state) => ({ isMonitorFocused: !state.isMonitorFocused })),
+  setMonitorFocused: (val) => set({ isMonitorFocused: val }),
 
   setActivePanel: (panel) => {
     if (panel) {
@@ -26,6 +35,7 @@ export const createUISlice = (set, get) => ({
     set({
       activePanel: null,
       isZoomed: false,
+      isMonitorFocused: false,
     })
   },
 

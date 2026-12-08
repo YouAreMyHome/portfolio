@@ -4,6 +4,8 @@ import gsap from 'gsap'
 import useStore from '../../store/useStore'
 import * as THREE from 'three'
 import { cameraState } from '../../utils/cameraState'
+import playerState from '../../utils/playerState'
+import { GUIDED_TOUR_STOPS } from '../../data/explorationData'
 
 /**
  * CameraController - Điều khiển chuyển động Camera Điện ảnh (Cinematic Camera Choreography)
@@ -33,10 +35,16 @@ const CAMERA_VIEWS = {
     zoom: 350,
   },
   projects: {
-    // Zoom áp sát khu vực bàn làm việc và dual monitor PC
-    position: new THREE.Vector3(-1.35, 1.55, -1.05),
-    target: new THREE.Vector3(-2.45, 1.15, -2.45),
-    zoom: 220,
+    // Zoom trực diện vào trạm làm việc PC & ghế công thái học (Góc nhìn Workstation chuẩn Image 2)
+    position: new THREE.Vector3(7.55, 10.45, 7.85),
+    target: new THREE.Vector3(-2.45, 0.95, -2.15),
+    zoom: 285,
+  },
+  monitorFocus: {
+    // Zoom cận cảnh trực diện vào màn hình máy tính để thao tác chi tiết
+    position: new THREE.Vector3(7.45, 10.68, 7.75),
+    target: new THREE.Vector3(-2.55, 1.18, -2.25),
+    zoom: 420,
   },
   about: {
     // Focus vào khu vực ghế làm việc và góc thư giãn
@@ -55,6 +63,10 @@ const CAMERA_VIEWS = {
 // Static zero-allocation buffer objects
 const _tempCamTarget = new THREE.Vector3()
 const _parallaxTarget = new THREE.Vector3()
+const _followTarget = new THREE.Vector3()
+const _camOffset = new THREE.Vector3()
+const _tourTargetPos = new THREE.Vector3()
+const _tourTargetLook = new THREE.Vector3()
 
 /**
  * Tính toán độ phóng đại trực giao (Orthographic Zoom) thích ứng hoàn hảo cho mọi tỉ lệ màn hình:
@@ -90,6 +102,11 @@ function calculateResponsiveZoom(baseZoom, width, height) {
 function CameraController({ controlsRef }) {
   const { camera, size } = useThree()
   const activePanel = useStore((state) => state.activePanel)
+  const isMonitorFocused = useStore((state) => state.isMonitorFocused)
+  const gameMode = useStore((state) => state.gameMode)
+  const cameraMode = useStore((state) => state.cameraMode)
+  const tourActive = useStore((state) => state.tourActive)
+  const tourIndex = useStore((state) => state.tourIndex)
 
   // Animation state
   const animationRef = useRef({
@@ -114,6 +131,7 @@ function CameraController({ controlsRef }) {
   const parallaxOffset = useRef(new THREE.Vector3())
   const parallaxBaseTarget = useRef(new THREE.Vector3().copy(CAMERA_VIEWS.default.target))
   const isParallaxBaseCaptured = useRef(false)
+  const followPausedUntilMoveRef = useRef(false)
   const isTouchDevice = useRef(
     typeof window !== 'undefined' &&
     ('ontouchstart' in window || (navigator && navigator.maxTouchPoints > 0))
@@ -167,7 +185,10 @@ function CameraController({ controlsRef }) {
       anim.startTarget.copy(controlsRef.current.target)
     }
 
-    const targetView = CAMERA_VIEWS[activePanel]
+    let targetView = CAMERA_VIEWS[activePanel]
+    if (activePanel === 'projects' && isMonitorFocused) {
+      targetView = CAMERA_VIEWS.monitorFocus
+    }
 
     if (targetView) {
       // Nếu trước đó đang ở default view thì lưu lại góc nhìn của người dùng
@@ -193,9 +214,30 @@ function CameraController({ controlsRef }) {
 
     anim.startTime = performance.now()
     anim.isAnimating = true
-  }, [activePanel, camera, controlsRef, size.width, size.height])
+  }, [activePanel, isMonitorFocused, camera, controlsRef, size.width, size.height])
 
-  // Frame Loop: Animation nội suy và Mouse Parallax
+  // Reset smoothly to room overview when user toggles cameraMode back to 'overview'
+  const prevCameraModeRef = useRef(cameraMode)
+  useEffect(() => {
+    if (prevCameraModeRef.current !== cameraMode) {
+      prevCameraModeRef.current = cameraMode
+      if (cameraMode === 'overview' && !activePanel && !tourActive) {
+        const anim = animationRef.current
+        anim.startPosition.copy(camera.position)
+        anim.startZoom = camera.zoom
+        if (controlsRef.current) {
+          anim.startTarget.copy(controlsRef.current.target)
+        }
+        anim.endPosition.copy(CAMERA_VIEWS.default.position)
+        anim.endTarget.copy(CAMERA_VIEWS.default.target)
+        anim.endZoom = calculateResponsiveZoom(CAMERA_VIEWS.default.zoom, size.width, size.height)
+        anim.startTime = performance.now()
+        anim.isAnimating = true
+      }
+    }
+  }, [cameraMode, activePanel, tourActive, camera, controlsRef, size.width, size.height])
+
+  // Frame Loop: Animation nội suy, Guided Tour, Follow Cam và Mouse Parallax
   useFrame((state, delta) => {
     const anim = animationRef.current
 
@@ -224,6 +266,62 @@ function CameraController({ controlsRef }) {
           isParallaxBaseCaptured.current = true
         }
       }
+      return
+    }
+
+    // ── GUIDED TOUR CINEMATIC RAIL ──
+    if (!activePanel && tourActive && controlsRef.current) {
+      const stop = GUIDED_TOUR_STOPS[tourIndex]
+      if (stop && stop.camera) {
+        const factor = 1 - Math.exp(-4.2 * Math.min(delta, 0.05))
+        _tourTargetPos.set(...stop.camera.position)
+        _tourTargetLook.set(...stop.camera.target)
+        const targetZoom = calculateResponsiveZoom(stop.camera.zoom, size.width, size.height)
+
+        if (camera.position.distanceToSquared(_tourTargetPos) > 0.0004) {
+          camera.position.lerp(_tourTargetPos, factor)
+        }
+        if (controlsRef.current.target.distanceToSquared(_tourTargetLook) > 0.0004) {
+          controlsRef.current.target.lerp(_tourTargetLook, factor)
+        }
+        if (Math.abs(camera.zoom - targetZoom) > 0.05) {
+          camera.zoom = THREE.MathUtils.lerp(camera.zoom, targetZoom, factor)
+          camera.updateProjectionMatrix()
+        }
+      }
+      isParallaxBaseCaptured.current = false
+      return
+    }
+
+    // ── EXPLORE MODE: SMOOTH CHARACTER FOLLOW CAMERA (Zero fighting with OrbitControls) ──
+    if (!activePanel && gameMode === 'explore' && cameraMode === 'follow' && controlsRef.current) {
+      if (cameraState.isInteracting || controlsRef.current.state !== -1) {
+        followPausedUntilMoveRef.current = true
+        isParallaxBaseCaptured.current = false
+        return
+      }
+      if (playerState.isMoving) {
+        followPausedUntilMoveRef.current = false
+      }
+      if (followPausedUntilMoveRef.current) {
+        return
+      }
+
+      const timeSinceLastAction = performance.now() - cameraState.lastInteractionTime
+      if (timeSinceLastAction > 650) {
+        _followTarget.set(
+          THREE.MathUtils.clamp(playerState.position.x * 0.72, -2.5, 2.5),
+          0.55,
+          THREE.MathUtils.clamp(playerState.position.z * 0.72, -2.5, 2.5)
+        )
+        if (playerState.isMoving || controlsRef.current.target.distanceToSquared(_followTarget) > 0.0004) {
+          const followFactor = 1 - Math.exp(-5.5 * Math.min(delta, 0.05))
+          _camOffset.copy(camera.position).sub(controlsRef.current.target)
+          controlsRef.current.target.lerp(_followTarget, followFactor)
+          camera.position.copy(controlsRef.current.target).add(_camOffset)
+        }
+      }
+      isParallaxBaseCaptured.current = false
       return
     }
 
@@ -258,9 +356,10 @@ function CameraController({ controlsRef }) {
 
         // Tính mục tiêu trôi vi mô (±0.22 unit trong không gian 3D)
         _parallaxTarget.set(px * 0.22, -py * 0.14, -px * 0.22)
+        if (parallaxOffset.current.distanceToSquared(_parallaxTarget) < 0.000001) return
 
         // Damping theo hàm mũ không phụ thuộc tốc độ khung hình
-        const factor = 1 - Math.exp(-3.0 * delta)
+        const factor = 1 - Math.exp(-3.0 * Math.min(delta, 0.05))
         parallaxOffset.current.lerp(_parallaxTarget, factor)
 
         // Dịch chuyển nhẹ tâm nhìn OrbitControls quanh điểm ngắm hiện tại

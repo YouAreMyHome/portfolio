@@ -1,0 +1,415 @@
+/* ========================================================
+   GameHUD — Cozy 3D Room Exploration & Tour HUD
+   ======================================================== */
+
+.game-explorer-card {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  min-width: 228px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+  contain: layout style;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.game-explorer-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.12);
+}
+
+.game-explorer-card.dark {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+}
+
+.game-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.game-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(99, 102, 241, 0.14);
+  color: #4f46e5;
+}
+
+.game-explorer-card.dark .game-rank-pill {
+  background: rgba(129, 140, 248, 0.2);
+  color: #a5b4fc;
+}
+
+.game-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.game-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.game-xp-bar-wrap {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.game-xp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #38bdf8);
+  transition: width 0.35s ease;
+}
+
+/* --- Top-Center Mode Switcher & Active Quest Pill --- */
+.game-center-stack {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 52;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.game-mode-switcher {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  contain: layout style;
+}
+
+.game-mode-switcher.dark {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+}
+
+.game-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.game-mode-switcher.dark .game-mode-btn {
+  color: #94a3b8;
+}
+
+.game-mode-btn:hover {
+  color: #0f172a;
+}
+
+.game-mode-switcher.dark .game-mode-btn:hover {
+  color: #f8fafc;
+}
+
+.game-mode-btn.active {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(79, 70, 229, 0.35);
+}
+
+.game-story-orbs {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1e293b;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.game-story-orbs.dark {
+  background: rgba(15, 23, 42, 0.94);
+  color: #f1f5f9;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.game-orb-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  background: rgba(148, 163, 184, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  opacity: 0.55;
+}
+
+.game-orb-btn:hover {
+  transform: scale(1.12);
+  opacity: 1;
+}
+
+.game-orb-btn.active {
+  opacity: 1;
+  animation: orb-pulse 1.8s ease-in-out infinite;
+}
+
+.game-orb-btn.collected {
+  opacity: 1;
+}
+
+@keyframes orb-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.game-formula-popover {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.game-formula-go {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: none;
+  background: #f59e0b;
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.game-story-whisper {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 54;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fef3c7;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 92vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Right Quick Action Dock --- */
+.game-action-dock {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  right: 24px;
+  top: 84px;
+  z-index: 51;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-dock-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.game-action-dock.dark .game-dock-btn {
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.game-dock-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+}
+
+.game-dock-btn.active {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.game-dock-key {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  padding: 1px 4px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 800;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+.game-controls-legend {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  left: 24px;
+  bottom: 70px;
+  z-index: 48;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #334155;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.game-controls-legend.dark {
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.game-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(148, 163, 184, 0.25);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+@media (max-width: 900px) {
+  .game-explorer-card {
+    top: max(12px, env(safe-area-inset-top, 12px));
+    left: 12px;
+    min-width: 162px;
+    padding: 8px 10px;
+  }
+
+  .game-center-stack {
+    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 68px);
+  }
+
+  .game-mode-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+
+  .game-action-dock {
+    right: 12px;
+    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 68px);
+  }
+
+  .game-controls-legend {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .game-explorer-card {
+    min-width: 146px;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+
+  .game-card-title {
+    font-size: 13px;
+  }
+
+  .game-stats-row {
+    font-size: 10.5px;
+    gap: 6px;
+  }
+
+  .game-story-whisper {
+    bottom: 128px;
+    font-size: 11.5px;
+  }
+}

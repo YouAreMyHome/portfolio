@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Trophy, X, Medal, Gamepad2, Flame, RotateCcw } from 'lucide-react'
+import { Trophy, X, Medal, Gamepad2, Flame, Timer } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import dataService from '../../services/dataService'
 import { useSounds } from '../../utils/useSounds'
@@ -10,9 +11,19 @@ const GAMES = [
   { id: 'tetris', name: 'Tetris' },
   { id: 'pong', name: 'Pong' },
   { id: 'dino', name: 'Dino Run' },
+  { id: 'speedrun', name: 'Speedrun' },
 ]
 
+function formatRunMs(ms) {
+  const totalSec = Math.max(0, Number(ms) || 0) / 1000
+  const mins = Math.floor(totalSec / 60)
+  const secs = Math.floor(totalSec % 60)
+  const cs = Math.floor((totalSec * 100) % 100)
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(cs).padStart(2, '0')}`
+}
+
 export default function LeaderboardOverlay() {
+  const { t } = useTranslation()
   const showLeaderboard = useStore((state) => state.showLeaderboard)
   const closeLeaderboard = useStore((state) => state.closeLeaderboard)
   const activeLeaderboardGame = useStore((state) => state.activeLeaderboardGame)
@@ -33,7 +44,12 @@ export default function LeaderboardOverlay() {
     let active = true
     setLoading(true)
 
-    dataService.getGameLeaderboard(currentGame).then((data) => {
+    const loader =
+      currentGame === 'speedrun'
+        ? dataService.getSpeedrunLeaderboard()
+        : dataService.getGameLeaderboard(currentGame)
+
+    loader.then((data) => {
       if (active) {
         setScores(data || [])
         setLoading(false)
@@ -49,7 +65,10 @@ export default function LeaderboardOverlay() {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm font-sans">
+      <div
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80"
+        style={{ fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif" }}
+      >
         <motion.div
           initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -92,14 +111,14 @@ export default function LeaderboardOverlay() {
                   playClick()
                   setCurrentGame(g.id)
                 }}
-                className={`flex-1 py-2 px-3 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-2 px-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1 ${
                   currentGame === g.id
                     ? 'bg-purple-600 text-white shadow-lg shadow-purple-600/30'
                     : 'bg-slate-800/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                 }`}
               >
-                <Gamepad2 size={14} />
-                <span>{g.name}</span>
+                {g.id === 'speedrun' ? <Timer size={13} /> : <Gamepad2 size={13} />}
+                <span>{g.id === 'speedrun' ? t('game.speedrun.tab_label') : g.name}</span>
               </button>
             ))}
           </div>
@@ -156,7 +175,9 @@ export default function LeaderboardOverlay() {
 
                       <div className="flex items-center gap-2">
                         <span className="text-base font-black tracking-wider text-right font-mono">
-                          {item.score?.toLocaleString()}
+                          {currentGame === 'speedrun'
+                            ? formatRunMs(item.duration_ms)
+                            : item.score?.toLocaleString()}
                         </span>
                         {isTop1 && <Flame size={16} className="text-amber-400 animate-bounce" />}
                       </div>

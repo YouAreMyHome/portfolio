@@ -51,17 +51,23 @@ export default function OSWindow({
     if (!isDragging) return
 
     const handleMouseMove = (e) => {
+      const parent = windowRef.current?.parentElement
+      const maxX = parent ? Math.max(0, parent.clientWidth - 100) : 2000
+      const maxY = parent ? Math.max(0, parent.clientHeight - 60) : 2000
       onDrag(id, {
-        x: Math.max(0, e.clientX - dragOffset.x),
-        y: Math.max(0, e.clientY - dragOffset.y),
+        x: Math.min(maxX, Math.max(0, e.clientX - dragOffset.x)),
+        y: Math.min(maxY, Math.max(0, e.clientY - dragOffset.y)),
       })
     }
 
     const handleTouchMove = (e) => {
       const touch = e.touches[0]
+      const parent = windowRef.current?.parentElement
+      const maxX = parent ? Math.max(0, parent.clientWidth - 100) : 2000
+      const maxY = parent ? Math.max(0, parent.clientHeight - 60) : 2000
       onDrag(id, {
-        x: Math.max(0, touch.clientX - dragOffset.x),
-        y: Math.max(0, touch.clientY - dragOffset.y),
+        x: Math.min(maxX, Math.max(0, touch.clientX - dragOffset.x)),
+        y: Math.min(maxY, Math.max(0, touch.clientY - dragOffset.y)),
       })
     }
 

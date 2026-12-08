@@ -28,6 +28,8 @@ function InteractiveObject({
   const velocityY = useRef(0)
   const setHoveredObject = useStore((state) => state.setHoveredObject)
   const setActivePanel = useStore((state) => state.setActivePanel)
+  const discoverLandmark = useStore((state) => state.discoverLandmark)
+  const isNearPlayer = useStore((state) => state.gameMode === 'explore' && state.nearestLandmarkId === name)
   const isPanelActive = useStore((state) => state.activePanel !== null)
 
   // Vô hiệu hóa tất cả khi có bất kỳ panel nào đang active
@@ -50,13 +52,19 @@ function InteractiveObject({
     }
   }, [isDisabled, hovered, setHoveredObject])
 
+  // Trigger spring motion when hover or player proximity changes
+  useEffect(() => {
+    isMoving.current = true
+  }, [isNearPlayer])
+
   // Damped Spring Physics (Vật lý Lò xo Giảm chấn nảy nhẹ đàn hồi chuẩn Awwwards)
   useFrame((_, delta) => {
     if (!groupRef.current || !isMoving.current) return
 
     // Giới hạn delta an toàn để tránh nảy văng khi tab bị lag
     const dt = Math.min(delta, 0.05)
-    const targetY = hovered && !isDisabled ? baseY.current + hoverLift : baseY.current
+    const activeLift = hovered ? hoverLift : isNearPlayer ? hoverLift * 0.45 : 0
+    const targetY = !isDisabled ? baseY.current + activeLift : baseY.current
     const displacement = targetY - groupRef.current.position.y
 
     // Hệ số vật lý đàn hồi
@@ -116,6 +124,10 @@ function InteractiveObject({
     const dx = Math.abs(e.clientX - pointerDownPos.current.x)
     const dy = Math.abs(e.clientY - pointerDownPos.current.y)
     if (dx > 6 || dy > 6 || cameraState.isInteracting) return
+
+    if (name) {
+      discoverLandmark(name)
+    }
 
     if (onClick) {
       onClick()
