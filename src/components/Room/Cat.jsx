@@ -37,6 +37,33 @@ const PIXEL_CAT_COLORS = {
   closedEye: '#1F2937'  // Màu mắt nhắm
 }
 
+const CAT_PALETTES = {
+  tuxedo: {
+    fur: PIXEL_CAT_COLORS.furDark,
+    white: PIXEL_CAT_COLORS.white,
+    nose: PIXEL_CAT_COLORS.nose,
+    innerEar: PIXEL_CAT_COLORS.innerEar,
+  },
+  ginger: {
+    fur: '#d97706',
+    white: '#fef3c7',
+    nose: '#fb7185',
+    innerEar: '#fed7aa',
+  },
+  calico: {
+    fur: '#78350f',
+    white: '#fff7ed',
+    nose: '#f472b6',
+    innerEar: '#fde68a',
+  },
+  snow: {
+    fur: '#cbd5e1',
+    white: '#ffffff',
+    nose: '#f472b6',
+    innerEar: '#fbcfe8',
+  },
+}
+
 // Component Zzz bubble khi mèo ngủ
 function ZzzBubble({ delay = 0, basePosition = [0, 0, 0] }) {
   const ref = useRef()
@@ -102,6 +129,7 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
   const characterAction = useStore((state) => state.characterAction)
   const hoveredObject = useStore((state) => state.hoveredObject)
   const catPetTotal = useStore((state) => state.catPetTotal)
+  const catTheme = useStore((state) => state.catTheme)
   const { playSound } = useSounds()
 
   const prevPetTotalRef = useRef(catPetTotal)
@@ -128,6 +156,14 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
     eye: new THREE.MeshBasicMaterial({ color: PIXEL_CAT_COLORS.closedEye }),
     happyEye: new THREE.MeshBasicMaterial({ color: '#f43f5e' }),
   }), [])
+
+  useEffect(() => {
+    const pal = CAT_PALETTES[catTheme] || CAT_PALETTES.tuxedo
+    materials.fur.color.set(pal.fur)
+    materials.white.color.set(pal.white)
+    materials.nose.color.set(pal.nose)
+    materials.innerEar.color.set(pal.innerEar)
+  }, [catTheme, materials])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)

@@ -708,12 +708,22 @@ const hairpinLegGeo = new THREE.CylinderGeometry(0.009, 0.007, 0.74, 8)
 const hairpinCrossGeo = new THREE.BoxGeometry(0.007, 0.007, 0.062)
 const hairpinMat = new THREE.MeshStandardMaterial({ color: '#0f172a', metalness: 0.88, roughness: 0.14 })
 
+const DESK_LED_HEX = {
+  indigo: '#818cf8',
+  cyan: '#22d3ee',
+  amber: '#f59e0b',
+  rose: '#fb7185',
+  emerald: '#34d399',
+}
+
 function DeskSetup({ onProjectClick }) {
   const deskLampOn = useStore((state) => state.deskLampOn)
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
   const activePanel = useStore((state) => state.activePanel)
   const closePanel = useStore((state) => state.closePanel)
   const activeProjectIndex = useStore((state) => state.activeProjectIndex)
+  const deskLedTheme = useStore((state) => state.deskLedTheme)
+  const ledHex = DESK_LED_HEX[deskLedTheme] || DESK_LED_HEX.indigo
   const [projectList, setProjectList] = useState(defaultProjects)
 
   useEffect(() => {
@@ -725,7 +735,7 @@ function DeskSetup({ onProjectClick }) {
           setProjectList(data)
         }
       })
-      .catch(() => {})
+      .catch(() => { })
     return () => {
       isMounted = false
     }
@@ -767,7 +777,7 @@ function DeskSetup({ onProjectClick }) {
         {/* RGB front strip */}
         <mesh position={[0.119, 0.07, 0]}>
           <planeGeometry args={[0.42, 0.016]} />
-          <meshBasicMaterial color="#818cf8" transparent opacity={0.92} />
+          <meshBasicMaterial color={ledHex} transparent opacity={0.92} toneMapped={false} />
         </mesh>
 
         {/* Ventilation slots top */}
@@ -785,13 +795,13 @@ function DeskSetup({ onProjectClick }) {
         </mesh>
         <mesh position={[0.119, 0.46, 0.15]}>
           <ringGeometry args={[0.013, 0.016, 12]} />
-          <meshBasicMaterial color="#818cf8" transparent opacity={0.7} />
+          <meshBasicMaterial color={ledHex} transparent opacity={0.78} toneMapped={false} />
         </mesh>
 
         {/* Logo khắc trên kính */}
         <mesh position={[-0.118, 0.28, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <planeGeometry args={[0.038, 0.038]} />
-          <meshBasicMaterial color="#6366f1" transparent opacity={0.55} />
+          <meshBasicMaterial color={ledHex} transparent opacity={0.65} toneMapped={false} />
         </mesh>
 
         {/* Rubber feet */}
@@ -839,6 +849,11 @@ function DeskSetup({ onProjectClick }) {
         <mesh position={[0, -0.003, 0.548]}>
           <boxGeometry args={[2.27, 0.044, 0.005]} />
           <meshStandardMaterial color="#0f0804" roughness={0.35} />
+        </mesh>
+        {/* Rear under-desk RGB LED strip */}
+        <mesh position={[0, -0.015, -0.53]}>
+          <boxGeometry args={[2.16, 0.014, 0.01]} />
+          <meshBasicMaterial color={ledHex} toneMapped={false} />
         </mesh>
         {/* Cable channel sau */}
         <mesh position={[0.1, 0.008, -0.505]}>

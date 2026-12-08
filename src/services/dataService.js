@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabaseClient'
+import { eventBus, APP_EVENTS } from '../utils/eventBus'
 import {
   personalInfo as defaultPersonalInfo,
   aboutMe as defaultAboutMe,
@@ -19,6 +20,7 @@ const STORAGE_KEYS = {
   VISITOR_NAME: 'pixel_room_visitor_name',
   ROOM_STATS: 'portfolio_local_room_stats',
   SPEEDRUNS: 'portfolio_local_speedruns',
+  COMMUNITY_PHOTOS: 'portfolio_local_community_photos',
 }
 
 export function getOrCreateVisitorId() {
@@ -568,6 +570,9 @@ export const dataService = {
             avatarFlannel: row.avatar_flannel || 'navy',
             avatarAccessory: row.avatar_accessory || 'none',
             rugTheme: row.rug_theme || 'terracotta',
+            wallTheme: row.room_theme?.wallTheme || 'cream',
+            deskLedTheme: row.room_theme?.deskLedTheme || 'indigo',
+            catTheme: row.room_theme?.catTheme || 'tuxedo',
             bestSpeedrunMs: typeof row.best_speedrun_ms === 'number' ? row.best_speedrun_ms : null,
             updatedAt: row.updated_at,
           }
@@ -600,6 +605,11 @@ export const dataService = {
           avatar_flannel: profile.avatarFlannel || 'navy',
           avatar_accessory: profile.avatarAccessory || 'none',
           rug_theme: profile.rugTheme || 'terracotta',
+          room_theme: {
+            wallTheme: profile.wallTheme || 'cream',
+            deskLedTheme: profile.deskLedTheme || 'indigo',
+            catTheme: profile.catTheme || 'tuxedo',
+          },
           best_speedrun_ms: typeof profile.bestSpeedrunMs === 'number' ? profile.bestSpeedrunMs : null,
           updated_at: new Date().toISOString(),
         }
@@ -608,6 +618,16 @@ export const dataService = {
           .upsert(payload, { onConflict: 'visitor_id' })
         if (!error) {
           return { ok: true, mode: 'live' }
+        }
+        // Retry without room_theme if DB has not run v3.3 migration yet
+        if (String(error.message || '').includes('room_theme')) {
+          const { room_theme: _omitted, ...legacyPayload } = payload
+          const retry = await supabase
+            .from('explorer_profiles')
+            .upsert(legacyPayload, { onConflict: 'visitor_id' })
+          if (!retry.error) {
+            return { ok: true, mode: 'live' }
+          }
         }
       } catch (e) {
         console.warn('Supabase syncCloudProfile error:', e)
@@ -902,6 +922,94 @@ export const dataService = {
         error: e?.message || 'Connection failed',
       }
     }
+  },
+
+  // ==========================================
+  // 12. COMMUNITY CLOUD PHOTO WALL (v3.3)
+  // ==========================================
+  async getCommunityPhotos(limit = 12) {
+    const localList = getStored(STORAGE_KEYS.COMMUNITY_PHOTOS, [])
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('community_photos')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(limit)
+
+        if (!error && Array.isArray(data)) {
+          const seen = new Set(data.map((d) => d.image_url))
+          return [...data, ...localList.filter((item) => !seen.has(item.image_url))].slice(0, limit)
+        }
+      } catch (e) {
+        console.warn('Supabase getCommunityPhotos error:', e)
+      }
+    }
+    return localList.slice(0, limit)
+  },
+
+  async uploadPhotoToCloudinary(dataUrl) {
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET
+    if (!cloudName || !uploadPreset || !dataUrl) {
+      return { url: dataUrl, storage: 'local' }
+    }
+
+    try {
+      const blobRes = await fetch(dataUrl)
+      const blob = await blobRes.blob()
+      const formData = new FormData()
+      formData.append('file', blob)
+      formData.append('upload_preset', uploadPreset)
+      formData.append('folder', 'pixel-room-community')
+
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData,
+      })
+      if (res.ok) {
+        const json = await res.json()
+        if (json?.secure_url) {
+          return { url: json.secure_url, storage: 'cloudinary' }
+        }
+      }
+    } catch (e) {
+      console.warn('Cloudinary upload fallback to local:', e)
+    }
+    return { url: dataUrl, storage: 'local' }
+  },
+
+  async publishCommunityPhoto({ imageDataUrl, authorName, filterId = 'original', caption = '' }) {
+    if (!imageDataUrl) return { ok: false, storage: 'local', entry: null }
+    const uploadRes = await this.uploadPhotoToCloudinary(imageDataUrl)
+    const entry = {
+      visitor_id: getOrCreateVisitorId(),
+      author_name: (authorName || getVisitorName()).trim().slice(0, 24) || 'Explorer',
+      image_url: uploadRes.url,
+      filter_id: filterId,
+      caption: String(caption || '').trim().slice(0, 120),
+      created_at: new Date().toISOString(),
+    }
+
+    if (uploadRes.storage === 'cloudinary' && isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('community_photos')
+          .insert([entry])
+          .select()
+        if (!error && data && data[0]) {
+          entry.id = data[0].id
+        }
+      } catch (e) {
+        console.warn('Supabase publishCommunityPhoto error:', e)
+      }
+    }
+
+    const current = getStored(STORAGE_KEYS.COMMUNITY_PHOTOS, [])
+    const updated = [{ ...entry, id: entry.id || `photo_${Date.now()}` }, ...current].slice(0, 8)
+    setStored(STORAGE_KEYS.COMMUNITY_PHOTOS, updated)
+    eventBus.emit(APP_EVENTS.COMMUNITY_PHOTOS_UPDATED, updated[0])
+    return { ok: true, storage: uploadRes.storage, entry: updated[0] }
   },
 }
 

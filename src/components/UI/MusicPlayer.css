@@ -124,6 +124,13 @@
   border-color: rgba(239, 68, 68, 0.35);
 }
 
+.p-head-btn.radio-active {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+}
+
 /* ========================================================
    3. TURNTABLE DECK & VINYL RECORD
    ======================================================== */

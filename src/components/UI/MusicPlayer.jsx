@@ -16,10 +16,12 @@ import {
   X,
   Disc,
   Sparkles,
+  Radio,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { playlist } from '../../data/playlist'
+import { eventBus, APP_EVENTS } from '../../utils/eventBus'
 import './MusicPlayer.css'
 
 /**
@@ -38,6 +40,8 @@ function MusicPlayer() {
   const setRecordPlaying = useStore((state) => state.setRecordPlaying)
   const activePanel = useStore((state) => state.activePanel)
   const showKanbanBoard = useStore((state) => state.showKanbanBoard)
+  const radioSyncEnabled = useStore((state) => state.radioSyncEnabled)
+  const toggleRadioSync = useStore((state) => state.toggleRadioSync)
 
   const [currentTrack, setCurrentTrack] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -51,12 +55,28 @@ function MusicPlayer() {
   const [isMinimized, setIsMinimized] = useState(false)
   const [isScrubbing, setIsScrubbing] = useState(false)
   const [hoverSeekPercent, setHoverSeekPercent] = useState(null)
+  const [syncedFromName, setSyncedFromName] = useState(null)
 
   const audioRef = useRef(null)
   const progressBarRef = useRef(null)
+  const isApplyingRemoteSyncRef = useRef(false)
+  const pendingRemoteSeekRef = useRef(null)
   const { t } = useTranslation()
 
   const track = playlist[currentTrack] || playlist[0]
+
+  const broadcastRadio = useCallback((nextTrackIdx, nextTime, nextPlaying) => {
+    if (!useStore.getState().radioSyncEnabled || isApplyingRemoteSyncRef.current) return
+    import('../../services/realtimeService')
+      .then(({ realtimeService }) => {
+        realtimeService.broadcastRadioState({
+          trackIndex: nextTrackIdx,
+          currentTime: nextTime,
+          isPlaying: nextPlaying,
+        })
+      })
+      .catch(() => {})
+  }, [])
 
   // Đồng bộ trạng thái chơi nhạc vào Zustand store để xoay đĩa than trong phòng 3D
   useEffect(() => {
@@ -73,34 +93,43 @@ function MusicPlayer() {
   // Cập nhật thời lượng file âm thanh
   const handleLoadedMetadata = useCallback(() => {
     if (audioRef.current) {
-      setDuration(audioRef.current.duration)
+      const dur = audioRef.current.duration
+      setDuration(dur)
+      if (pendingRemoteSeekRef.current !== null) {
+        const clamped = Math.max(0, Math.min(pendingRemoteSeekRef.current, dur || pendingRemoteSeekRef.current))
+        audioRef.current.currentTime = clamped
+        setCurrentTime(clamped)
+        pendingRemoteSeekRef.current = null
+      }
     }
   }, [])
 
   // Chuyển bài tiếp theo
   const nextTrack = useCallback(() => {
+    let nextIdx
     if (isShuffle && playlist.length > 1) {
-      let randIdx
       do {
-        randIdx = Math.floor(Math.random() * playlist.length)
-      } while (randIdx === currentTrack)
-      setCurrentTrack(randIdx)
+        nextIdx = Math.floor(Math.random() * playlist.length)
+      } while (nextIdx === currentTrack)
     } else {
-      const nextIdx = currentTrack < playlist.length - 1 ? currentTrack + 1 : 0
-      setCurrentTrack(nextIdx)
+      nextIdx = currentTrack < playlist.length - 1 ? currentTrack + 1 : 0
     }
-  }, [currentTrack, isShuffle])
+    setCurrentTrack(nextIdx)
+    broadcastRadio(nextIdx, 0, isPlaying)
+  }, [currentTrack, isShuffle, isPlaying, broadcastRadio])
 
   // Chuyển bài trước đó
   const prevTrack = useCallback(() => {
     if (currentTime > 3 && audioRef.current) {
       audioRef.current.currentTime = 0
       setCurrentTime(0)
+      broadcastRadio(currentTrack, 0, isPlaying)
     } else {
       const prevIdx = currentTrack > 0 ? currentTrack - 1 : playlist.length - 1
       setCurrentTrack(prevIdx)
+      broadcastRadio(prevIdx, 0, isPlaying)
     }
-  }, [currentTrack, currentTime])
+  }, [currentTrack, currentTime, isPlaying, broadcastRadio])
 
   // Xử lý khi hết bài hát
   const handleEnded = useCallback(() => {
@@ -123,10 +152,12 @@ function MusicPlayer() {
     if (!audioRef.current) return
     if (audioRef.current.paused) {
       audioRef.current.play().catch((err) => console.warn('Audio playback prevented:', err))
+      broadcastRadio(currentTrack, audioRef.current.currentTime || 0, true)
     } else {
       audioRef.current.pause()
+      broadcastRadio(currentTrack, audioRef.current.currentTime || 0, false)
     }
-  }, [])
+  }, [currentTrack, broadcastRadio])
 
   // Toggle Shuffle
   const toggleShuffle = useCallback(() => {
@@ -143,10 +174,14 @@ function MusicPlayer() {
   }, [])
 
   // Chọn bài cụ thể từ queue
-  const selectTrack = useCallback((index) => {
-    setCurrentTrack(index)
-    setIsPlaying(true)
-  }, [])
+  const selectTrack = useCallback(
+    (index) => {
+      setCurrentTrack(index)
+      setIsPlaying(true)
+      broadcastRadio(index, 0, true)
+    },
+    [broadcastRadio]
+  )
 
   // Tính toán thời gian seek từ vị trí chuột/chạm
   const getSeekTimeFromEvent = useCallback(
@@ -183,8 +218,9 @@ function MusicPlayer() {
     if (isScrubbing && audioRef.current) {
       audioRef.current.currentTime = currentTime
       setIsScrubbing(false)
+      broadcastRadio(currentTrack, currentTime, isPlaying)
     }
-  }, [isScrubbing, currentTime])
+  }, [isScrubbing, currentTime, currentTrack, isPlaying, broadcastRadio])
 
   useEffect(() => {
     if (isScrubbing) {
@@ -247,11 +283,63 @@ function MusicPlayer() {
   // Tự động phát khi đổi bài nếu đang ở trạng thái playing
   useEffect(() => {
     if (audioRef.current && isPlaying) {
-      setCurrentTime(0)
-      setDuration(0)
+      if (pendingRemoteSeekRef.current === null) {
+        setCurrentTime(0)
+        setDuration(0)
+      }
       audioRef.current.play().catch(() => {})
     }
   }, [currentTrack, isPlaying])
+
+  // Subscribe to Shared Lofi Listening Party (Sync Radio)
+  useEffect(() => {
+    if (!radioSyncEnabled) return
+    let clearTimer = null
+    let flagTimer = null
+
+    const unsub = eventBus.on(APP_EVENTS.RADIO_SYNC, (payload) => {
+      if (!payload || typeof payload.trackIndex !== 'number') return
+      const safeIdx = Math.max(0, Math.min(playlist.length - 1, payload.trackIndex))
+      const elapsedSec = payload.isPlaying && payload.sentAt ? (Date.now() - payload.sentAt) / 1000 : 0
+      const targetTime = Math.max(0, (Number(payload.currentTime) || 0) + elapsedSec)
+
+      isApplyingRemoteSyncRef.current = true
+      if (safeIdx !== currentTrack) {
+        pendingRemoteSeekRef.current = targetTime
+        setCurrentTrack(safeIdx)
+      } else if (audioRef.current) {
+        if (Math.abs((audioRef.current.currentTime || 0) - targetTime) > 1.8) {
+          audioRef.current.currentTime = targetTime
+          setCurrentTime(targetTime)
+        }
+      }
+
+      if (payload.isPlaying) {
+        setIsPlaying(true)
+        audioRef.current?.play().catch(() => {})
+      } else {
+        setIsPlaying(false)
+        audioRef.current?.pause()
+      }
+
+      if (payload.name) {
+        setSyncedFromName(payload.name)
+        clearTimeout(clearTimer)
+        clearTimer = setTimeout(() => setSyncedFromName(null), 2800)
+      }
+
+      clearTimeout(flagTimer)
+      flagTimer = setTimeout(() => {
+        isApplyingRemoteSyncRef.current = false
+      }, 250)
+    })
+
+    return () => {
+      unsub()
+      clearTimeout(clearTimer)
+      clearTimeout(flagTimer)
+    }
+  }, [radioSyncEnabled, currentTrack])
 
   // Tự động thu nhỏ khi mở panel khác
   useEffect(() => {
@@ -401,9 +489,34 @@ function MusicPlayer() {
         <div className="player-header">
           <div className="player-badge">
             <Sparkles size={12} className="text-amber-400" />
-            <span>LO-FI VINYL STATION</span>
+            <span>
+              {syncedFromName
+                ? t('music.radio_synced_with', { name: syncedFromName })
+                : 'LO-FI VINYL STATION'}
+            </span>
           </div>
           <div className="player-header-actions">
+            <button
+              className={`p-head-btn ${radioSyncEnabled ? 'radio-active' : ''}`}
+              onClick={() => {
+                const nextEnabled = !radioSyncEnabled
+                toggleRadioSync()
+                if (nextEnabled) {
+                  import('../../services/realtimeService')
+                    .then(({ realtimeService }) => {
+                      realtimeService.broadcastRadioState({
+                        trackIndex: currentTrack,
+                        currentTime: audioRef.current?.currentTime || currentTime,
+                        isPlaying,
+                      })
+                    })
+                    .catch(() => {})
+                }
+              }}
+              title={radioSyncEnabled ? t('music.radio_sync_on') : t('music.radio_sync_off')}
+            >
+              <Radio size={14} />
+            </button>
             <button
               className="p-head-btn"
               onClick={() => setIsMinimized(true)}

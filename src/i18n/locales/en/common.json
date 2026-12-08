@@ -89,6 +89,9 @@
   },
   "music": {
     "open": "Open Music Player",
+    "radio_sync_on": "Leave Sync Radio party",
+    "radio_sync_off": "Join Sync Radio party",
+    "radio_synced_with": "SYNCED WITH {{name}}",
     "minimize": "Minimize player",
     "close": "Close player",
     "queue": "Playlist Queue",
@@ -112,7 +115,15 @@
     "col_done": "COMPLETED"
   },
   "clock": {
-    "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+    "days": [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ]
   },
   "polaroid": {
     "close": "Close (Esc)",
@@ -467,6 +478,10 @@
       "trophy_collector": {
         "title": "Arcade Trophy Hunter",
         "desc": "Hit a high-score milestone on the 3D TV to spawn a trophy on the oak cabinet."
+      },
+      "coop_spark": {
+        "title": "Co-op Spark",
+        "desc": "Stand close to another visitor and exchange friendly emotes."
       }
     },
     "toast": {
@@ -546,73 +561,113 @@
         "terracotta": "Terracotta",
         "matcha": "Matcha",
         "indigo": "Midnight"
-      }
     },
-    "tactile": {
-      "keepsake_whisper": "Found a Golden Retro Cassette tucked in the top drawer (+30 XP)!",
-      "plant_bloom_whisper": "Fresh mist made the Monstera burst into tiny blossoms!"
+    "wall": "Room Wall Paint",
+    "walls": {
+      "cream": "Warm Cream",
+      "sage": "Soft Sage",
+      "midnight": "Midnight",
+      "sakura": "Sakura"
     },
-    "cipher": {
-      "unlocked_whisper": "Holo Blueprint Protocol & Secret Blueprint Polaroid Unlocked!",
-      "toast_title": "Protocol NOVA42 Unlocked",
-      "toast_sub": "Holo Blueprint + Secret Polaroid Story",
-      "locked_hint": "Find 3 room fragments (Pinboard, Top Drawer, Floor Runes [Q]) & run in Terminal"
+    "desk_led": "Desk & PC LED Glow",
+    "leds": {
+      "indigo": "Indigo",
+      "cyan": "Cyber Cyan",
+      "amber": "Amber",
+      "rose": "Neon Rose",
+      "emerald": "Emerald"
     },
-    "trophies": {
-      "section_title": "3D Arcade Trophies",
-      "unlocked_sub": "New 3D trophy displayed on the oak cabinet!",
-      "spawned_whisper": "A gleaming 3D Arcade Trophy materialized atop the oak cabinet!",
-      "snake": "Emerald Serpent Trophy",
-      "pong": "Neon Paddle Trophy",
-      "dino": "Cyber Dino Trophy",
-      "tetris": "Tetromino Crystal Trophy"
+    "cat_coat": "Companion Cat Coat",
+    "cats": {
+      "tuxedo": "Tuxedo",
+      "ginger": "Ginger",
+      "calico": "Mocha",
+      "snow": "Snow"
     },
-    "photo": {
-      "capturing": "Capturing studio frame...",
-      "retake": "Retake",
-      "download": "Download Polaroid",
-      "filters_label": "Film Filter",
-      "poses_label": "Quick Pose",
-      "filters": {
-        "original": "Original",
-        "kodak": "Kodak Warm",
-        "midnight": "Midnight Film",
-        "cyber": "Cyber Neon",
-        "mono": "Mono"
-      },
-      "poses": {
-        "none": "Standing",
-        "sit_chair": "Chair",
-        "sit_bed": "Bed",
-        "pet_cat": "Pet Cat"
-      }
+    "share_room": "Share Room Link",
+    "share_copied": "Room Link Copied!"
+  },
+  "tactile": {
+    "keepsake_whisper": "Found a Golden Retro Cassette tucked in the top drawer (+30 XP)!",
+    "plant_bloom_whisper": "Fresh mist made the Monstera burst into tiny blossoms!"
+  },
+  "cipher": {
+    "unlocked_whisper": "Holo Blueprint Protocol & Secret Blueprint Polaroid Unlocked!",
+    "toast_title": "Protocol NOVA42 Unlocked",
+    "toast_sub": "Holo Blueprint + Secret Polaroid Story",
+    "locked_hint": "Find 3 room fragments (Pinboard, Top Drawer, Floor Runes [Q]) & run in Terminal"
+  },
+  "trophies": {
+    "section_title": "3D Arcade Trophies",
+    "unlocked_sub": "New 3D trophy displayed on the oak cabinet!",
+    "spawned_whisper": "A gleaming 3D Arcade Trophy materialized atop the oak cabinet!",
+    "snake": "Emerald Serpent Trophy",
+    "pong": "Neon Paddle Trophy",
+    "dino": "Cyber Dino Trophy",
+    "tetris": "Tetromino Crystal Trophy"
+  },
+  "photo": {
+    "capturing": "Capturing studio frame...",
+    "retake": "Retake",
+    "download": "Download Polaroid",
+    "publish_wall": "Publish to Wall",
+    "publishing": "Publishing...",
+    "published_cloud": "Published to Cloud!",
+    "published_local": "Pinned to Wall!",
+    "filters_label": "Film Filter",
+    "poses_label": "Quick Pose",
+    "filters": {
+      "original": "Original",
+      "kodak": "Kodak Warm",
+      "midnight": "Midnight Film",
+      "cyber": "Cyber Neon",
+      "mono": "Mono"
     },
-    "social": {
-      "live": "Live",
-      "local": "Offline / Local",
-      "connecting": "Connecting...",
-      "panel_title": "Supabase Cloud & Social Room",
-      "cloud_connected": "Live (.env)",
-      "cloud_offline": "Local Mode",
-      "cloud_env_hint": "Add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY to .env (and run supabase/schema_v3.sql) for Live Multiplayer & Cloud Sync.",
-      "name_placeholder": "Display name...",
-      "sync_now": "Cloud Sync",
-      "synced": "Synced",
-      "sync_id_label": "Sync ID",
-      "copy_id": "Copy",
-      "stats_visits": "Visits",
-      "stats_pets": "Cat Pets",
-      "stats_ciphers": "Ciphers",
-      "open_leaderboard": "Leaderboard"
-    },
-    "speedrun": {
-      "start_btn": "8-Relic Run",
-      "cancel": "Cancel Speedrun",
-      "best_label": "Personal Best",
-      "started_whisper": "Speedrun started! Collect all 8 hidden 3D relics as fast as you can!",
-      "finished_title": "Speedrun Complete!",
-      "finished_sub": "Your time has been recorded on the Leaderboard.",
-      "tab_label": "Speedrun"
+    "poses": {
+      "none": "Standing",
+      "sit_chair": "Chair",
+      "sit_bed": "Bed",
+      "pet_cat": "Pet Cat"
     }
+  },
+  "social": {
+    "live": "Live",
+    "local": "Offline / Local",
+    "visiting_banner": "Visiting {{name}}'s Room",
+    "return_own_room": "Return to My Room",
+    "connecting": "Connecting...",
+    "panel_title": "Supabase Cloud & Social Room",
+    "cloud_connected": "Live (.env)",
+    "cloud_offline": "Local Mode",
+    "cloud_env_hint": "Add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY to .env (and run supabase/schema_v3.sql) for Live Multiplayer & Cloud Sync.",
+    "name_placeholder": "Display name...",
+    "sync_now": "Cloud Sync",
+    "synced": "Synced",
+    "sync_id_label": "Sync ID",
+    "copy_id": "Copy",
+    "stats_visits": "Visits",
+    "stats_pets": "Cat Pets",
+    "stats_ciphers": "Ciphers",
+    "open_leaderboard": "Leaderboard",
+    "coop_spark_title": "Co-op Spark!",
+    "coop_spark_sub": "You and a nearby visitor synced emotes.",
+    "coop_spark_whisper": "Nice! You triggered a Co-op Spark with another visitor!",
+    "coop_hint": "Stand near another guest and send 👋 ❤️ ✨ together for a Co-op Spark (+40 XP)!",
+    "visitor_xp": "XP",
+    "visitor_relics": "Relics",
+    "visitor_speedrun": "Best Run",
+    "visitor_greet": "Wave 👋",
+    "visitor_walk_to": "Walk Closer",
+    "online_peers": "In Room Now"
+  },
+  "speedrun": {
+    "start_btn": "8-Relic Run",
+    "cancel": "Cancel Speedrun",
+    "best_label": "Personal Best",
+    "started_whisper": "Speedrun started! Collect all 8 hidden 3D relics as fast as you can!",
+    "finished_title": "Speedrun Complete!",
+    "finished_sub": "Your time has been recorded on the Leaderboard.",
+    "tab_label": "Speedrun"
   }
+}
 }

@@ -89,6 +89,7 @@ export const createExplorationSlice = (set, get) => {
     checkAch('tour_graduate', state.tourCompleted === true)
     checkAch('code_breaker', state.holoBlueprintUnlocked === true)
     checkAch('trophy_collector', state.unlockedTrophies.length >= 1)
+    checkAch('coop_spark', state.coopSparksCount >= 1)
     checkAch(
       'pixel_legend',
       discoveredIds.length >= ROOM_LANDMARKS.length &&
@@ -192,6 +193,15 @@ export const createExplorationSlice = (set, get) => {
     speedrunStartTime: 0,
     lastSpeedrunMs: null,
     bestSpeedrunMs: null,
+    coopSparksCount: 0,
+    radioSyncEnabled: false,
+
+    // v3.3 Creative Room Studio & Shareable Visit Room
+    wallTheme: 'cream', // 'cream' | 'sage' | 'midnight' | 'sakura'
+    deskLedTheme: 'indigo', // 'indigo' | 'cyan' | 'amber' | 'rose' | 'emerald'
+    catTheme: 'tuxedo', // 'tuxedo' | 'ginger' | 'calico' | 'snow'
+    visitingRoom: null,
+    _ownRoomSnapshot: null,
 
     setGameMode: (mode) => {
       emitSound('click')
@@ -664,6 +674,74 @@ export const createExplorationSlice = (set, get) => {
       set({ rugTheme })
     },
 
+    setWallTheme: (wallTheme) => {
+      emitSound('click')
+      set({ wallTheme })
+    },
+
+    setDeskLedTheme: (deskLedTheme) => {
+      emitSound('click')
+      set({ deskLedTheme })
+    },
+
+    setCatTheme: (catTheme) => {
+      emitSound('click')
+      set({ catTheme })
+    },
+
+    enterVisitedRoom: (room) => {
+      if (!room || typeof room !== 'object') return
+      const validWalls = ['cream', 'sage', 'midnight', 'sakura']
+      const validLeds = ['indigo', 'cyan', 'amber', 'rose', 'emerald']
+      const validCats = ['tuxedo', 'ginger', 'calico', 'snow']
+      const validRugs = ['terracotta', 'matcha', 'indigo']
+      const validFlannels = ['navy', 'sage', 'terracotta', 'charcoal', 'lavender']
+      const validAccs = ['none', 'glasses', 'headphones', 'beanie', 'crown']
+
+      set((state) => {
+        const snapshot = state._ownRoomSnapshot || {
+          wallTheme: state.wallTheme,
+          deskLedTheme: state.deskLedTheme,
+          catTheme: state.catTheme,
+          rugTheme: state.rugTheme,
+          avatarFlannel: state.avatarFlannel,
+          avatarAccessory: state.avatarAccessory,
+        }
+        return {
+          _ownRoomSnapshot: snapshot,
+          visitingRoom: {
+            visitorId: room.visitorId || 'HOST',
+            displayName: room.displayName || 'Explorer',
+          },
+          wallTheme: validWalls.includes(room.wallTheme) ? room.wallTheme : state.wallTheme,
+          deskLedTheme: validLeds.includes(room.deskLedTheme) ? room.deskLedTheme : state.deskLedTheme,
+          catTheme: validCats.includes(room.catTheme) ? room.catTheme : state.catTheme,
+          rugTheme: validRugs.includes(room.rugTheme) ? room.rugTheme : state.rugTheme,
+          avatarFlannel: validFlannels.includes(room.avatarFlannel) ? room.avatarFlannel : state.avatarFlannel,
+          avatarAccessory: validAccs.includes(room.avatarAccessory) ? room.avatarAccessory : state.avatarAccessory,
+        }
+      })
+    },
+
+    exitVisitedRoom: () => {
+      emitSound('click')
+      set((state) => {
+        const snap = state._ownRoomSnapshot
+        return {
+          visitingRoom: null,
+          _ownRoomSnapshot: null,
+          ...(snap || {}),
+        }
+      })
+      try {
+        const url = new URL(window.location.href)
+        ;['visit', 'name', 'wall', 'led', 'cat', 'rug', 'flannel', 'acc'].forEach((k) => {
+          url.searchParams.delete(k)
+        })
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+      } catch {}
+    },
+
     toggleCabinetDrawer: (index = 2) => {
       const state = get()
       const idx = Math.max(0, Math.min(2, index))
@@ -744,6 +822,7 @@ export const createExplorationSlice = (set, get) => {
         holoBlueprintUnlocked: false,
         holoBlueprintOn: false,
         unlockedTrophies: [],
+        coopSparksCount: 0,
       })
     },
 
@@ -849,6 +928,33 @@ export const createExplorationSlice = (set, get) => {
       set({ speedrunActive: false, speedrunStartTime: 0 })
     },
 
+    recordCoopSpark: (partnerName = 'Explorer') => {
+      const state = get()
+      emitSound('questComplete')
+      emitAnalytics('coop_spark', { partnerName })
+      set({
+        coopSparksCount: state.coopSparksCount + 1,
+        xp: state.xp + 40,
+        storyWhisper: {
+          id: `whisper_coop_${Date.now()}`,
+          emoji: '🤝',
+          key: 'game.social.coop_spark_whisper',
+        },
+        toastQueue: [
+          ...state.toastQueue,
+          makeToast('quest', 'game.social.coop_spark_title', 'game.social.coop_spark_sub', 40, {
+            emoji: '🤝',
+          }),
+        ].slice(-4),
+      })
+      evaluateProgress()
+    },
+
+    toggleRadioSync: () => {
+      emitSound('click')
+      set((state) => ({ radioSyncEnabled: !state.radioSyncEnabled }))
+    },
+
     hydrateFromCloud: (profile) => {
       if (!profile || typeof profile !== 'object') return
       set((state) => {
@@ -877,6 +983,10 @@ export const createExplorationSlice = (set, get) => {
           avatarAccessory:
             state.avatarAccessory !== 'none' ? state.avatarAccessory : profile.avatarAccessory || 'none',
           rugTheme: state.rugTheme !== 'terracotta' ? state.rugTheme : profile.rugTheme || 'terracotta',
+          wallTheme: state.wallTheme !== 'cream' ? state.wallTheme : profile.wallTheme || 'cream',
+          deskLedTheme:
+            state.deskLedTheme !== 'indigo' ? state.deskLedTheme : profile.deskLedTheme || 'indigo',
+          catTheme: state.catTheme !== 'tuxedo' ? state.catTheme : profile.catTheme || 'tuxedo',
           bestSpeedrunMs: mergedBestSpeed,
         }
       })

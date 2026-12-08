@@ -3,6 +3,14 @@ import * as THREE from 'three'
 import gsap from 'gsap'
 import { COLORS } from './colors'
 import { texturePool } from './pools/TexturePool'
+import useStore from '../../store/useStore'
+
+const WALL_PALETTES = {
+  cream: { back: COLORS.wall, left: COLORS.wallDark },
+  sage: { back: '#dce7dc', left: '#c9d7ca' },
+  midnight: { back: '#243044', left: '#1a2435' },
+  sakura: { back: '#f5e6ea', left: '#e7d2d8' },
+}
 
 const plasterMaps = texturePool.getPlasterWallMaps()
 
@@ -61,12 +69,19 @@ const baseboardMat = new THREE.MeshStandardMaterial({
 })
 
 const Walls = forwardRef(function Walls({ timeline }, ref) {
+  const wallTheme = useStore((state) => state.wallTheme)
   const backWallGroupRef = useRef()
   const leftWallGroupRef = useRef()
   const laserBeamBackRef = useRef()
   const laserBeamLeftRef = useRef()
   const baseboardGroupRef = useRef()
   const crownGroupRef = useRef()
+
+  useEffect(() => {
+    const pal = WALL_PALETTES[wallTheme] || WALL_PALETTES.cream
+    backWallMat.color.set(pal.back)
+    leftWallMat.color.set(pal.left)
+  }, [wallTheme])
 
   useImperativeHandle(ref, () => ({
     backWall: backWallGroupRef.current,

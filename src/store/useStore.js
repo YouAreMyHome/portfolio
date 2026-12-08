@@ -63,10 +63,14 @@ const useStore = create(
         avatarFlannel: state.avatarFlannel,
         avatarAccessory: state.avatarAccessory,
         rugTheme: state.rugTheme,
+        wallTheme: state.wallTheme,
+        deskLedTheme: state.deskLedTheme,
+        catTheme: state.catTheme,
         cabinetKeepsakeFound: state.cabinetKeepsakeFound,
         holoBlueprintUnlocked: state.holoBlueprintUnlocked,
         unlockedTrophies: state.unlockedTrophies,
         bestSpeedrunMs: state.bestSpeedrunMs,
+        coopSparksCount: state.coopSparksCount,
       }),
       merge: (persistedState, currentState) => {
         const ps = persistedState && typeof persistedState === 'object' ? persistedState : {}
@@ -76,6 +80,9 @@ const useStore = create(
         const validFlannels = ['navy', 'sage', 'terracotta', 'charcoal', 'lavender']
         const validAccessories = ['none', 'glasses', 'headphones', 'beanie', 'crown']
         const validRugs = ['terracotta', 'matcha', 'indigo']
+        const validWalls = ['cream', 'sage', 'midnight', 'sakura']
+        const validLeds = ['indigo', 'cyan', 'amber', 'rose', 'emerald']
+        const validCats = ['tuxedo', 'ginger', 'calico', 'snow']
         return {
           ...currentState,
           ...ps,
@@ -91,6 +98,9 @@ const useStore = create(
           avatarFlannel: validFlannels.includes(ps.avatarFlannel) ? ps.avatarFlannel : currentState.avatarFlannel,
           avatarAccessory: validAccessories.includes(ps.avatarAccessory) ? ps.avatarAccessory : currentState.avatarAccessory,
           rugTheme: validRugs.includes(ps.rugTheme) ? ps.rugTheme : currentState.rugTheme,
+          wallTheme: validWalls.includes(ps.wallTheme) ? ps.wallTheme : currentState.wallTheme,
+          deskLedTheme: validLeds.includes(ps.deskLedTheme) ? ps.deskLedTheme : currentState.deskLedTheme,
+          catTheme: validCats.includes(ps.catTheme) ? ps.catTheme : currentState.catTheme,
           cabinetKeepsakeFound: Boolean(ps.cabinetKeepsakeFound),
           holoBlueprintUnlocked: Boolean(ps.holoBlueprintUnlocked),
           unlockedTrophies: safeArr(ps.unlockedTrophies, currentState.unlockedTrophies),
@@ -98,6 +108,7 @@ const useStore = create(
             typeof ps.bestSpeedrunMs === 'number' && Number.isFinite(ps.bestSpeedrunMs) && ps.bestSpeedrunMs > 0
               ? ps.bestSpeedrunMs
               : null,
+          coopSparksCount: safeNum(ps.coopSparksCount, currentState.coopSparksCount),
         }
       },
     }

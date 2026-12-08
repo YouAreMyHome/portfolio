@@ -89,6 +89,9 @@
   },
   "music": {
     "open": "Mở Music Player",
+    "radio_sync_on": "Tắt Sync Radio cùng phòng",
+    "radio_sync_off": "Bật Sync Radio nghe chung",
+    "radio_synced_with": "ĐANG NGHE CÙNG {{name}}",
     "minimize": "Thu nhỏ Player",
     "close": "Đóng Player",
     "queue": "Danh sách phát",
@@ -112,7 +115,15 @@
     "col_done": "HOÀN THÀNH"
   },
   "clock": {
-    "days": ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"]
+    "days": [
+      "Chủ Nhật",
+      "Thứ Hai",
+      "Thứ Ba",
+      "Thứ Tư",
+      "Thứ Năm",
+      "Thứ Sáu",
+      "Thứ Bảy"
+    ]
   },
   "polaroid": {
     "close": "Đóng (Esc)",
@@ -467,6 +478,10 @@
       "trophy_collector": {
         "title": "Sưu Tầm Cúp Arcade",
         "desc": "Đạt mốc điểm cao trên TV 3D để mở khóa cúp trưng bày trên tủ gỗ."
+      },
+      "coop_spark": {
+        "title": "Tia Lửa Đồng Hành",
+        "desc": "Đứng gần một người chơi khác và trao nhau emote thân thiện."
       }
     },
     "toast": {
@@ -546,73 +561,113 @@
         "terracotta": "Đất Nung",
         "matcha": "Matcha",
         "indigo": "Chàm Đêm"
-      }
     },
-    "tactile": {
-      "keepsake_whisper": "Tìm thấy Băng Cassette Vàng ẩn trong ngăn kéo (+30 XP)!",
-      "plant_bloom_whisper": "Chậu Monstera vừa đâm chồi nảy nở những bông hoa nhỏ xinh!"
+    "wall": "Màu Tường Phòng",
+    "walls": {
+      "cream": "Kem Ấm",
+      "sage": "Xanh Rêu",
+      "midnight": "Xanh Đêm",
+      "sakura": "Hồng Phấn"
     },
-    "cipher": {
-      "unlocked_whisper": "Mở khóa Giao Thức Holo Blueprint & Ảnh Kỷ Niệm Bí Mật!",
-      "toast_title": "Giải Mã NOVA42 Thành Công",
-      "toast_sub": "Mở khóa Holo Blueprint + Polaroid Bí Mật",
-      "locked_hint": "Tìm 3 ký hiệu ẩn: Bảng ghim, Ngăn kéo trên, Sàn [Q] rồi nhập vào Terminal"
+    "desk_led": "Đèn LED Bàn / PC",
+    "leds": {
+      "indigo": "Tím Indigo",
+      "cyan": "Xanh Cyan",
+      "amber": "Vàng Hổ Phách",
+      "rose": "Hồng Neon",
+      "emerald": "Ngọc Lục Bảo"
     },
-    "trophies": {
-      "section_title": "Bộ Sưu Tập Cúp Arcade 3D",
-      "unlocked_sub": "Cúp 3D mới xuất hiện trên mặt tủ gỗ!",
-      "spawned_whisper": "Một chiếc Cúp Arcade 3D vừa hiện hình trên mặt tủ góc phòng!",
-      "snake": "Cúp Rắn Săn Mồi",
-      "pong": "Cúp Bóng Bàn Neon",
-      "dino": "Cúp Khủng Long Chạy",
-      "tetris": "Cúp Khối Xếp Hình"
+    "cat_coat": "Giống Mèo Đồng Hành",
+    "cats": {
+      "tuxedo": "Mướp Xám",
+      "ginger": "Vàng Cam",
+      "calico": "Nâu Sữa",
+      "snow": "Trắng Tuyết"
     },
-    "photo": {
-      "capturing": "Đang chụp góc nhìn...",
-      "retake": "Chụp lại",
-      "download": "Tải ảnh Polaroid",
-      "filters_label": "Bộ lọc màu",
-      "poses_label": "Tạo dáng",
-      "filters": {
-        "original": "Nguyên bản",
-        "kodak": "Kodak Ấm",
-        "midnight": "Phim Đêm",
-        "cyber": "Cyber Neon",
-        "mono": "Đơn sắc"
-      },
-      "poses": {
-        "none": "Đứng tự do",
-        "sit_chair": "Ngồi ghế",
-        "sit_bed": "Ngồi giường",
-        "pet_cat": "Vuốt mèo"
-      }
+    "share_room": "Chia sẻ Link Phòng",
+    "share_copied": "Đã sao chép Link!"
+  },
+  "tactile": {
+    "keepsake_whisper": "Tìm thấy Băng Cassette Vàng ẩn trong ngăn kéo (+30 XP)!",
+    "plant_bloom_whisper": "Chậu Monstera vừa đâm chồi nảy nở những bông hoa nhỏ xinh!"
+  },
+  "cipher": {
+    "unlocked_whisper": "Mở khóa Giao Thức Holo Blueprint & Ảnh Kỷ Niệm Bí Mật!",
+    "toast_title": "Giải Mã NOVA42 Thành Công",
+    "toast_sub": "Mở khóa Holo Blueprint + Polaroid Bí Mật",
+    "locked_hint": "Tìm 3 ký hiệu ẩn: Bảng ghim, Ngăn kéo trên, Sàn [Q] rồi nhập vào Terminal"
+  },
+  "trophies": {
+    "section_title": "Bộ Sưu Tập Cúp Arcade 3D",
+    "unlocked_sub": "Cúp 3D mới xuất hiện trên mặt tủ gỗ!",
+    "spawned_whisper": "Một chiếc Cúp Arcade 3D vừa hiện hình trên mặt tủ góc phòng!",
+    "snake": "Cúp Rắn Săn Mồi",
+    "pong": "Cúp Bóng Bàn Neon",
+    "dino": "Cúp Khủng Long Chạy",
+    "tetris": "Cúp Khối Xếp Hình"
+  },
+  "photo": {
+    "capturing": "Đang chụp góc nhìn...",
+    "retake": "Chụp lại",
+    "download": "Tải ảnh Polaroid",
+    "publish_wall": "Đăng lên Khung Ảnh",
+    "publishing": "Đang đăng...",
+    "published_cloud": "Đã đăng Cloud!",
+    "published_local": "Đã ghim lên tường!",
+    "filters_label": "Bộ lọc màu",
+    "poses_label": "Tạo dáng",
+    "filters": {
+      "original": "Nguyên bản",
+      "kodak": "Kodak Ấm",
+      "midnight": "Phim Đêm",
+      "cyber": "Cyber Neon",
+      "mono": "Đơn sắc"
     },
-    "social": {
-      "live": "Trực tuyến",
-      "local": "Offline / Local",
-      "connecting": "Đang kết nối...",
-      "panel_title": "Máy Chủ Supabase & Social Room",
-      "cloud_connected": "Đã nối .env",
-      "cloud_offline": "Chế độ Local",
-      "cloud_env_hint": "Thêm VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY vào .env (và chạy supabase/schema_v3.sql) để bật Multiplayer & Cloud Sync.",
-      "name_placeholder": "Tên hiển thị...",
-      "sync_now": "Lưu Cloud",
-      "synced": "Đã lưu",
-      "sync_id_label": "Mã đồng bộ",
-      "copy_id": "Sao chép",
-      "stats_visits": "Lượt ghé",
-      "stats_pets": "Vuốt mèo",
-      "stats_ciphers": "Giải mã",
-      "open_leaderboard": "Bảng Xếp Hạng"
-    },
-    "speedrun": {
-      "start_btn": "Đua 8 Kỷ Vật",
-      "cancel": "Hủy phiên đua",
-      "best_label": "Kỷ lục cá nhân",
-      "started_whisper": "Bắt đầu Speedrun! Thu thập đủ 8 kỷ vật 3D nhanh nhất có thể!",
-      "finished_title": "Hoàn Thành Speedrun!",
-      "finished_sub": "Thành tích đã được ghi nhận vào Bảng Xếp Hạng.",
-      "tab_label": "Speedrun"
+    "poses": {
+      "none": "Đứng tự do",
+      "sit_chair": "Ngồi ghế",
+      "sit_bed": "Ngồi giường",
+      "pet_cat": "Vuốt mèo"
     }
+  },
+  "social": {
+    "live": "Trực tuyến",
+    "local": "Offline / Local",
+    "visiting_banner": "Đang thăm phòng của {{name}}",
+    "return_own_room": "Về phòng của bạn",
+    "connecting": "Đang kết nối...",
+    "panel_title": "Máy Chủ Supabase & Social Room",
+    "cloud_connected": "Đã nối .env",
+    "cloud_offline": "Chế độ Local",
+    "cloud_env_hint": "Thêm VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY vào .env (và chạy supabase/schema_v3.sql) để bật Multiplayer & Cloud Sync.",
+    "name_placeholder": "Tên hiển thị...",
+    "sync_now": "Lưu Cloud",
+    "synced": "Đã lưu",
+    "sync_id_label": "Mã đồng bộ",
+    "copy_id": "Sao chép",
+    "stats_visits": "Lượt ghé",
+    "stats_pets": "Vuốt mèo",
+    "stats_ciphers": "Giải mã",
+    "open_leaderboard": "Bảng Xếp Hạng",
+    "coop_spark_title": "Tia Lửa Đồng Hành!",
+    "coop_spark_sub": "Bạn và đồng đội vừa gửi emote đồng bộ.",
+    "coop_spark_whisper": "Tuyệt vời! Bạn vừa tạo Co-op Spark cùng một vị khách trong phòng!",
+    "coop_hint": "Đứng gần nhau và gửi 👋 ❤️ ✨ để kích hoạt Co-op Spark (+40 XP)!",
+    "visitor_xp": "Điểm XP",
+    "visitor_relics": "Kỷ vật",
+    "visitor_speedrun": "Tốc độ",
+    "visitor_greet": "Vẫy tay 👋",
+    "visitor_walk_to": "Bước lại gần",
+    "online_peers": "Đang trong phòng"
+  },
+  "speedrun": {
+    "start_btn": "Đua 8 Kỷ Vật",
+    "cancel": "Hủy phiên đua",
+    "best_label": "Kỷ lục cá nhân",
+    "started_whisper": "Bắt đầu Speedrun! Thu thập đủ 8 kỷ vật 3D nhanh nhất có thể!",
+    "finished_title": "Hoàn Thành Speedrun!",
+    "finished_sub": "Thành tích đã được ghi nhận vào Bảng Xếp Hạng.",
+    "tab_label": "Speedrun"
   }
+}
 }

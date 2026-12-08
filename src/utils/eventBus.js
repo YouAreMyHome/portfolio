@@ -80,6 +80,10 @@ export const APP_EVENTS = {
   PHOTO_CAPTURE_REQUEST: 'photo:capture_request',
   GUESTBOOK_UPDATED: 'guestbook:updated',
   SOCIAL_EMOTE: 'social:emote',
+  SOCIAL_COOP_SPARK: 'social:coop_spark',
+  SOCIAL_VISITOR_SELECT: 'social:visitor_select',
+  RADIO_SYNC: 'radio:sync',
+  COMMUNITY_PHOTOS_UPDATED: 'community:photos_updated',
 }
 
 /**

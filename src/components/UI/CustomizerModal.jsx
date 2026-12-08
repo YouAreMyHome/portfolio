@@ -1,7 +1,8 @@
-import { memo } from 'react'
-import { X, Palette, Check, Glasses, Headphones, Crown, Lock, Ban, Sparkles } from 'lucide-react'
+import { memo, useState } from 'react'
+import { X, Palette, Check, Glasses, Headphones, Crown, Lock, Ban, Sparkles, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
+import { emitSound } from '../../utils/eventBus'
 import './CustomizerModal.css'
 
 const FLANNEL_OPTIONS = [
@@ -26,6 +27,28 @@ const RUG_OPTIONS = [
   { id: 'indigo', inner: '#e8edf5', border: '#4f46e5' },
 ]
 
+const WALL_OPTIONS = [
+  { id: 'cream', color: '#f3ebd8' },
+  { id: 'sage', color: '#dce7dc' },
+  { id: 'midnight', color: '#243044' },
+  { id: 'sakura', color: '#f5e6ea' },
+]
+
+const LED_OPTIONS = [
+  { id: 'indigo', color: '#818cf8' },
+  { id: 'cyan', color: '#22d3ee' },
+  { id: 'amber', color: '#f59e0b' },
+  { id: 'rose', color: '#fb7185' },
+  { id: 'emerald', color: '#34d399' },
+]
+
+const CAT_OPTIONS = [
+  { id: 'tuxedo', color: '#4B5563', accent: '#F3F4F6' },
+  { id: 'ginger', color: '#d97706', accent: '#fef3c7' },
+  { id: 'calico', color: '#78350f', accent: '#fff7ed' },
+  { id: 'snow', color: '#cbd5e1', accent: '#ffffff' },
+]
+
 function CustomizerModal() {
   const { t } = useTranslation()
   const showCustomizer = useStore((state) => state.showCustomizer)
@@ -36,15 +59,44 @@ function CustomizerModal() {
   const setAvatarAccessory = useStore((state) => state.setAvatarAccessory)
   const rugTheme = useStore((state) => state.rugTheme)
   const setRugTheme = useStore((state) => state.setRugTheme)
+  const wallTheme = useStore((state) => state.wallTheme)
+  const setWallTheme = useStore((state) => state.setWallTheme)
+  const deskLedTheme = useStore((state) => state.deskLedTheme)
+  const setDeskLedTheme = useStore((state) => state.setDeskLedTheme)
+  const catTheme = useStore((state) => state.catTheme)
+  const setCatTheme = useStore((state) => state.setCatTheme)
   const crownUnlocked = useStore((state) => state.crownUnlocked)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
+
+  const [shareCopied, setShareCopied] = useState(false)
 
   if (!showCustomizer) return null
 
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
   const isDark =
     isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+
+  const handleShareRoom = async () => {
+    emitSound('click')
+    try {
+      const { getOrCreateVisitorId, getVisitorName } = await import('../../services/dataService')
+      const id = getOrCreateVisitorId()
+      const name = getVisitorName()
+      const url = new URL(window.location.origin + window.location.pathname)
+      url.searchParams.set('visit', id)
+      url.searchParams.set('name', name)
+      url.searchParams.set('wall', wallTheme)
+      url.searchParams.set('led', deskLedTheme)
+      url.searchParams.set('cat', catTheme)
+      url.searchParams.set('rug', rugTheme)
+      url.searchParams.set('flannel', avatarFlannel)
+      url.searchParams.set('acc', avatarAccessory)
+      await navigator.clipboard?.writeText(url.toString())
+      setShareCopied(true)
+      setTimeout(() => setShareCopied(false), 2000)
+    } catch {}
+  }
 
   return (
     <div className={`customizer-panel ${isDark ? 'dark' : ''}`}>
@@ -106,6 +158,65 @@ function CustomizerModal() {
         </div>
       </div>
 
+      {/* Wall Palette */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.wall')}</span>
+        <div className="customizer-swatches">
+          {WALL_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`customizer-swatch-btn ${wallTheme === opt.id ? 'active' : ''}`}
+              style={{ backgroundColor: opt.color, color: opt.id === 'midnight' ? '#ffffff' : '#0f172a' }}
+              onClick={() => setWallTheme(opt.id)}
+              title={t(`game.customizer.walls.${opt.id}`)}
+            >
+              {wallTheme === opt.id && <Check size={15} strokeWidth={3} />}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Desk RGB LED */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.desk_led')}</span>
+        <div className="customizer-swatches">
+          {LED_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`customizer-swatch-btn ${deskLedTheme === opt.id ? 'active' : ''}`}
+              style={{ backgroundColor: opt.color }}
+              onClick={() => setDeskLedTheme(opt.id)}
+              title={t(`game.customizer.leds.${opt.id}`)}
+            >
+              {deskLedTheme === opt.id && <Check size={15} strokeWidth={3} />}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Companion Cat Coat */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.cat_coat')}</span>
+        <div className="customizer-cats">
+          {CAT_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`customizer-rug-btn ${catTheme === opt.id ? 'active' : ''}`}
+              onClick={() => setCatTheme(opt.id)}
+            >
+              <span
+                className="customizer-rug-preview"
+                style={{ backgroundColor: opt.color, borderColor: opt.accent }}
+              />
+              <span>{t(`game.customizer.cats.${opt.id}`)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Rug Palette */}
       <div className="customizer-section">
         <span className="customizer-label">{t('game.customizer.rug')}</span>
@@ -126,6 +237,12 @@ function CustomizerModal() {
           ))}
         </div>
       </div>
+
+      {/* Shareable Room Link */}
+      <button type="button" className="customizer-share-btn" onClick={handleShareRoom}>
+        {shareCopied ? <Check size={14} /> : <Share2 size={14} />}
+        <span>{shareCopied ? t('game.customizer.share_copied') : t('game.customizer.share_room')}</span>
+      </button>
     </div>
   )
 }

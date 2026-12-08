@@ -307,6 +307,7 @@ export const ACHIEVEMENTS = [
   { id: 'pixel_legend', icon: '🏆', xp: 300 },
   { id: 'code_breaker', icon: '🔐', xp: 200 },
   { id: 'trophy_collector', icon: '🏅', xp: 180 },
+  { id: 'coop_spark', icon: '🤝', xp: 150 },
 ]
 
 export const SECRET_CIPHER_CODE = 'NOVA42'

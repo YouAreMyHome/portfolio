@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Download, X, Sparkles, RefreshCw } from 'lucide-react'
+import { Download, X, Sparkles, RefreshCw, Upload, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { useSounds } from '../../utils/useSounds'
@@ -42,6 +42,8 @@ export default function PhotoMode() {
 
   const [snapshotUrl, setSnapshotUrl] = useState(null)
   const [capturing, setCapturing] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [publishStatus, setPublishStatus] = useState(null)
   const [activeFilterId, setActiveFilterId] = useState('original')
   const poseTimerRef = useRef(null)
 
@@ -49,6 +51,7 @@ export default function PhotoMode() {
 
   const capturePhoto = useCallback(() => {
     setCapturing(true)
+    setPublishStatus(null)
     playClick()
 
     setTimeout(() => {
@@ -83,6 +86,7 @@ export default function PhotoMode() {
       capturePhoto()
     } else {
       setSnapshotUrl(null)
+      setPublishStatus(null)
       if (poseTimerRef.current) {
         clearTimeout(poseTimerRef.current)
         poseTimerRef.current = null
@@ -115,25 +119,21 @@ export default function PhotoMode() {
     }, 480)
   }
 
-  const downloadPhoto = () => {
-    if (!snapshotUrl) return
-    playClick()
+  const renderFramedPolaroid = useCallback(
+    (img, scale = 1) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(900 * scale)
+      canvas.height = Math.round(1080 * scale)
+      const ctx = canvas.getContext('2d')
+      ctx.scale(scale, scale)
 
-    const canvas = document.createElement('canvas')
-    canvas.width = 900
-    canvas.height = 1080
-    const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#f8fafc'
+      ctx.fillRect(0, 0, 900, 1080)
 
-    ctx.fillStyle = '#f8fafc'
-    ctx.fillRect(0, 0, 900, 1080)
+      ctx.strokeStyle = '#e2e8f0'
+      ctx.lineWidth = 4
+      ctx.strokeRect(2, 2, 896, 1076)
 
-    ctx.strokeStyle = '#e2e8f0'
-    ctx.lineWidth = 4
-    ctx.strokeRect(2, 2, 896, 1076)
-
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
       ctx.save()
       ctx.filter = activeFilter.css || 'none'
       ctx.drawImage(img, 45, 45, 810, 810)
@@ -162,13 +162,64 @@ export default function PhotoMode() {
         50,
         1012
       )
+      return canvas
+    },
+    [
+      activeFilter,
+      i18n.language,
+      isNightMode,
+      lightingPreset,
+      t,
+      rank,
+      discoveredIds.length,
+      collectedIds.length,
+      collectedShards.length,
+    ]
+  )
 
+  const downloadPhoto = () => {
+    if (!snapshotUrl) return
+    playClick()
+
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      const canvas = renderFramedPolaroid(img, 1)
       const finalUrl = canvas.toDataURL('image/png')
       const link = document.createElement('a')
       link.download = `pixel-room-${activeFilter.id}-${Date.now()}.png`
       link.href = finalUrl
       link.click()
     }
+    img.src = snapshotUrl
+  }
+
+  const publishPhoto = () => {
+    if (!snapshotUrl || publishing) return
+    playClick()
+    setPublishing(true)
+
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = async () => {
+      try {
+        const canvas = renderFramedPolaroid(img, 0.56)
+        const compactUrl = canvas.toDataURL('image/jpeg', 0.82)
+        const { dataService, getVisitorName } = await import('../../services/dataService')
+        const res = await dataService.publishCommunityPhoto({
+          imageDataUrl: compactUrl,
+          authorName: getVisitorName(),
+          filterId: activeFilter.id,
+        })
+        playSuccess()
+        setPublishStatus(res?.storage === 'cloudinary' ? 'cloud' : 'local')
+      } catch (err) {
+        console.warn('Publish photo error:', err)
+      } finally {
+        setPublishing(false)
+      }
+    }
+    img.onerror = () => setPublishing(false)
     img.src = snapshotUrl
   }
 
@@ -293,12 +344,12 @@ export default function PhotoMode() {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-3 mt-4">
+          <div className="flex flex-wrap justify-center gap-2.5 mt-4">
             <button
               type="button"
               onClick={capturePhoto}
               disabled={capturing}
-              className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 border border-slate-700 shadow-lg transition"
+              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 border border-slate-700 shadow-lg transition"
             >
               <RefreshCw size={15} className={capturing ? 'animate-spin' : ''} />
               <span>{t('game.photo.retake')}</span>
@@ -306,9 +357,27 @@ export default function PhotoMode() {
 
             <button
               type="button"
+              onClick={publishPhoto}
+              disabled={!snapshotUrl || capturing || publishing}
+              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition disabled:opacity-50"
+            >
+              {publishStatus ? <Check size={15} /> : <Upload size={15} />}
+              <span>
+                {publishing
+                  ? t('game.photo.publishing')
+                  : publishStatus === 'cloud'
+                  ? t('game.photo.published_cloud')
+                  : publishStatus === 'local'
+                  ? t('game.photo.published_local')
+                  : t('game.photo.publish_wall')}
+              </span>
+            </button>
+
+            <button
+              type="button"
               onClick={downloadPhoto}
               disabled={!snapshotUrl || capturing}
-              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition"
+              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition"
             >
               <Download size={15} />
               <span>{t('game.photo.download')}</span>
