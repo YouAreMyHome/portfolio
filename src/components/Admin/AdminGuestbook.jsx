@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Trash2, MessageSquare, Pin, CheckCircle2, ShieldAlert } from 'lucide-react'
 import dataService from '../../services/dataService'
 import { useSounds } from '../../utils/useSounds'
+import { eventBus, APP_EVENTS } from '../../utils/eventBus'
 
 export default function AdminGuestbook() {
   const [notes, setNotes] = useState([])
@@ -23,6 +24,7 @@ export default function AdminGuestbook() {
     if (!window.confirm('Bạn có chắc chắn muốn xóa mẩu lưu bút này?')) return
     playClick()
     await dataService.deleteGuestbookNote(id)
+    eventBus.emit(APP_EVENTS.GUESTBOOK_UPDATED)
     playSuccess()
     loadNotes()
   }

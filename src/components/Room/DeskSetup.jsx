@@ -1,13 +1,15 @@
-import { useRef, useMemo, useEffect, useState, memo } from 'react'
+import { useRef, useMemo, useEffect, useState, memo, lazy, Suspense } from 'react'
 import { RoundedBox, ContactShadows, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
-import dataService from '../../services/dataService'
 import { projects as defaultProjects, personalInfo } from '../../data/portfolio'
 import { IMAGES } from '../../data/images'
-import { PortfolioOSDesktop } from '../PortfolioOS/PortfolioOS'
 import { texturePool } from './pools/TexturePool'
+
+const PortfolioOSDesktop = lazy(() =>
+  import('../PortfolioOS/PortfolioOS').then((m) => ({ default: m.PortfolioOSDesktop }))
+)
 
 const deskWoodMaps = texturePool.getFurnitureWoodMaps()
 
@@ -662,7 +664,9 @@ const Monitor = ({
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
           >
-            <PortfolioOSDesktop onExit={onExit} />
+            <Suspense fallback={null}>
+              <PortfolioOSDesktop onExit={onExit} />
+            </Suspense>
           </div>
         </Html>
       )}
@@ -714,11 +718,14 @@ function DeskSetup({ onProjectClick }) {
 
   useEffect(() => {
     let isMounted = true
-    dataService.getProjects().then((data) => {
-      if (isMounted && data && data.length > 0) {
-        setProjectList(data)
-      }
-    })
+    import('../../services/dataService')
+      .then(({ default: ds }) => ds.getProjects())
+      .then((data) => {
+        if (isMounted && data && data.length > 0) {
+          setProjectList(data)
+        }
+      })
+      .catch(() => {})
     return () => {
       isMounted = false
     }

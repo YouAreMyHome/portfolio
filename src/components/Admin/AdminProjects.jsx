@@ -193,7 +193,7 @@ export default function AdminProjects() {
 
       {/* Modal Add / Edit Project */}
       {editingProject && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/80">
           <div className="relative w-full max-w-2xl bg-slate-900 border border-slate-700 rounded-2xl p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
             <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-5">
               <h3 className="font-bold text-base text-white">

@@ -64,6 +64,8 @@ export default defineConfig(({ mode }) => {
             'vendor-react': ['react', 'react-dom'],
             'vendor-three': ['three'],
             'vendor-r3f': ['@react-three/fiber', '@react-three/drei'],
+            'vendor-postprocessing': ['@react-three/postprocessing', 'postprocessing'],
+            'vendor-i18n': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
             'vendor-animation': ['gsap', 'framer-motion'],
             'vendor-state': ['zustand'],
             'vendor-supabase': ['@supabase/supabase-js'],

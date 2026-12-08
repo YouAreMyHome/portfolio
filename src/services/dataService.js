@@ -62,6 +62,9 @@ export function setVisitorName(name) {
 
 export const isCloudConnected = () => isSupabaseConfigured() && Boolean(supabase)
 
+export const MIN_SPEEDRUN_MS = 8000
+export const MAX_SPEEDRUN_MS = 3600000
+
 const getStored = (key, fallback) => {
   try {
     const data = localStorage.getItem(key)
@@ -718,12 +721,18 @@ export const dataService = {
   },
 
   async submitSpeedrun({ visitorId, playerName, durationMs, relicsCount = 8, shardsCount = 0 }) {
+    const ms = Number(durationMs)
+    if (!Number.isFinite(ms) || ms < MIN_SPEEDRUN_MS || ms > MAX_SPEEDRUN_MS) {
+      return null
+    }
+
+    const cleanName = (playerName || getVisitorName()).trim().slice(0, 24) || 'Explorer'
     const entry = {
       visitor_id: visitorId || getOrCreateVisitorId(),
-      player_name: (playerName || getVisitorName()).slice(0, 24),
-      duration_ms: Math.max(1000, Math.round(durationMs)),
-      relics_count: relicsCount,
-      shards_count: shardsCount,
+      player_name: cleanName,
+      duration_ms: Math.round(ms),
+      relics_count: Number(relicsCount) === 8 ? 8 : 8,
+      shards_count: Math.max(0, Math.min(20, Math.round(Number(shardsCount) || 0))),
       created_at: new Date().toISOString(),
     }
 
@@ -769,6 +778,129 @@ export const dataService = {
       try {
         supabase.removeChannel(channel)
       } catch {}
+    }
+  },
+
+  // ==========================================
+  // 11. ADMIN CLOUD MODERATION & HEALTH (v3.1)
+  // ==========================================
+  async deleteSpeedrun(id) {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        await supabase.from('speedrun_runs').delete().eq('id', id)
+      } catch (e) {
+        console.warn('Supabase deleteSpeedrun error:', e)
+      }
+    }
+    const current = getStored(STORAGE_KEYS.SPEEDRUNS, [])
+    const updated = current.filter((item) => item.id !== id)
+    setStored(STORAGE_KEYS.SPEEDRUNS, updated)
+    return true
+  },
+
+  async getExplorerProfiles(limit = 30) {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('explorer_profiles')
+          .select('*')
+          .order('xp', { ascending: false })
+          .order('updated_at', { ascending: false })
+          .limit(limit)
+
+        if (!error && Array.isArray(data)) {
+          return data
+        }
+      } catch (e) {
+        console.warn('Supabase getExplorerProfiles error:', e)
+      }
+    }
+
+    return [
+      {
+        visitor_id: getOrCreateVisitorId(),
+        display_name: getVisitorName(),
+        xp: 0,
+        best_speedrun_ms: null,
+        updated_at: new Date().toISOString(),
+        _local: true,
+      },
+    ]
+  },
+
+  async deleteExplorerProfile(visitorId) {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        await supabase.from('explorer_profiles').delete().eq('visitor_id', visitorId)
+      } catch (e) {
+        console.warn('Supabase deleteExplorerProfile error:', e)
+      }
+    }
+    return true
+  },
+
+  async resetRoomStats() {
+    const zeroed = {
+      totalVisits: 0,
+      totalCatPets: 0,
+      totalCipherSolves: 0,
+    }
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        await supabase
+          .from('room_world_state')
+          .update({
+            total_visits: 0,
+            total_cat_pets: 0,
+            total_cipher_solves: 0,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', 1)
+      } catch (e) {
+        console.warn('Supabase resetRoomStats error:', e)
+      }
+    }
+    setStored(STORAGE_KEYS.ROOM_STATS, zeroed)
+    return zeroed
+  },
+
+  async checkCloudHealth() {
+    const realtimeChannel = import.meta.env.VITE_SUPABASE_REALTIME_CHANNEL || 'pixel-room-lobby'
+    if (!isSupabaseConfigured() || !supabase) {
+      return {
+        configured: false,
+        dbReachable: false,
+        latencyMs: null,
+        authEmail: null,
+        realtimeChannel,
+        error: null,
+      }
+    }
+
+    const t0 = performance.now()
+    try {
+      const [dbRes, authRes] = await Promise.all([
+        supabase.from('room_world_state').select('id').eq('id', 1).limit(1),
+        supabase.auth.getSession(),
+      ])
+      const latencyMs = Math.round(performance.now() - t0)
+      return {
+        configured: true,
+        dbReachable: !dbRes.error,
+        latencyMs,
+        authEmail: authRes?.data?.session?.user?.email || null,
+        realtimeChannel,
+        error: dbRes.error ? dbRes.error.message : null,
+      }
+    } catch (e) {
+      return {
+        configured: true,
+        dbReachable: false,
+        latencyMs: Math.round(performance.now() - t0),
+        authEmail: null,
+        realtimeChannel,
+        error: e?.message || 'Connection failed',
+      }
     }
   },
 }

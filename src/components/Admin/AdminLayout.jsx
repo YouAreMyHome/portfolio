@@ -4,7 +4,7 @@ import {
   Wrench,
   Music,
   MessageSquare,
-  UserCheck,
+  Activity,
   Settings,
   LogOut,
   ExternalLink,
@@ -21,6 +21,7 @@ import AdminProjects from './AdminProjects'
 import AdminSkills from './AdminSkills'
 import AdminPlaylist from './AdminPlaylist'
 import AdminGuestbook from './AdminGuestbook'
+import AdminTelemetry from './AdminTelemetry'
 import AdminSettings from './AdminSettings'
 
 const TABS = [
@@ -28,10 +29,11 @@ const TABS = [
   { id: 'skills', label: 'Kỹ năng', icon: Wrench },
   { id: 'playlist', label: 'Playlist Nhạc', icon: Music },
   { id: 'guestbook', label: 'Lưu bút & Sticky Notes', icon: MessageSquare },
+  { id: 'telemetry', label: 'Cloud & Speedrun', icon: Activity },
   { id: 'settings', label: 'Hồ sơ & Cài đặt', icon: Settings },
 ]
 
-export default function AdminLayout({ onLogout }) {
+export default function AdminLayout({ onLogout, currentUser }) {
   const [activeTab, setActiveTab] = useState('projects')
   const closeAdmin = useStore((state) => state.closeAdmin)
   const { playClick } = useSounds()
@@ -40,7 +42,7 @@ export default function AdminLayout({ onLogout }) {
   return (
     <div className="fixed inset-0 z-[100] flex bg-slate-950 text-slate-100 font-sans overflow-hidden">
       {/* ── Sidebar ── */}
-      <aside className="w-64 bg-slate-900/90 border-r border-slate-800 flex flex-col justify-between p-4 backdrop-blur-xl">
+      <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between p-4">
         <div>
           {/* Logo / Title */}
           <div className="flex items-center gap-3 px-3 py-4 border-b border-slate-800/80 mb-4">
@@ -130,7 +132,7 @@ export default function AdminLayout({ onLogout }) {
       {/* ── Main Content Area ── */}
       <main className="flex-1 flex flex-col overflow-hidden bg-slate-950">
         {/* Top Header */}
-        <header className="h-16 border-b border-slate-800/80 px-8 flex items-center justify-between bg-slate-900/40 backdrop-blur-md">
+        <header className="h-16 border-b border-slate-800/80 px-8 flex items-center justify-between bg-slate-900/95">
           <div className="flex items-center gap-3">
             <h2 className="text-base font-bold text-slate-100">
               {TABS.find((t) => t.id === activeTab)?.label}
@@ -138,6 +140,11 @@ export default function AdminLayout({ onLogout }) {
           </div>
 
           <div className="flex items-center gap-3">
+            {currentUser?.email && (
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-mono text-slate-300">
+                {currentUser.email}
+              </span>
+            )}
             <button
               onClick={() => closeAdmin()}
               className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg shadow-md shadow-indigo-600/25 transition"
@@ -153,6 +160,7 @@ export default function AdminLayout({ onLogout }) {
           {activeTab === 'skills' && <AdminSkills />}
           {activeTab === 'playlist' && <AdminPlaylist />}
           {activeTab === 'guestbook' && <AdminGuestbook />}
+          {activeTab === 'telemetry' && <AdminTelemetry />}
           {activeTab === 'settings' && <AdminSettings />}
         </div>
       </main>

@@ -10,19 +10,12 @@ export default function AdminIndex() {
   const [checkingAuth, setCheckingAuth] = useState(true)
 
   useEffect(() => {
-    // Check if session exists in sessionStorage (for local passcode) or Supabase
-    const localAuth = sessionStorage.getItem('portfolio_admin_session')
-    if (localAuth) {
-      setCurrentUser(JSON.parse(localAuth))
-      setCheckingAuth(false)
-      return
-    }
-
-    if (isSupabaseConfigured() && supabase) {
+    const supabaseReady = isSupabaseConfigured() && supabase
+    if (supabaseReady) {
+      let active = true
       supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session?.user) {
-          setCurrentUser(session.user)
-        }
+        if (!active) return
+        setCurrentUser(session?.user || null)
         setCheckingAuth(false)
       })
 
@@ -32,15 +25,28 @@ export default function AdminIndex() {
         setCurrentUser(session?.user || null)
       })
 
-      return () => subscription.unsubscribe()
-    } else {
-      setCheckingAuth(false)
+      return () => {
+        active = false
+        subscription.unsubscribe()
+      }
     }
+
+    const localAuth = sessionStorage.getItem('portfolio_admin_session')
+    if (localAuth) {
+      try {
+        setCurrentUser(JSON.parse(localAuth))
+      } catch {
+        sessionStorage.removeItem('portfolio_admin_session')
+      }
+    }
+    setCheckingAuth(false)
   }, [])
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user)
-    sessionStorage.setItem('portfolio_admin_session', JSON.stringify(user))
+    if (!isSupabaseConfigured()) {
+      sessionStorage.setItem('portfolio_admin_session', JSON.stringify(user))
+    }
   }
 
   const handleLogout = async () => {
@@ -67,5 +73,5 @@ export default function AdminIndex() {
     return <AdminLogin onLoginSuccess={handleLoginSuccess} />
   }
 
-  return <AdminLayout onLogout={handleLogout} />
+  return <AdminLayout onLogout={handleLogout} currentUser={currentUser} />
 }
