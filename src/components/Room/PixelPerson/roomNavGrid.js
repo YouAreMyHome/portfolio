@@ -17,6 +17,12 @@ const GRID_MIN = -3.75
 const CELL_SIZE = 0.25
 const GRID_DIM = 30 // 30 * 0.25 = 7.5m -> [-3.75, 3.75]
 
+export const NAV_GRID_META = {
+  dim: GRID_DIM,
+  min: GRID_MIN,
+  cellSize: CELL_SIZE,
+}
+
 // Furniture AABBs derived directly from Room component positions
 export const ROOM_OBSTACLES = [
   { id: 'bed', minX: -3.9, maxX: -1.65, minZ: 0.25, maxZ: 2.75 },
@@ -102,13 +108,13 @@ export function resolveCollision(x, z, radius = 0.24, out = { x: 0, z: 0 }) {
   return out
 }
 
-function worldToGrid(x, z) {
+export function worldToGrid(x, z) {
   const gx = Math.max(0, Math.min(GRID_DIM - 1, Math.floor((x - GRID_MIN) / CELL_SIZE)))
   const gz = Math.max(0, Math.min(GRID_DIM - 1, Math.floor((z - GRID_MIN) / CELL_SIZE)))
   return [gx, gz]
 }
 
-function gridToWorld(gx, gz) {
+export function gridToWorld(gx, gz) {
   return {
     x: GRID_MIN + (gx + 0.5) * CELL_SIZE,
     z: GRID_MIN + (gz + 0.5) * CELL_SIZE,
@@ -285,4 +291,126 @@ export function findPathAStar(startX, startZ, goalX, goalZ) {
   }
 
   return [safeGoal]
+}
+
+/**
+ * Returns an immutable snapshot of the static 30x30 walkability grid & obstacles
+ * for visualizers like CodeLabApp.
+ */
+export function getWalkGridSnapshot() {
+  return {
+    dim: GRID_DIM,
+    min: GRID_MIN,
+    cellSize: CELL_SIZE,
+    cells: Array.from(WALK_GRID),
+    obstacles: ROOM_OBSTACLES,
+  }
+}
+
+/**
+ * Runs A* over WALK_GRID and returns full step telemetry (`visitedOrder`,
+ * `rawPathCells`, and string-pulled `smoothedWorldPath`) for interactive visualization.
+ */
+export function tracePathAStar(startX, startZ, goalX, goalZ) {
+  const safeStart = findNearestWalkable(startX, startZ)
+  const safeGoal = findNearestWalkable(goalX, goalZ)
+  const startCell = worldToGrid(safeStart.x, safeStart.z)
+  const goalCell = worldToGrid(safeGoal.x, safeGoal.z)
+  const [sx, sz] = startCell
+  const [gx, gz] = goalCell
+
+  const total = GRID_DIM * GRID_DIM
+  const gScore = new Float32Array(total).fill(Infinity)
+  const fScore = new Float32Array(total).fill(Infinity)
+  const cameFrom = new Int16Array(total).fill(-1)
+  const closed = new Uint8Array(total)
+
+  const startIdx = sz * GRID_DIM + sx
+  const goalIdx = gz * GRID_DIM + gx
+  gScore[startIdx] = 0
+  fScore[startIdx] = Math.hypot(gx - sx, gz - sz)
+
+  const open = [startIdx]
+  const visitedOrder = []
+  let reachable = false
+
+  while (open.length > 0) {
+    let bestPos = 0
+    let bestF = fScore[open[0]]
+    for (let i = 1; i < open.length; i++) {
+      const f = fScore[open[i]]
+      if (f < bestF) {
+        bestF = f
+        bestPos = i
+      }
+    }
+    const current = open[bestPos]
+    open.splice(bestPos, 1)
+    visitedOrder.push(current)
+
+    if (current === goalIdx) {
+      reachable = true
+      break
+    }
+
+    closed[current] = 1
+    const cx = current % GRID_DIM
+    const cz = Math.floor(current / GRID_DIM)
+
+    for (let d = 0; d < DIRS.length; d++) {
+      const [dx, dz, cost] = DIRS[d]
+      const nx = cx + dx
+      const nz = cz + dz
+      if (nx < 0 || nx >= GRID_DIM || nz < 0 || nz >= GRID_DIM) continue
+      const nIdx = nz * GRID_DIM + nx
+      if (closed[nIdx] || WALK_GRID[nIdx] === 0) continue
+
+      if (dx !== 0 && dz !== 0) {
+        if (WALK_GRID[cz * GRID_DIM + nx] === 0 || WALK_GRID[nz * GRID_DIM + cx] === 0) continue
+      }
+
+      const tentativeG = gScore[current] + cost
+      if (tentativeG < gScore[nIdx]) {
+        cameFrom[nIdx] = current
+        gScore[nIdx] = tentativeG
+        fScore[nIdx] = tentativeG + Math.hypot(gx - nx, gz - nz)
+        if (!open.includes(nIdx)) {
+          open.push(nIdx)
+        }
+      }
+    }
+  }
+
+  const rawPathCells = []
+  if (reachable) {
+    let curr = goalIdx
+    while (curr !== -1) {
+      rawPathCells.push(curr)
+      if (curr === startIdx) break
+      curr = cameFrom[curr]
+    }
+    rawPathCells.reverse()
+  }
+
+  const smoothedWorldPath = findPathAStar(startX, startZ, goalX, goalZ)
+  let pathLengthMeters = 0
+  let prevPt = safeStart
+  for (let i = 0; i < smoothedWorldPath.length; i++) {
+    const wp = smoothedWorldPath[i]
+    pathLengthMeters += Math.hypot(wp.x - prevPt.x, wp.z - prevPt.z)
+    prevPt = wp
+  }
+
+  return {
+    startCell,
+    goalCell,
+    safeStart,
+    safeGoal,
+    visitedOrder,
+    rawPathCells,
+    smoothedWorldPath,
+    exploredCount: visitedOrder.length,
+    pathLengthMeters: Number(pathLengthMeters.toFixed(2)),
+    reachable,
+  }
 }

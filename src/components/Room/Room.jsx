@@ -5,6 +5,7 @@ import { ContactShadows } from '@react-three/drei'
 import InteractiveObject from './InteractiveObject'
 import useStore from '../../store/useStore'
 import { emitSound } from '../../utils/eventBus'
+import { prefersReducedMotion } from '../../utils/reducedMotion'
 
 // Import all room architectural & diorama components
 import ConstructionBlueprint from './ConstructionBlueprint'
@@ -43,6 +44,7 @@ import HoloBlueprintOverlay from './HoloBlueprintOverlay'
 import SpatialAudioBridge from './SpatialAudioBridge'
 import GhostVisitors from './GhostVisitors'
 import GuestbookWall3D from './GuestbookWall3D'
+import GitHubWallBoard from './GitHubWallBoard'
 import SeasonalEffects from './SeasonalEffects'
 import CatLaserToy from './CatLaserToy'
 
@@ -361,6 +363,10 @@ function Room({ graphics = {} }) {
       )
     }
 
+    if (prefersReducedMotion()) {
+      masterTl.timeScale(4.5)
+    }
+
     return () => {
       masterTl.kill()
     }
@@ -445,6 +451,8 @@ function Room({ graphics = {} }) {
         <PlanBoard />
 
         <GuestbookWall3D />
+
+        <GitHubWallBoard />
 
         <WallDecorations />
       </group>

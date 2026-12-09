@@ -10,6 +10,7 @@ import {
   getExplorerRank,
 } from '../../../data/explorationData'
 import useStore from '../../../store/useStore'
+import { requestOSApp } from '../../../utils/eventBus'
 
 const EXTRA_COMMANDS = [
   'clues',
@@ -23,6 +24,8 @@ const EXTRA_COMMANDS = [
   'stats',
   'cat',
   'radio',
+  'codelab',
+  'beats',
 ]
 
 export default function TerminalApp() {
@@ -246,6 +249,24 @@ export default function TerminalApp() {
       setHistory((prev) => [
         ...prev,
         { type: 'success', content: `Golden Dev Rig: ${nowOn ? 'ON' : 'OFF'}` },
+      ])
+      return
+    }
+
+    if (command === 'codelab') {
+      requestOSApp('codelab')
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: 'Launching CodeLab (A* Room Pathfinder & Sorting Lab)...' },
+      ])
+      return
+    }
+
+    if (command === 'beats') {
+      requestOSApp('beatmaker')
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: 'Launching Lo-Fi Beat Maker (Web Audio Step Sequencer)...' },
       ])
       return
     }

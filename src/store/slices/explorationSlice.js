@@ -2,6 +2,7 @@ import {
   ROOM_LANDMARKS,
   LANDMARK_MAP,
   GUIDED_TOUR_STOPS,
+  EXPRESS_TOUR_STOPS,
   HIDDEN_COLLECTIBLES,
   COLLECTIBLE_MAP,
   ROOM_QUESTS,
@@ -163,6 +164,7 @@ export const createExplorationSlice = (set, get) => {
     // Runtime Tour, Dialogue, Journal & HUD state
     tourActive: false,
     tourIndex: 0,
+    tourVariant: 'full', // 'full' | 'express'
     activeDialogue: null,
     showJournal: false,
     journalTab: 'codex',
@@ -494,15 +496,23 @@ export const createExplorationSlice = (set, get) => {
       set({ activeDialogue: null })
     },
 
-    startGuidedTour: () => {
-      const firstStop = GUIDED_TOUR_STOPS[0]
+    startGuidedTour: (variant = 'full') => {
+      const normalized = variant === 'express' ? 'express' : 'full'
+      const stops = normalized === 'express' ? EXPRESS_TOUR_STOPS : GUIDED_TOUR_STOPS
+      const firstStop = stops[0]
       emitSound('panelOpen')
-      emitAnalytics('guided_tour_start')
+      emitAnalytics('guided_tour_start', { variant: normalized })
       set({
         gameMode: 'tour',
         tourActive: true,
         tourIndex: 0,
+        tourVariant: normalized,
         showJournal: false,
+        showQuickCV: false,
+        showCommandPalette: false,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
       })
       if (firstStop) {
         get().discoverLandmark(firstStop.landmarkId)
@@ -526,16 +536,25 @@ export const createExplorationSlice = (set, get) => {
       }
     },
 
+    startExpressTour: () => {
+      get().startGuidedTour('express')
+    },
+
     nextTourStop: () => {
       const state = get()
+      const stops = state.tourVariant === 'express' ? EXPRESS_TOUR_STOPS : GUIDED_TOUR_STOPS
       const nextIdx = state.tourIndex + 1
-      if (nextIdx >= GUIDED_TOUR_STOPS.length) {
+      if (nextIdx >= stops.length) {
+        const wasExpress = state.tourVariant === 'express'
         set({ tourCompleted: true })
         evaluateProgress()
         get().stopGuidedTour()
+        if (wasExpress) {
+          get().openQuickCV()
+        }
         return
       }
-      const stop = GUIDED_TOUR_STOPS[nextIdx]
+      const stop = stops[nextIdx]
       emitSound('click')
       get().discoverLandmark(stop.landmarkId)
       const lm = LANDMARK_MAP[stop.landmarkId]
@@ -560,8 +579,9 @@ export const createExplorationSlice = (set, get) => {
 
     prevTourStop: () => {
       const state = get()
+      const stops = state.tourVariant === 'express' ? EXPRESS_TOUR_STOPS : GUIDED_TOUR_STOPS
       const prevIdx = Math.max(0, state.tourIndex - 1)
-      const stop = GUIDED_TOUR_STOPS[prevIdx]
+      const stop = stops[prevIdx]
       if (!stop) return
       emitSound('click')
       const lm = LANDMARK_MAP[stop.landmarkId]

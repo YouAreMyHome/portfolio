@@ -2,18 +2,20 @@ import { useState, useEffect, memo } from 'react'
 import { X, ChevronLeft, ChevronRight, Sparkles, ArrowUpRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
-import { LANDMARK_MAP, GUIDED_TOUR_STOPS } from '../../data/explorationData'
+import { LANDMARK_MAP, GUIDED_TOUR_STOPS, EXPRESS_TOUR_STOPS } from '../../data/explorationData'
 import { executeLandmarkAction } from '../../utils/landmarkActions'
 import { emitSound } from '../../utils/eventBus'
+import { prefersReducedMotion } from '../../utils/reducedMotion'
 import './DialogueBox.css'
 
 function DialogueBox() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const activeDialogue = useStore((state) => state.activeDialogue)
   const closeDialogue = useStore((state) => state.closeDialogue)
   const activePanel = useStore((state) => state.activePanel)
   const tourActive = useStore((state) => state.tourActive)
   const tourIndex = useStore((state) => state.tourIndex)
+  const tourVariant = useStore((state) => state.tourVariant)
   const nextTourStop = useStore((state) => state.nextTourStop)
   const prevTourStop = useStore((state) => state.prevTourStop)
   const stopGuidedTour = useStore((state) => state.stopGuidedTour)
@@ -24,15 +26,20 @@ function DialogueBox() {
   const [typedLen, setTypedLen] = useState(0)
 
   const landmarkId = activeDialogue?.landmarkId
+  const tourKey = landmarkId ? `game.tour.${landmarkId}` : ''
   const fullText = landmarkId
-    ? activeDialogue?.isTour
-      ? t(`game.tour.${landmarkId}`)
+    ? activeDialogue?.isTour && i18n.exists(tourKey)
+      ? t(tourKey)
       : t(`game.landmarks.${landmarkId}.desc`)
     : ''
 
   useEffect(() => {
     if (!activeDialogue) {
       setTypedLen(0)
+      return
+    }
+    if (prefersReducedMotion()) {
+      setTypedLen(fullText.length)
       return
     }
     setTypedLen(0)
@@ -65,6 +72,9 @@ function DialogueBox() {
   const visibleText = fullText.slice(0, typedLen)
   const hasInteractiveAction = landmark.actionType !== 'inspect'
   const showPoseBtn = gameMode === 'explore' && !tourActive && (landmarkId === 'chair' || landmarkId === 'bed' || landmarkId === 'cat')
+  const isExpressTour = tourVariant === 'express'
+  const activeTourStops = isExpressTour ? EXPRESS_TOUR_STOPS : GUIDED_TOUR_STOPS
+  const tourBadgePrefix = isExpressTour ? t('game.tour.express_badge') : t('game.tour.step_label')
 
   return (
     <div className={`dialogue-box-container ${isDark ? 'dark' : ''}`}>
@@ -74,7 +84,7 @@ function DialogueBox() {
           <div>
             <div className="dialogue-badge">
               {tourActive
-                ? `${t('game.tour.step_label')} ${tourIndex + 1} / ${GUIDED_TOUR_STOPS.length}`
+                ? `${tourBadgePrefix} ${tourIndex + 1} / ${activeTourStops.length}`
                 : t(`game.categories.${landmark.category}`)}
             </div>
             <div className="dialogue-title">{t(`game.landmarks.${landmarkId}.title`)}</div>
@@ -155,8 +165,10 @@ function DialogueBox() {
               </button>
               <button type="button" className="dialogue-btn primary" onClick={nextTourStop}>
                 <span>
-                  {tourIndex + 1 >= GUIDED_TOUR_STOPS.length
-                    ? t('game.tour.finish')
+                  {tourIndex + 1 >= activeTourStops.length
+                    ? isExpressTour
+                      ? t('game.tour.finish_cv')
+                      : t('game.tour.finish')
                     : t('game.tour.next')}
                 </span>
                 <ChevronRight size={14} />

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   Search,
   FileText,
+  Route,
   FolderGit2,
   Cpu,
   User,
@@ -37,10 +38,11 @@ import {
   CloudLightning,
   Zap,
   CornerDownLeft,
+  Music,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { LANDMARK_MAP } from '../../data/explorationData'
-import { emitGameWalkTo, emitRadarPulse, emitSound } from '../../utils/eventBus'
+import { emitGameWalkTo, emitRadarPulse, emitSound, requestOSApp } from '../../utils/eventBus'
 import { triggerRadarPulse } from '../../utils/playerState'
 import { useSoundStore } from '../../utils/useSounds'
 import './CommandPalette.css'
@@ -130,6 +132,16 @@ export default function CommandPalette() {
         action: () => store.openQuickCV(),
       },
       {
+        id: 'tour-express',
+        group: 'portfolio',
+        icon: Route,
+        title: t('game.palette.cmd.express_tour_title'),
+        subtitle: t('game.palette.cmd.express_tour_sub'),
+        keywords: 'express tour 60s recruiter nhanh tham quan',
+        badge: '60s',
+        action: () => store.startExpressTour(),
+      },
+      {
         id: 'panel-projects',
         group: 'portfolio',
         icon: FolderGit2,
@@ -182,6 +194,30 @@ export default function CommandPalette() {
         subtitle: t('game.palette.cmd.os_sub'),
         keywords: 'portfolioos desktop terminal nova42 build os',
         action: () => store.setShowPortfolioOS(true),
+      },
+      {
+        id: 'open-codelab',
+        group: 'portfolio',
+        icon: Cpu,
+        title: t('game.palette.cmd.codelab_title'),
+        subtitle: t('game.palette.cmd.codelab_sub'),
+        keywords: 'codelab astar pathfinding sort quicksort visualizer algorithm',
+        action: () => {
+          requestOSApp('codelab')
+          store.setShowPortfolioOS(true)
+        },
+      },
+      {
+        id: 'open-beatmaker',
+        group: 'portfolio',
+        icon: Music,
+        title: t('game.palette.cmd.beatmaker_title'),
+        subtitle: t('game.palette.cmd.beatmaker_sub'),
+        keywords: 'lofi beat maker synth sequencer drum machine web audio',
+        action: () => {
+          requestOSApp('beatmaker')
+          store.setShowPortfolioOS(true)
+        },
       },
       {
         id: 'open-kanban',

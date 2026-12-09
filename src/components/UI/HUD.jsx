@@ -143,6 +143,8 @@ function HUD({ isTouchDevice = false }) {
         return t('hud.hover.polaroid')
       case 'lightswitch':
         return t('hud.hover.lightswitch')
+      case 'githubboard':
+        return t('hud.hover.githubboard')
       default:
         return null
     }

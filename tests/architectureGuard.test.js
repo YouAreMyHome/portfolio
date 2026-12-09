@@ -127,6 +127,7 @@ describe('GEMINI.md 3D performance & architecture invariants', () => {
       'src/components/Room/RecordPlayer.jsx',
       'src/components/Room/Plant.jsx',
       'src/components/Room/Shelf.jsx',
+      'src/components/Room/GitHubWallBoard.jsx',
     ]
     for (const rel of instancedComponents) {
       const content = fs.readFileSync(path.resolve(rel), 'utf8')

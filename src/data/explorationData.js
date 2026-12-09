@@ -243,6 +243,18 @@ export const GUIDED_TOUR_STOPS = [
   }
 })
 
+// Recruiter 60-Second Express Tour (4 essential stops -> Quick-CV 2D)
+export const EXPRESS_TOUR_STOPS = ['pc', 'books', 'chair', 'bed'].map((id, index) => {
+  const landmark = LANDMARK_MAP[id]
+  return {
+    index,
+    landmarkId: id,
+    standPos: landmark.standPos,
+    lookAt: landmark.lookAt,
+    camera: landmark.inspectCam,
+  }
+})
+
 export const HIDDEN_COLLECTIBLES = [
   { id: 'floppy', pos: [2.8, 0.35, -1.8], color: '#fbbf24', condition: 'always', shape: 'floppy' },
   { id: 'cartridge', pos: [1.85, 0.35, -2.9], color: '#4ade80', condition: 'always', shape: 'cartridge' },

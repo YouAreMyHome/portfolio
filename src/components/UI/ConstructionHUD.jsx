@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { prefersReducedMotion } from '../../utils/reducedMotion'
 
 /**
  * ConstructionHUD - Lớp HUD giao diện kiến trúc kỹ thuật số (Minimalist Cyber CAD Overlay)
@@ -15,7 +16,7 @@ export default function ConstructionHUD({ onComplete }) {
 
   useEffect(() => {
     const startTime = performance.now()
-    const DURATION = 2350 // Khớp với toàn bộ thời gian xây dựng căn phòng
+    const DURATION = prefersReducedMotion() ? 450 : 2350 // Khớp với tốc độ dựng phòng
 
     const stages = [
       { time: 0, text: 'INITIALIZING BLUEPRINT MATRIX & 8X8M BOUNDS...' },

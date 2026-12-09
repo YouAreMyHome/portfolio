@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
+import { getDevPresence } from '../../services/githubService'
 import './ClockTime.css'
 
 function ClockTimeDisplay() {
@@ -30,6 +31,8 @@ function ClockTimeDisplay() {
       ? `${dayName}, ${time.getDate()}/${time.getMonth() + 1}/${time.getFullYear()}`
       : time.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
 
+  const presence = getDevPresence(time)
+
   return (
     <aside className="clock-time-overlay" role="status" aria-live="polite">
       <div className="clock-time-badge">
@@ -42,6 +45,14 @@ function ClockTimeDisplay() {
         </div>
         <span className="clock-divider">•</span>
         <span className="clock-date">{dateStr}</span>
+        <span className="clock-divider clock-presence-divider">•</span>
+        <span className="clock-presence-pill">
+          <span
+            className="clock-presence-dot"
+            style={{ backgroundColor: presence.dot }}
+          />
+          <span>{t(presence.labelKey)}</span>
+        </span>
       </div>
     </aside>
   )

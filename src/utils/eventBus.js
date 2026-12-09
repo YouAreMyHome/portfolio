@@ -85,6 +85,7 @@ export const APP_EVENTS = {
   RADIO_SYNC: 'radio:sync',
   COMMUNITY_PHOTOS_UPDATED: 'community:photos_updated',
   BBS_CHAT_MESSAGE: 'social:bbs_chat',
+  OS_OPEN_APP: 'os:open_app',
 }
 
 /**
@@ -125,6 +126,28 @@ export const emitRadarPulse = () => {
  */
 export const emitGameWalkTo = (payload) => {
   eventBus.emit(APP_EVENTS.GAME_WALK_TO, payload)
+}
+
+let _pendingOSAppId = null
+
+/**
+ * Request PortfolioOS to open or focus a specific desktop app (works even on cold start).
+ * @param {string} appId
+ */
+export const requestOSApp = (appId) => {
+  if (!appId) return
+  _pendingOSAppId = appId
+  eventBus.emit(APP_EVENTS.OS_OPEN_APP, appId)
+}
+
+/**
+ * Consume any queued PortfolioOS app launch request once PortfolioOSDesktop mounts.
+ * @returns {string | null}
+ */
+export const consumePendingOSApp = () => {
+  const next = _pendingOSAppId
+  _pendingOSAppId = null
+  return next
 }
 
 export default eventBus

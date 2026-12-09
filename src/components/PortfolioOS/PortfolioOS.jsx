@@ -19,11 +19,13 @@ import {
   Maximize2,
   Tv,
   MessageSquare,
+  Cpu,
+  Music,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { DESKTOP_ICONS } from './osConfig'
 import useStore from '../../store/useStore'
-import { emitSound } from '../../utils/eventBus'
+import { eventBus, APP_EVENTS, emitSound, consumePendingOSApp } from '../../utils/eventBus'
 import OSWindow from './OSWindow'
 import TerminalApp from './apps/TerminalApp'
 import SkillsApp from './apps/SkillsApp'
@@ -31,6 +33,8 @@ import ProjectsApp from './apps/ProjectsApp'
 import AboutApp from './apps/AboutApp'
 import RecycleApp from './apps/RecycleApp'
 import BBSChatApp from './apps/BBSChatApp'
+import CodeLabApp from './apps/CodeLabApp'
+import LoFiBeatMakerApp from './apps/LoFiBeatMakerApp'
 import './PortfolioOS.css'
 
 // Icon mapping for desktop icons (Lucide React)
@@ -41,6 +45,8 @@ const ICON_MAP = {
   'about-me': <FileText size={32} />,
   'recycle-bin': <Trash2 size={32} />,
   'bbs-chat': <MessageSquare size={32} />,
+  'code-lab': <Cpu size={32} />,
+  'beat-maker': <Music size={32} />,
   'admin-console': <Sliders size={32} />,
 }
 
@@ -52,6 +58,8 @@ const ICON_MAP_SMALL = {
   'about-me': <FileText size={16} />,
   'recycle-bin': <Trash2 size={16} />,
   'bbs-chat': <MessageSquare size={16} />,
+  'code-lab': <Cpu size={16} />,
+  'beat-maker': <Music size={16} />,
   'admin-console': <Sliders size={16} />,
 }
 
@@ -98,13 +106,6 @@ export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
       setShowStartMenu(false)
       emitSound('click')
 
-      // Nếu cửa sổ đang mở thì focus vào nó
-      const existingWindow = windows.find((w) => w.appId === appId && !w.isMinimized)
-      if (existingWindow) {
-        setActiveWindowId(existingWindow.id)
-        return
-      }
-
       const appConfigs = {
         skills: { title: 'My Computer', icon: '▣', size: { width: 470, height: 340 } },
         projects: { title: 'My Projects', icon: '□', size: { width: 490, height: 350 } },
@@ -112,28 +113,50 @@ export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
         about: { title: 'About Me.txt', icon: '≡', size: { width: 430, height: 330 } },
         recycle: { title: 'Recycle Bin', icon: '✘', size: { width: 410, height: 290 } },
         bbs: { title: 'Room BBS — #lobby', icon: '💬', size: { width: 470, height: 340 } },
+        codelab: { title: 'CodeLab — A* & Sort', icon: '⌘', size: { width: 560, height: 370 } },
+        beatmaker: { title: 'Lo-Fi Beat Maker', icon: '♫', size: { width: 560, height: 365 } },
       }
 
       const config = appConfigs[appId]
       if (!config) return
 
-      const newWindow = {
-        id: `window-${++windowCounter.current}`,
-        appId,
-        ...config,
-        position: {
-          x: 50 + ((windows.length * 25) % 140),
-          y: 25 + ((windows.length * 25) % 90),
-        },
-        isMinimized: false,
-        isMaximized: false,
-      }
+      setWindows((prev) => {
+        const existingWindow = prev.find((w) => w.appId === appId)
+        if (existingWindow) {
+          setActiveWindowId(existingWindow.id)
+          return prev.map((w) =>
+            w.id === existingWindow.id ? { ...w, isMinimized: false } : w
+          )
+        }
 
-      setWindows((prev) => [...prev, newWindow])
-      setActiveWindowId(newWindow.id)
+        const newWindow = {
+          id: `window-${++windowCounter.current}`,
+          appId,
+          ...config,
+          position: {
+            x: 50 + ((prev.length * 25) % 140),
+            y: 25 + ((prev.length * 25) % 60),
+          },
+          isMinimized: false,
+          isMaximized: false,
+        }
+        setActiveWindowId(newWindow.id)
+        return [...prev, newWindow]
+      })
     },
-    [windows]
+    []
   )
+
+  useEffect(() => {
+    const queued = consumePendingOSApp()
+    if (queued) openApp(queued)
+
+    const unsub = eventBus.on(APP_EVENTS.OS_OPEN_APP, (appId) => {
+      consumePendingOSApp()
+      openApp(appId)
+    })
+    return () => unsub()
+  }, [openApp])
 
   const closeWindow = useCallback(
     (windowId) => {
@@ -215,6 +238,10 @@ export const PortfolioOSDesktop = memo(function PortfolioOSDesktop({
         return <RecycleApp />
       case 'bbs':
         return <BBSChatApp />
+      case 'codelab':
+        return <CodeLabApp />
+      case 'beatmaker':
+        return <LoFiBeatMakerApp />
       default:
         return null
     }

@@ -18,9 +18,24 @@ import {
   Award,
   Sparkles,
   Share2,
+  ChevronDown,
+  ChevronUp,
+  Route,
+  CheckCircle2,
+  Users,
+  Star,
+  Clock,
+  GitBranch,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { emitSound } from '../../utils/eventBus'
+import {
+  buildFallbackGitHubActivity,
+  getDevPresence,
+  getGitHubActivity,
+  getRepoStatsForProject,
+  formatRelativeCommitTime,
+} from '../../services/githubService'
 import {
   personalInfo as defaultPersonalInfo,
   aboutMe as defaultAboutMe,
@@ -46,11 +61,16 @@ export default function QuickCVOverlay() {
   const [selectedTag, setSelectedTag] = useState('ALL')
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedEmail, setCopiedEmail] = useState(false)
+  const [expandedProjectId, setExpandedProjectId] = useState(null)
+  const [githubData, setGithubData] = useState(() => buildFallbackGitHubActivity())
+  const [devPresence, setDevPresence] = useState(() => getDevPresence())
 
-  // Dynamically hydrate CMS data when opened (never pulling Supabase into initial bundle)
+  // Dynamically hydrate CMS + Live GitHub data when opened (never pulling Supabase into initial bundle)
   useEffect(() => {
     if (!showQuickCV) return
     let active = true
+    setDevPresence(getDevPresence())
+
     import('../../services/dataService')
       .then(async ({ dataService }) => {
         const [liveProjects, liveSkills, liveProfile] = await Promise.all([
@@ -71,6 +91,15 @@ export default function QuickCVOverlay() {
         }
       })
       .catch(() => {})
+
+    getGitHubActivity()
+      .then((activity) => {
+        if (active && activity) {
+          setGithubData(activity)
+        }
+      })
+      .catch(() => {})
+
     return () => {
       active = false
     }
@@ -143,6 +172,16 @@ export default function QuickCVOverlay() {
   ]
 
   const highlights = isEN ? about.highlightsEn || about.highlights : about.highlights || []
+  const localClockLabel = new Date().toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  const ghSourceLabel =
+    githubData?.source === 'live'
+      ? t('game.github.live_badge')
+      : githubData?.source === 'cache'
+        ? t('game.github.cached_badge')
+        : t('game.github.offline_badge')
 
   return (
     <div
@@ -165,6 +204,15 @@ export default function QuickCVOverlay() {
           </div>
 
           <div className="quick-cv-toolbar-actions">
+            <button
+              type="button"
+              className="quick-cv-btn"
+              onClick={() => useStore.getState().startExpressTour()}
+            >
+              <Route size={14} />
+              <span>{t('game.quickcv.express_tour_btn')}</span>
+            </button>
+
             <button
               type="button"
               className="quick-cv-btn"
@@ -212,9 +260,19 @@ export default function QuickCVOverlay() {
           {/* Hero Header */}
           <section className="quick-cv-hero">
             <div className="quick-cv-hero-main">
-              <div className="quick-cv-status-pill">
-                <span className="quick-cv-status-dot" />
-                <span>{t('game.quickcv.open_to_work')}</span>
+              <div className="quick-cv-status-row">
+                <div className="quick-cv-status-pill">
+                  <span className="quick-cv-status-dot" />
+                  <span>{t('game.quickcv.open_to_work')}</span>
+                </div>
+                <div className="quick-cv-presence-pill no-print">
+                  <span
+                    className="quick-cv-presence-dot"
+                    style={{ backgroundColor: devPresence.dot }}
+                  />
+                  <span>{t(devPresence.labelKey)}</span>
+                  <span className="quick-cv-presence-time">{localClockLabel}</span>
+                </div>
               </div>
               <h1 className="quick-cv-name">{info.name}</h1>
               <p className="quick-cv-tagline">
@@ -335,57 +393,188 @@ export default function QuickCVOverlay() {
               </div>
             </div>
 
-            <div className="quick-cv-projects-grid">
-              {filteredProjects.map((project) => (
-                <div key={project.id} className="quick-cv-project-card">
-                  <div className="quick-cv-project-top">
-                    <div>
-                      <h3 className="quick-cv-project-title">{project.title}</h3>
-                      <p className="quick-cv-project-meta">
-                        {project.role} • {isEN ? project.durationEn || project.duration : project.duration}
-                      </p>
-                    </div>
-                    <div className="quick-cv-project-links no-print">
-                      {project.github && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="quick-cv-link-btn"
-                          title={t('game.quickcv.source_code')}
-                        >
-                          <Github size={13} />
-                          <span>{t('game.quickcv.source_code')}</span>
-                        </a>
-                      )}
-                      {project.demo && project.demo !== project.github && (
-                        <a
-                          href={project.demo}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="quick-cv-link-btn accent"
-                          title={t('game.quickcv.live_demo')}
-                        >
-                          <ExternalLink size={13} />
-                          <span>{t('game.quickcv.live_demo')}</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="quick-cv-project-desc">
-                    {isEN ? project.descriptionEn || project.description : project.description}
-                  </p>
-
-                  <div className="quick-cv-tags">
-                    {(project.tags || []).map((tag) => (
-                      <span key={tag} className="quick-cv-tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+            {/* Live GitHub Activity & Contribution Strip */}
+            <div className="quick-cv-github-strip">
+              <div className="quick-cv-github-meta">
+                <div className="quick-cv-github-head">
+                  <Github size={14} />
+                  <strong>@{githubData.username || 'YouAreMyHome'}</strong>
+                  <span className="quick-cv-github-source">{ghSourceLabel}</span>
                 </div>
-              ))}
+                <div className="quick-cv-github-stats">
+                  <span>
+                    <GitBranch size={12} /> {githubData.totalContributions ?? 0}{' '}
+                    {t('game.github.commits_label')}
+                  </span>
+                  <span>
+                    • {githubData.currentStreak ?? 1}d {t('game.github.streak_label')}
+                  </span>
+                  <span>
+                    • {githubData.publicRepos ?? 14} {t('game.github.repos_label')}
+                  </span>
+                  <span>• ★ {githubData.totalStars ?? 0}</span>
+                </div>
+              </div>
+
+              <div
+                className="quick-cv-heatmap-grid"
+                aria-label={t('game.github.activity_title')}
+                title={t('game.github.activity_title')}
+              >
+                {(githubData.cells || []).map((cell, idx) => (
+                  <span
+                    key={cell.date || idx}
+                    className={`quick-cv-heat-cell level-${Math.min(4, Math.max(0, cell.level || 0))}`}
+                    title={`${cell.date}: ${cell.count} ${t('game.github.commits_label')}`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="quick-cv-projects-grid">
+              {filteredProjects.map((project) => {
+                const isExpanded = expandedProjectId === project.id
+                const featuresList = isEN
+                  ? project.featuresEn || project.features || []
+                  : project.features || []
+                const fullDesc = isEN
+                  ? project.fullDescriptionEn || project.fullDescription
+                  : project.fullDescription
+                const teamLabel = isEN ? project.teamEn || project.team : project.team
+                const repoStats = getRepoStatsForProject(githubData, project)
+                const relativePush = repoStats?.pushedAt
+                  ? formatRelativeCommitTime(repoStats.pushedAt, isEN ? 'en' : 'vi')
+                  : ''
+
+                return (
+                  <div
+                    key={project.id}
+                    className={`quick-cv-project-card ${isExpanded ? 'expanded' : ''}`}
+                  >
+                    <div className="quick-cv-project-top">
+                      <div>
+                        <h3 className="quick-cv-project-title">{project.title}</h3>
+                        <p className="quick-cv-project-meta">
+                          {project.role} •{' '}
+                          {isEN ? project.durationEn || project.duration : project.duration}
+                        </p>
+                      </div>
+                      <div className="quick-cv-project-links no-print">
+                        {project.github && (
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="quick-cv-link-btn"
+                            title={t('game.quickcv.source_code')}
+                          >
+                            <Github size={13} />
+                            <span>{t('game.quickcv.source_code')}</span>
+                          </a>
+                        )}
+                        {project.demo && project.demo !== project.github && (
+                          <a
+                            href={project.demo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="quick-cv-link-btn accent"
+                            title={t('game.quickcv.live_demo')}
+                          >
+                            <ExternalLink size={13} />
+                            <span>{t('game.quickcv.live_demo')}</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+
+                    <p className="quick-cv-project-desc">
+                      {isEN ? project.descriptionEn || project.description : project.description}
+                    </p>
+
+                    {repoStats && (
+                      <div className="quick-cv-repo-badges">
+                        <span className="quick-cv-repo-badge star">
+                          <Star size={11} />
+                          <span>{repoStats.stars}</span>
+                        </span>
+                        {repoStats.language && (
+                          <span className="quick-cv-repo-badge">{repoStats.language}</span>
+                        )}
+                        {relativePush && (
+                          <span className="quick-cv-repo-badge">
+                            <Clock size={11} />
+                            <span>
+                              {t('game.github.updated_prefix')} {relativePush}
+                            </span>
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="quick-cv-tags-row">
+                      <div className="quick-cv-tags">
+                        {(project.tags || []).map((tag) => (
+                          <span key={tag} className="quick-cv-tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        className="quick-cv-case-toggle no-print"
+                        aria-expanded={isExpanded}
+                        onClick={() => {
+                          emitSound('click')
+                          setExpandedProjectId(isExpanded ? null : project.id)
+                        }}
+                      >
+                        <span>
+                          {isExpanded
+                            ? t('game.quickcv.case_study_close')
+                            : t('game.quickcv.case_study_open')}
+                        </span>
+                        {isExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                      </button>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="quick-cv-case-body no-print">
+                        {project.image && (
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="quick-cv-case-thumb"
+                            loading="lazy"
+                          />
+                        )}
+                        {fullDesc && <p className="quick-cv-case-full">{fullDesc}</p>}
+                        {teamLabel && (
+                          <div className="quick-cv-case-team">
+                            <Users size={12} />
+                            <span>
+                              {t('game.quickcv.team_label')}: {teamLabel}
+                            </span>
+                          </div>
+                        )}
+                        {featuresList.length > 0 && (
+                          <div className="quick-cv-case-features-wrap">
+                            <div className="quick-cv-case-sub">{t('game.quickcv.key_highlights')}</div>
+                            <ul className="quick-cv-case-features">
+                              {featuresList.map((feat, fIdx) => (
+                                <li key={fIdx}>
+                                  <CheckCircle2 size={12} />
+                                  <span>{feat}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </section>
 

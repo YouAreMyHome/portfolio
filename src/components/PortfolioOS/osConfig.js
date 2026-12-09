@@ -75,6 +75,20 @@ export const DESKTOP_ICONS = [
     position: { x: 20, y: 340 },
   },
   {
+    id: 'code-lab',
+    name: 'CodeLab',
+    icon: '⌘',
+    app: 'codelab',
+    position: { x: 105, y: 20 },
+  },
+  {
+    id: 'beat-maker',
+    name: 'Lo-Fi Beats',
+    icon: '♫',
+    app: 'beatmaker',
+    position: { x: 105, y: 100 },
+  },
+  {
     id: 'admin-console',
     name: 'Admin CMS',
     icon: '⚙',

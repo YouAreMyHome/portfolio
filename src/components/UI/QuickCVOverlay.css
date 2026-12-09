@@ -499,11 +499,128 @@
   color: var(--studio-muted-dark);
 }
 
+.quick-cv-tags-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
 .quick-cv-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: auto;
+}
+
+.quick-cv-case-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface);
+  color: var(--studio-accent);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quick-cv-case-toggle:hover {
+  border-color: var(--studio-accent);
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-toggle {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark);
+  color: var(--studio-accent-dark);
+}
+
+.quick-cv-case-body {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--studio-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-body {
+  border-top-color: var(--studio-border-dark);
+}
+
+.quick-cv-case-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--studio-border);
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-thumb {
+  border-color: var(--studio-border-dark);
+}
+
+.quick-cv-case-full {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--studio-ink);
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-full {
+  color: var(--studio-ink-dark);
+}
+
+.quick-cv-case-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--studio-muted);
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-team {
+  color: var(--studio-muted-dark);
+}
+
+.quick-cv-case-sub {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--studio-accent);
+  margin-bottom: 4px;
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-sub {
+  color: var(--studio-accent-dark);
+}
+
+.quick-cv-case-features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-cv-case-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--studio-muted);
+}
+
+.quick-cv-backdrop.dark .quick-cv-case-features li {
+  color: var(--studio-muted-dark);
 }
 
 .quick-cv-tag {
@@ -712,6 +829,184 @@
 
 .quick-cv-backdrop.dark .quick-cv-award-item span {
   color: var(--studio-muted-dark);
+}
+
+/* Real-Time Dev Presence Pill */
+.quick-cv-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quick-cv-presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--studio-ink);
+  background: var(--studio-surface-subtle);
+  border: 1px solid var(--studio-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.quick-cv-backdrop.dark .quick-cv-presence-pill {
+  color: var(--studio-ink-dark);
+  background: var(--studio-surface-dark-subtle);
+  border-color: var(--studio-border-dark);
+}
+
+.quick-cv-presence-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.quick-cv-presence-time {
+  color: var(--studio-muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+.quick-cv-backdrop.dark .quick-cv-presence-time {
+  color: var(--studio-muted-dark);
+}
+
+/* Live GitHub Strip + 16x7 Mini Heatmap */
+.quick-cv-github-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface-subtle);
+}
+
+.quick-cv-backdrop.dark .quick-cv-github-strip {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark-subtle);
+}
+
+.quick-cv-github-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quick-cv-github-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+}
+
+.quick-cv-github-source {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #15803d;
+}
+
+.quick-cv-backdrop.dark .quick-cv-github-source {
+  color: #4ade80;
+}
+
+.quick-cv-github-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--studio-muted);
+}
+
+.quick-cv-github-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quick-cv-backdrop.dark .quick-cv-github-stats {
+  color: var(--studio-muted-dark);
+}
+
+.quick-cv-heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 8px);
+  grid-auto-flow: column;
+  grid-auto-columns: 8px;
+  gap: 2.5px;
+}
+
+.quick-cv-heat-cell {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.quick-cv-heat-cell.level-0 {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.quick-cv-heat-cell.level-1 {
+  background: #0e4429;
+}
+
+.quick-cv-heat-cell.level-2 {
+  background: #006d32;
+}
+
+.quick-cv-heat-cell.level-3 {
+  background: #26a641;
+}
+
+.quick-cv-heat-cell.level-4 {
+  background: #39d353;
+}
+
+/* Live Repo Badges inside Project Cards */
+.quick-cv-repo-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-cv-repo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--studio-muted);
+}
+
+.quick-cv-repo-badge.star {
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.quick-cv-backdrop.dark .quick-cv-repo-badge {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark);
+  color: var(--studio-muted-dark);
+}
+
+.quick-cv-backdrop.dark .quick-cv-repo-badge.star {
+  color: #fbbf24;
 }
 
 /* Mobile Responsive */

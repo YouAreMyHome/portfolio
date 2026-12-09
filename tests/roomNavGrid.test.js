@@ -8,8 +8,16 @@ import {
   resolveCollision,
   findNearestWalkable,
   findPathAStar,
+  NAV_GRID_META,
+  getWalkGridSnapshot,
+  tracePathAStar,
 } from '../src/components/Room/PixelPerson/roomNavGrid.js'
 import { ROOM_LANDMARKS } from '../src/data/explorationData.js'
+import {
+  FLANNEL_PALETTES,
+  ROOM_WAYPOINTS,
+  computeNavPath,
+} from '../src/components/Room/PixelPerson/avatarConfig.js'
 
 describe('roomNavGrid A* pathfinding & collision guard', () => {
   it('treats open room center as walkable and rejects out-of-bounds coordinates', () => {
@@ -73,5 +81,31 @@ describe('roomNavGrid A* pathfinding & collision guard', () => {
         )
       }
     }
+  })
+
+  it('exposes avatar flannel palettes and multi-step BFS waypoint paths', () => {
+    for (const key of ['navy', 'sage', 'terracotta', 'charcoal', 'lavender']) {
+      assert.ok(FLANNEL_PALETTES[key]?.primary && FLANNEL_PALETTES[key]?.dark)
+    }
+
+    const path = computeNavPath(ROOM_WAYPOINTS.bedside, 'rainy')
+    assert.ok(Array.isArray(path) && path.length >= 3)
+    const last = path[path.length - 1]
+    assert.equal(last.x, ROOM_WAYPOINTS.rainy[0])
+    assert.equal(last.z, ROOM_WAYPOINTS.rainy[2])
+  })
+
+  it('captures 30x30 snapshot and traces A* exploration waves + smoothed telemetry', () => {
+    const snap = getWalkGridSnapshot()
+    assert.equal(snap.dim, NAV_GRID_META.dim)
+    assert.equal(snap.cells.length, 30 * 30)
+    assert.equal(snap.obstacles, ROOM_OBSTACLES)
+
+    const trace = tracePathAStar(0, 1.2, 2.7, -3.1)
+    assert.equal(trace.reachable, true)
+    assert.ok(trace.visitedOrder.length >= trace.rawPathCells.length)
+    assert.ok(trace.rawPathCells.length >= 2)
+    assert.ok(trace.smoothedWorldPath.length >= 1)
+    assert.ok(trace.pathLengthMeters > 0)
   })
 })

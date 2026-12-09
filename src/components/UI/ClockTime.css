@@ -83,6 +83,27 @@
   white-space: nowrap;
 }
 
+.clock-presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  font-size: 11px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.clock-presence-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
 @media (max-width: 768px) {
   .clock-time-overlay {
     top: 72px;
@@ -93,13 +114,16 @@
   .clock-time-badge {
     padding: 6px 14px;
     gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 
   .clock-time-digits {
     font-size: 14px;
   }
 
-  .clock-seconds {
+  .clock-seconds,
+  .clock-presence-divider {
     display: none;
   }
 

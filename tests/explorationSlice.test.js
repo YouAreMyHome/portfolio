@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { createExplorationSlice } from '../src/store/slices/explorationSlice.js'
-import { HIDDEN_COLLECTIBLES } from '../src/data/explorationData.js'
+import { HIDDEN_COLLECTIBLES, EXPRESS_TOUR_STOPS } from '../src/data/explorationData.js'
 
 if (typeof globalThis.localStorage === 'undefined') {
   const mem = new Map()
@@ -152,5 +152,29 @@ describe('explorationSlice gameplay, Act I/II & panel mutual exclusion', () => {
     assert.equal(get().wallTheme, 'sage')
     assert.equal(get().deskLedTheme, 'cyan')
     assert.equal(get().catTheme, 'snow')
+  })
+
+  it('walks through the 4-stop Recruiter Express Tour and finishes on Quick-CV 2D', () => {
+    const { get } = createSliceHarness()
+    get().startExpressTour()
+
+    assert.equal(get().gameMode, 'tour')
+    assert.equal(get().tourActive, true)
+    assert.equal(get().tourVariant, 'express')
+    assert.equal(get().tourIndex, 0)
+    assert.equal(get().activeDialogue.landmarkId, EXPRESS_TOUR_STOPS[0].landmarkId)
+
+    for (let i = 1; i < EXPRESS_TOUR_STOPS.length; i++) {
+      get().nextTourStop()
+      assert.equal(get().tourIndex, i)
+      assert.equal(get().activeDialogue.landmarkId, EXPRESS_TOUR_STOPS[i].landmarkId)
+    }
+
+    // Advancing past final stop finishes tour and opens Quick-CV 2D
+    get().nextTourStop()
+    assert.equal(get().tourActive, false)
+    assert.equal(get().tourCompleted, true)
+    assert.equal(get().gameMode, 'explore')
+    assert.equal(get().showQuickCV, true)
   })
 })
