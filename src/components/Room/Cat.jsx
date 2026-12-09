@@ -124,6 +124,8 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
   const awakeTimerRef = useRef(0)
   const trotPhaseRef = useRef(0)
   const initializedRef = useRef(false)
+  const prevLaserRef = useRef({ x: 0, z: 0, init: false })
+  const laserSpeedRef = useRef(0)
   const [isAwake, setIsAwake] = useState(false)
 
   const characterAction = useStore((state) => state.characterAction)
@@ -214,11 +216,21 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
 
           const tx = clampRugX(playerState.laserPos.x)
           const tz = clampRugZ(playerState.laserPos.z)
+          if (prevLaserRef.current.init) {
+            const instVel = Math.hypot(tx - prevLaserRef.current.x, tz - prevLaserRef.current.z) / Math.max(dt, 0.008)
+            laserSpeedRef.current = THREE.MathUtils.lerp(laserSpeedRef.current, instVel, Math.min(1, dt * 10))
+          } else {
+            prevLaserRef.current.init = true
+          }
+          prevLaserRef.current.x = tx
+          prevLaserRef.current.z = tz
+
+          const chaseSpeed = THREE.MathUtils.clamp(1.25 + laserSpeedRef.current * 0.35, 1.25, 2.35)
           const dx = tx - catPos.x
           const dz = tz - catPos.z
           const dist = Math.hypot(dx, dz)
           if (dist > 0.14) {
-            const step = Math.min(dist, 1.45 * dt)
+            const step = Math.min(dist, chaseSpeed * dt)
             catPos.x += (dx / dist) * step
             catPos.z += (dz / dist) * step
             trotPhaseRef.current = (trotPhaseRef.current + step * 17) % (Math.PI * 2)
@@ -229,6 +241,8 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
             targetCatY = homePosition[1] + Math.abs(Math.sin(t * 10)) * 0.08
           }
         } else if (playerState.yarnSpeed > 0.25 && yarnInRug) {
+          prevLaserRef.current.init = false
+          laserSpeedRef.current = 0
           aiStateRef.current = 'chase'
           awakeTimerRef.current = Math.max(awakeTimerRef.current, 14)
           if (!isAwake) setIsAwake(true)
@@ -466,17 +480,33 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
         breathRef.current.position.y = 0
       }
     } else {
-      // ─── TRẠNG THÁI NẰM NGỦ BÌNH YÊN (Resting / Sleeping) ───
+      prevLaserRef.current.init = false
+      laserSpeedRef.current = 0
+      const isRainyRest = storeState.lightingPreset === 'rainy'
+      const isMusicGrooving = Boolean(storeState.isRecordPlaying)
+
+      // ─── TRẠNG THÁI NẰM NGỦ BÌNH YÊN / CUỘN TRÒN NGÀY MƯA / NHÚN NHẠC LO-FI ───
       if (headRef.current) {
-        const targetHeadX = isHovered ? -0.16 - state.pointer.y * 0.18 : 0.08
-        const targetHeadY = isHovered ? state.pointer.x * 0.45 : 0
+        const musicBob = isMusicGrooving ? Math.sin(t * 5.6) * 0.055 : 0
+        const targetHeadX = isHovered
+          ? -0.16 - state.pointer.y * 0.18
+          : (isRainyRest ? 0.19 : 0.08) + musicBob
+        const targetHeadY = isHovered
+          ? state.pointer.x * 0.45
+          : isMusicGrooving
+            ? Math.sin(t * 2.8) * 0.09
+            : 0
         const targetHeadZ = isHovered ? -state.pointer.x * 0.12 : 0
-        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, targetHeadX, dt * 5)
+        headRef.current.rotation.x = THREE.MathUtils.lerp(headRef.current.rotation.x, targetHeadX, dt * 6)
         headRef.current.rotation.z = THREE.MathUtils.lerp(headRef.current.rotation.z, targetHeadZ, dt * 5)
         headRef.current.rotation.y = THREE.MathUtils.lerp(headRef.current.rotation.y, targetHeadY, dt * 5)
       }
       if (leftEarRef.current && rightEarRef.current) {
-        const earTarget = isHovered ? -0.14 : 0
+        const earTarget = isHovered
+          ? -0.14
+          : isMusicGrooving
+            ? Math.sin(t * 5.6) * 0.06
+            : 0
         leftEarRef.current.rotation.z = THREE.MathUtils.lerp(leftEarRef.current.rotation.z, earTarget, dt * 6)
         rightEarRef.current.rotation.z = THREE.MathUtils.lerp(rightEarRef.current.rotation.z, -earTarget, dt * 6)
       }
@@ -485,21 +515,36 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
         spineRef.current.rotation.x = THREE.MathUtils.lerp(spineRef.current.rotation.x, 0, dt * 5)
       }
       if (tailBaseRef.current) {
-        tailBaseRef.current.rotation.y = THREE.MathUtils.lerp(tailBaseRef.current.rotation.y, Math.sin(t * 1.0) * 0.08, dt * 3)
+        const tailBaseTargetY = isRainyRest
+          ? 0.34
+          : isMusicGrooving
+            ? Math.sin(t * 2.8) * 0.14
+            : Math.sin(t * 1.0) * 0.08
+        tailBaseRef.current.rotation.y = THREE.MathUtils.lerp(tailBaseRef.current.rotation.y, tailBaseTargetY, dt * 4)
         tailBaseRef.current.rotation.x = THREE.MathUtils.lerp(tailBaseRef.current.rotation.x, 0, dt * 4)
         tailBaseRef.current.rotation.z = THREE.MathUtils.lerp(tailBaseRef.current.rotation.z, 0, dt * 6)
       }
       if (tailMidRef.current) {
         tailMidRef.current.rotation.x = THREE.MathUtils.lerp(tailMidRef.current.rotation.x, 0, dt * 6)
-        tailMidRef.current.rotation.y = THREE.MathUtils.lerp(tailMidRef.current.rotation.y, 0, dt * 4)
+        tailMidRef.current.rotation.y = THREE.MathUtils.lerp(
+          tailMidRef.current.rotation.y,
+          isRainyRest ? 0.42 : 0,
+          dt * 4
+        )
         tailMidRef.current.rotation.z = THREE.MathUtils.lerp(tailMidRef.current.rotation.z, 0, dt * 4)
       }
       if (tailTipRef.current) {
-        tailTipRef.current.rotation.y = THREE.MathUtils.lerp(tailTipRef.current.rotation.y, 0, dt * 4)
+        tailTipRef.current.rotation.y = THREE.MathUtils.lerp(
+          tailTipRef.current.rotation.y,
+          isMusicGrooving ? Math.sin(t * 5.6) * 0.32 : 0,
+          dt * 6
+        )
       }
       if (breathRef.current) {
-        breathRef.current.scale.y = 1 + Math.sin(t * 1.6) * 0.035
-        breathRef.current.position.y = Math.sin(t * 1.6) * 0.004
+        const breathRate = isRainyRest ? 1.15 : 1.6
+        const breathAmp = isRainyRest ? 0.045 : 0.035
+        breathRef.current.scale.y = 1 + Math.sin(t * breathRate) * breathAmp
+        breathRef.current.position.y = Math.sin(t * breathRate) * 0.004
       }
     }
   })

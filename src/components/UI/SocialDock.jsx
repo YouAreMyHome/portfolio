@@ -5,6 +5,7 @@ import useStore from '../../store/useStore'
 import { HIDDEN_COLLECTIBLES, getExplorerRank } from '../../data/explorationData'
 import playerState from '../../utils/playerState'
 import { eventBus, APP_EVENTS, emitSound, emitGameWalkTo } from '../../utils/eventBus'
+import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
 import './SocialDock.css'
 
 const EMOTES = ['👋', '❤️', '✨', '🐱']
@@ -27,9 +28,8 @@ function formatDuration(ms) {
 function SocialDock() {
   const { t } = useTranslation()
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
-  const showWelcome = useStore((state) => state.showWelcome)
-  const activePanel = useStore((state) => state.activePanel)
-  const showPhotoMode = useStore((state) => state.showPhotoMode)
+  const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const hideBottomHints = useStore(shouldHideBottomHints)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
 
@@ -248,7 +248,7 @@ function SocialDock() {
     bestSpeedrunMs,
   ])
 
-  if (!hasEnteredRoom || showWelcome || activePanel !== null || showPhotoMode) {
+  if (hideRoomChrome) {
     return null
   }
 
@@ -545,6 +545,20 @@ function SocialDock() {
             🤝 {t('game.social.coop_hint')}
           </div>
 
+          <div className="social-popover-emotes">
+            {EMOTES.map((em) => (
+              <button
+                key={`pop_${em}`}
+                type="button"
+                className="social-emote-btn"
+                onClick={() => handleEmote(em)}
+                title={em}
+              >
+                {em}
+              </button>
+            ))}
+          </div>
+
           <div className="social-btn-row">
             <button
               type="button"
@@ -579,7 +593,7 @@ function SocialDock() {
         </div>
       )}
 
-      <div className={`social-dock-bar ${isDark ? 'dark' : ''}`}>
+      <div className={`social-dock-bar ${isDark ? 'dark' : ''} ${hideBottomHints && !showSocialPanel ? 'dock-hidden-compact' : ''}`}>
         <button
           type="button"
           className={`social-status-btn ${showSocialPanel ? 'active' : ''}`}

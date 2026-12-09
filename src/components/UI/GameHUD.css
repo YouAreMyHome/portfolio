@@ -5,8 +5,8 @@
 .game-top-left-stack {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  top: 18px;
-  left: 20px;
+  top: 16px;
+  left: 16px;
   z-index: 52;
   display: flex;
   flex-direction: column;
@@ -212,7 +212,7 @@
 .game-center-stack {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  top: 18px;
+  top: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 52;
@@ -308,8 +308,8 @@
 .game-action-dock {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  right: 20px;
-  top: 72px;
+  right: 16px;
+  top: 70px;
   z-index: 51;
   display: flex;
   flex-direction: column;
@@ -399,10 +399,10 @@
 .game-tools-drawer {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  right: 76px;
-  top: 72px;
+  right: 72px;
+  top: 70px;
   z-index: 62;
-  width: 240px;
+  width: 248px;
   max-width: calc(100vw - 24px);
   padding: 12px;
   border-radius: 18px;
@@ -423,13 +423,37 @@
   box-shadow: var(--studio-shadow-dark);
 }
 
+.game-tools-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 4px 6px;
+}
+
 .game-tools-title {
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--studio-muted);
-  padding: 2px 6px 4px;
+}
+
+.game-tools-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--studio-surface-subtle);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.game-tools-drawer.dark .game-tools-close {
+  background: var(--studio-surface-dark-subtle);
 }
 
 .game-tools-drawer.dark .game-tools-title {
@@ -485,7 +509,7 @@
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
   left: 50%;
-  bottom: 20px;
+  bottom: 16px;
   transform: translateX(-50%);
   z-index: 48;
   display: inline-flex;
@@ -530,63 +554,84 @@
   color: var(--studio-ink-dark);
 }
 
-@media (max-width: 900px) {
-  .game-top-left-stack {
-    top: max(12px, env(safe-area-inset-top, 12px));
-    left: 12px;
-  }
-
-  .game-explorer-card {
-    min-width: 170px;
-    padding: 8px 10px;
-  }
-
+@media (max-width: 1120px) {
   .game-center-stack {
-    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 78px);
+    top: 66px;
   }
+}
 
-  .game-mode-btn {
-    padding: 5px 9px;
-    font-size: 11px;
-  }
-
-  .game-action-dock {
-    right: 12px;
-    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 56px);
-  }
-
-  .game-tools-drawer {
-    right: 64px;
-    top: calc(max(12px, env(safe-area-inset-top, 12px)) + 56px);
-  }
-
+@media (max-width: 900px) {
   .game-controls-legend {
     display: none;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 768px) {
+  .game-top-left-stack {
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: 10px;
+    max-width: calc(100vw - 208px);
+  }
+
   .game-explorer-card {
-    min-width: 152px;
-    padding: 7px 9px;
-    gap: 5px;
+    min-width: 0;
+    padding: 6px 10px;
+    gap: 3px;
+    border-radius: 14px;
   }
 
   .game-card-title {
-    font-size: 13px;
+    font-size: 12.5px;
   }
 
   .game-stats-row {
     font-size: 10.5px;
-    gap: 5px;
+    gap: 6px;
   }
 
-  .game-story-orbs-inline {
-    display: none;
+  .game-center-stack {
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 54px);
+  }
+
+  .game-mode-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+  .game-action-dock {
+    right: 10px;
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 100px);
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .game-dock-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .game-tools-drawer {
+    left: 10px;
+    right: 10px;
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    width: auto;
+    max-width: none;
+    max-height: 64vh;
+    max-height: 64dvh;
+    overflow-y: auto;
+    z-index: 66;
   }
 
   .game-story-whisper {
-    bottom: 128px;
+    bottom: max(118px, calc(env(safe-area-inset-bottom, 16px) + 102px));
     font-size: 11.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .game-rank-pill,
+  .game-story-orbs-inline {
+    display: none;
   }
 }

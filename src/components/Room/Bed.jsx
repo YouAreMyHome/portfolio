@@ -45,6 +45,8 @@ function Bed() {
   const isCharacterSleeping = useStore((state) => state.isCharacterSleeping)
   const characterAction = useStore((state) => state.characterAction)
   const bedStage = useStore((state) => state.bedStage)
+  const bedLampOn = useStore((state) => state.bedLampOn)
+  const toggleBedLamp = useStore((state) => state.toggleBedLamp)
   const isNight = isNightMode || lightingPreset === 'night'
 
   const oakWood = '#b08053'
@@ -413,8 +415,14 @@ function Bed() {
 
         {/* ── Đồ vật trên mặt tủ đầu giường ── */}
 
-        {/* A. Đèn ngủ vật lý IES có chao (Shaded Table Lamp) */}
-        <group position={[-0.08, 0.51, -0.06]}>
+        {/* A. Đèn ngủ vật lý IES có chao (Shaded Table Lamp — Click to toggle independently) */}
+        <group
+          position={[-0.08, 0.51, -0.06]}
+          onClick={(e) => {
+            e.stopPropagation()
+            toggleBedLamp()
+          }}
+        >
           {/* Chân đế kim loại vàng đồng */}
           <mesh position={[0, 0.012, 0]} castShadow>
             <cylinderGeometry args={[0.048, 0.054, 0.024, 16]} />
@@ -429,9 +437,9 @@ function Bed() {
           <mesh position={[0, 0.24, 0]}>
             <cylinderGeometry args={[0.085, 0.13, 0.17, 24, 1, true]} />
             <meshStandardMaterial
-              color={isNight ? '#fef3c7' : '#f8fafc'}
-              emissive={isNight ? '#f59e0b' : lightingPreset === 'sunset' ? '#f59e0b' : '#000000'}
-              emissiveIntensity={isNight ? 0.72 : lightingPreset === 'sunset' ? 0.5 : 0}
+              color={bedLampOn ? '#fef3c7' : '#f8fafc'}
+              emissive={bedLampOn ? '#f59e0b' : '#000000'}
+              emissiveIntensity={bedLampOn ? 0.92 : 0}
               toneMapped={false}
               side={2}
               roughness={0.7}

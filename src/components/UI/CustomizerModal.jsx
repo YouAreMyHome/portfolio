@@ -1,5 +1,19 @@
 import { memo, useState } from 'react'
-import { X, Palette, Check, Glasses, Headphones, Crown, Lock, Ban, Sparkles, Share2 } from 'lucide-react'
+import {
+  X,
+  Palette,
+  Check,
+  Glasses,
+  Headphones,
+  Crown,
+  Lock,
+  Ban,
+  Sparkles,
+  Share2,
+  Lightbulb,
+  Bookmark,
+  Trash2,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { emitSound } from '../../utils/eventBus'
@@ -79,6 +93,16 @@ function CustomizerModal() {
   const crownUnlocked = useStore((state) => state.crownUnlocked)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
+  const deskLampOn = useStore((state) => state.deskLampOn)
+  const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
+  const stringLightsOn = useStore((state) => state.stringLightsOn)
+  const toggleStringLights = useStore((state) => state.toggleStringLights)
+  const bedLampOn = useStore((state) => state.bedLampOn)
+  const toggleBedLamp = useStore((state) => state.toggleBedLamp)
+  const roomMoodSlots = useStore((state) => state.roomMoodSlots)
+  const saveRoomMoodSlot = useStore((state) => state.saveRoomMoodSlot)
+  const applyRoomMoodSlot = useStore((state) => state.applyRoomMoodSlot)
+  const clearRoomMoodSlot = useStore((state) => state.clearRoomMoodSlot)
 
   const [shareCopied, setShareCopied] = useState(false)
 
@@ -264,6 +288,92 @@ function CustomizerModal() {
               <span>{t(`game.customizer.seasons.${opt.id}`)}</span>
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Smart Home Lights */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.smart_lights')}</span>
+        <div className="customizer-chips">
+          <button
+            type="button"
+            className={`customizer-chip-btn ${deskLampOn ? 'active' : ''}`}
+            onClick={toggleDeskLamp}
+          >
+            <Lightbulb size={14} />
+            <span>{t('game.customizer.light_desk')}</span>
+          </button>
+          <button
+            type="button"
+            className={`customizer-chip-btn ${stringLightsOn ? 'active' : ''}`}
+            onClick={toggleStringLights}
+          >
+            <Sparkles size={14} />
+            <span>{t('game.customizer.light_fairy')}</span>
+          </button>
+          <button
+            type="button"
+            className={`customizer-chip-btn ${bedLampOn ? 'active' : ''}`}
+            onClick={toggleBedLamp}
+          >
+            <Lightbulb size={14} />
+            <span>{t('game.customizer.light_bed')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Saved Room Mood Slots (3 Slots) */}
+      <div className="customizer-section">
+        <span className="customizer-label">{t('game.customizer.mood_slots')}</span>
+        <div className="customizer-mood-slots">
+          {[0, 1, 2].map((slotIdx) => {
+            const saved = roomMoodSlots?.[slotIdx]
+            const ledOpt = LED_OPTIONS.find((l) => l.id === saved?.deskLedTheme)
+            return (
+              <div key={slotIdx} className="customizer-mood-row">
+                <div className="customizer-mood-info">
+                  <span
+                    className="customizer-mood-dot"
+                    style={{ backgroundColor: ledOpt?.color || '#64748b' }}
+                  />
+                  <span>
+                    {t('game.customizer.slot_label')} {slotIdx + 1}
+                    {saved ? ` • ${saved.lightingPreset}` : ` (${t('game.customizer.slot_empty')})`}
+                  </span>
+                </div>
+                <div className="customizer-mood-actions">
+                  <button
+                    type="button"
+                    className="customizer-slot-btn"
+                    onClick={() => saveRoomMoodSlot(slotIdx)}
+                    title={t('game.customizer.slot_save')}
+                  >
+                    <Bookmark size={12} />
+                    <span>{t('game.customizer.slot_save')}</span>
+                  </button>
+                  {saved && (
+                    <>
+                      <button
+                        type="button"
+                        className="customizer-slot-btn apply"
+                        onClick={() => applyRoomMoodSlot(slotIdx)}
+                      >
+                        {t('game.customizer.slot_apply')}
+                      </button>
+                      <button
+                        type="button"
+                        className="customizer-slot-btn clear"
+                        onClick={() => clearRoomMoodSlot(slotIdx)}
+                        aria-label={t('game.customizer.slot_clear')}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
 

@@ -6,13 +6,14 @@ import { LANDMARK_MAP, GUIDED_TOUR_STOPS, EXPRESS_TOUR_STOPS } from '../../data/
 import { executeLandmarkAction } from '../../utils/landmarkActions'
 import { emitSound } from '../../utils/eventBus'
 import { prefersReducedMotion } from '../../utils/reducedMotion'
+import { isFullscreenOverlayOpen } from '../../utils/uiLayoutState'
 import './DialogueBox.css'
 
 function DialogueBox() {
   const { t, i18n } = useTranslation()
   const activeDialogue = useStore((state) => state.activeDialogue)
   const closeDialogue = useStore((state) => state.closeDialogue)
-  const activePanel = useStore((state) => state.activePanel)
+  const fullscreenOverlayOpen = useStore(isFullscreenOverlayOpen)
   const tourActive = useStore((state) => state.tourActive)
   const tourIndex = useStore((state) => state.tourIndex)
   const tourVariant = useStore((state) => state.tourVariant)
@@ -61,7 +62,7 @@ function DialogueBox() {
     return () => clearInterval(interval)
   }, [activeDialogue, fullText])
 
-  if (!activeDialogue || activePanel !== null) return null
+  if (!activeDialogue || fullscreenOverlayOpen) return null
 
   const landmark = LANDMARK_MAP[landmarkId]
   if (!landmark) return null

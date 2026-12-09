@@ -633,7 +633,17 @@
         "autumn": "Thu (Lá Rơi)",
         "winter": "Đông (Tuyết Rơi)",
         "festival": "Lễ Hội"
-      }
+      },
+      "smart_lights": "Đèn Thông Minh",
+      "light_desk": "Đèn bàn",
+      "light_fairy": "Đèn dây",
+      "light_bed": "Đèn ngủ",
+      "mood_slots": "Preset Phòng Cá Nhân (3 Slot)",
+      "slot_label": "Slot",
+      "slot_empty": "Trống",
+      "slot_save": "Lưu",
+      "slot_apply": "Dùng",
+      "slot_clear": "Xoá"
     },
     "tactile": {
       "keepsake_whisper": "Tìm thấy Băng Cassette Vàng ẩn trong ngăn kéo (+30 XP)!",
@@ -653,7 +663,8 @@
       "pong": "Cúp Bóng Bàn Neon",
       "dino": "Cúp Khủng Long Chạy",
       "tetris": "Cúp Khối Xếp Hình",
-      "breakout": "Cúp Phá Gạch Neon"
+      "breakout": "Cúp Phá Gạch Neon",
+      "invaders": "Cúp Phi Thuyền Pixel"
     },
     "act2": {
       "unlocked_whisper": "Mở khóa Golden Dev Rig & Lõi Kiến Trúc Hoàng Kim (+300 XP)!",

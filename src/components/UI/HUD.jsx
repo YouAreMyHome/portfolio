@@ -19,6 +19,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { useSounds, useSoundStore, resumeAudioContext } from '../../utils/useSounds'
+import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
 import './HUD.css'
 
 /**
@@ -36,6 +37,8 @@ function HUD({ isTouchDevice = false }) {
   const setLightingPreset = useStore((state) => state.setLightingPreset)
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const showWelcome = useStore((state) => state.showWelcome)
+  const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const hideBottomHints = useStore(shouldHideBottomHints)
   const ambientAudioOn = useStore((state) => state.ambientAudioOn)
   const toggleAmbientAudio = useStore((state) => state.toggleAmbientAudio)
   const graphicsMode = useStore((state) => state.graphicsMode)
@@ -166,12 +169,12 @@ function HUD({ isTouchDevice = false }) {
 
   const currentPreset = presetList.find((p) => p.id === activePreset) || presetList[0]
 
-  if (showWelcome || !hasEnteredRoom) return null
+  if (hideRoomChrome) return null
 
   return (
     <>
       {/* Hover tooltip */}
-      {hoverText && (
+      {hoverText && !hideBottomHints && (
         <div className={`hud-tooltip ${isDark ? 'dark' : ''}`}>
           <span className="hud-tooltip-dot" />
           {hoverText}
@@ -203,11 +206,11 @@ function HUD({ isTouchDevice = false }) {
             <kbd className="hud-kbd">Ctrl K</kbd>
           </button>
 
-          <span className="hud-divider" />
+          <span className="hud-divider hud-desktop-only" />
 
           {/* Graphics Quality Toggle (Smooth 60 FPS vs High Bloom) */}
           <button
-            className={`hud-btn ${graphicsMode === 'high' ? 'active' : ''}`}
+            className={`hud-btn hud-desktop-only ${graphicsMode === 'high' ? 'active' : ''}`}
             onClick={toggleGraphicsMode}
             title={t(`game.hud.gfx_${graphicsMode}`)}
             aria-label="Toggle graphics quality"
@@ -217,7 +220,7 @@ function HUD({ isTouchDevice = false }) {
 
           {/* Ambient Soundscape toggle */}
           <button
-            className={`hud-btn ${ambientAudioOn ? 'active' : ''}`}
+            className={`hud-btn hud-desktop-only ${ambientAudioOn ? 'active' : ''}`}
             onClick={() => {
               resumeAudioContext()
               toggleAmbientAudio()
@@ -298,7 +301,7 @@ function HUD({ isTouchDevice = false }) {
       </div>
 
       {/* Bottom-left instructions — desktop non-explore fallback, auto-fades */}
-      {!isTouchDevice && showHints && gameMode !== 'explore' && (
+      {!isTouchDevice && showHints && gameMode !== 'explore' && !hideBottomHints && (
         <div className={`hud-hints ${isDark ? 'dark' : ''} ${hintsFaded ? 'fade-out' : ''}`}>
           <div className="hud-hint">
             <Move size={12} />

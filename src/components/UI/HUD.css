@@ -6,7 +6,7 @@
 .hud-tooltip {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  bottom: 28px;
+  bottom: 64px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -23,7 +23,7 @@
   box-shadow: var(--studio-shadow);
   animation: hud-fadeUp 0.22s ease-out;
   pointer-events: none;
-  z-index: 50;
+  z-index: 58;
   white-space: nowrap;
 }
 
@@ -61,8 +61,8 @@
 .hud-controls {
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   position: fixed;
-  top: 18px;
-  right: 20px;
+  top: 16px;
+  right: 16px;
   display: flex;
   align-items: center;
   z-index: 52;
@@ -336,23 +336,30 @@
 }
 
 @media (max-width: 900px) {
-  .hud-controls {
-    top: max(12px, env(safe-area-inset-top, 12px));
-    right: 12px;
-  }
-
-  .hud-btn {
-    height: 32px;
-    min-width: 32px;
-    padding: 0 7px;
-  }
-
   .hud-hints {
     display: none;
   }
+}
+
+@media (max-width: 768px) {
+  .hud-controls {
+    top: max(10px, env(safe-area-inset-top, 10px));
+    right: 10px;
+  }
+
+  .hud-desktop-only,
+  .hud-divider.hud-desktop-only {
+    display: none;
+  }
+
+  .hud-btn {
+    height: 30px;
+    min-width: 30px;
+    padding: 0 6px;
+  }
 
   .hud-tooltip {
-    bottom: 84px;
+    bottom: max(116px, calc(env(safe-area-inset-bottom, 16px) + 100px));
     font-size: 12px;
     padding: 7px 14px;
     max-width: 88vw;

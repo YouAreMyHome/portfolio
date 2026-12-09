@@ -104,6 +104,7 @@ function SceneLighting() {
   const lightingPreset = useStore((state) => state.lightingPreset)
   const deskLampOn = useStore((state) => state.deskLampOn)
   const stringLightsOn = useStore((state) => state.stringLightsOn)
+  const bedLampOn = useStore((state) => state.bedLampOn)
   const graphicsMode = useStore((state) => state.graphicsMode)
   const { isMobile } = useMobile()
 
@@ -123,7 +124,7 @@ function SceneLighting() {
   // Reset idle-throttle flag whenever lighting inputs change
   useEffect(() => {
     settledRef.current = false
-  }, [activePreset, deskLampOn, stringLightsOn])
+  }, [activePreset, deskLampOn, stringLightsOn, bedLampOn])
 
   useEffect(() => {
     if (directionalRef.current && targetRef.current) {
@@ -194,13 +195,16 @@ function SceneLighting() {
     }
 
     if (bedAreaRef.current) {
-      const diff = Math.abs(bedAreaRef.current.intensity - targetConfig.bedArea.intensity)
-      _tempColor.set(targetConfig.bedArea.color)
+      const targetBed = bedLampOn
+        ? Math.max(targetConfig.bedArea.intensity, 1.05)
+        : Math.min(targetConfig.bedArea.intensity, 0.14)
+      const diff = Math.abs(bedAreaRef.current.intensity - targetBed)
+      _tempColor.set(bedLampOn ? '#fde68a' : targetConfig.bedArea.color)
       maxDiff = Math.max(maxDiff, diff, colorDiff(bedAreaRef.current.color, _tempColor))
       bedAreaRef.current.intensity = THREE.MathUtils.lerp(
         bedAreaRef.current.intensity,
-        targetConfig.bedArea.intensity,
-        factor
+        targetBed,
+        lampFactor
       )
       bedAreaRef.current.color.lerp(_tempColor, factor)
     }

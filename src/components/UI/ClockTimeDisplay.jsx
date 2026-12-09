@@ -2,20 +2,24 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { getDevPresence } from '../../services/githubService'
+import { shouldHideRoomChrome } from '../../utils/uiLayoutState'
 import './ClockTime.css'
 
 function ClockTimeDisplay() {
   const showClockTime = useStore((state) => state.showClockTime)
+  const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const speedrunActive = useStore((state) => state.speedrunActive)
+  const visitingRoom = useStore((state) => state.visitingRoom)
   const [time, setTime] = useState(new Date())
   const { t, i18n } = useTranslation()
 
   useEffect(() => {
-    if (!showClockTime) return
+    if (!showClockTime || hideRoomChrome) return
     const interval = setInterval(() => setTime(new Date()), 1000)
     return () => clearInterval(interval)
-  }, [showClockTime])
+  }, [showClockTime, hideRoomChrome])
 
-  if (!showClockTime) return null
+  if (!showClockTime || hideRoomChrome || speedrunActive || visitingRoom) return null
 
   const hours = time.getHours().toString().padStart(2, '0')
   const minutes = time.getMinutes().toString().padStart(2, '0')

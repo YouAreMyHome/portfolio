@@ -51,6 +51,12 @@ const breakoutMat = new THREE.MeshStandardMaterial({
   emissiveIntensity: 1.2,
   roughness: 0.25,
 })
+const invadersMat = new THREE.MeshStandardMaterial({
+  color: '#38bdf8',
+  emissive: '#0284c7',
+  emissiveIntensity: 1.25,
+  roughness: 0.25,
+})
 const goldCoreMat = new THREE.MeshStandardMaterial({
   color: '#fbbf24',
   emissive: '#f59e0b',
@@ -61,11 +67,12 @@ const goldCoreMat = new THREE.MeshStandardMaterial({
 const eyeMat = new THREE.MeshBasicMaterial({ color: '#fef08a' })
 
 const TROPHY_SLOTS = [
-  { id: 'snake', x: -0.18 },
-  { id: 'pong', x: -0.09 },
-  { id: 'dino', x: 0 },
-  { id: 'tetris', x: 0.09 },
-  { id: 'breakout', x: 0.18 },
+  { id: 'snake', x: -0.22 },
+  { id: 'pong', x: -0.132 },
+  { id: 'dino', x: -0.044 },
+  { id: 'tetris', x: 0.044 },
+  { id: 'breakout', x: 0.132 },
+  { id: 'invaders', x: 0.22 },
 ]
 
 function ArcadeTrophies({ position = [0, 0, 0] }) {
@@ -148,6 +155,18 @@ function ArcadeTrophies({ position = [0, 0, 0] }) {
                   <mesh position={[0, 0.036, 0]} geometry={brickGeo} material={tetrisMat} />
                   <mesh position={[0, 0.001, 0]} rotation={[0, 0, Math.PI / 2]} geometry={paddleGeo} material={pongMat} />
                   <mesh position={[0.01, 0.013, 0]} geometry={ballGeo} material={pongBallMat} />
+                </group>
+              )}
+
+              {slot.id === 'invaders' && (
+                <group>
+                  <mesh position={[0, 0.012, 0]} geometry={voxSmallGeo} material={invadersMat} />
+                  <mesh position={[-0.016, 0.012, 0]} geometry={voxTinyGeo} material={invadersMat} />
+                  <mesh position={[0.016, 0.012, 0]} geometry={voxTinyGeo} material={invadersMat} />
+                  <mesh position={[-0.01, 0.026, 0]} geometry={voxTinyGeo} material={invadersMat} />
+                  <mesh position={[0.01, 0.026, 0]} geometry={voxTinyGeo} material={invadersMat} />
+                  <mesh position={[-0.006, 0.014, 0.011]} geometry={voxTinyGeo} material={eyeMat} />
+                  <mesh position={[0.006, 0.014, 0.011]} geometry={voxTinyGeo} material={eyeMat} />
                 </group>
               )}
             </group>

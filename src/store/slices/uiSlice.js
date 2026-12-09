@@ -14,8 +14,35 @@ export const createUISlice = (set, get) => ({
   isMonitorFocused: false,
 
   setActiveProjectIndex: (index) => set({ activeProjectIndex: index }),
-  setShowPortfolioOS: (show) => set({ showPortfolioOS: show }),
-  togglePortfolioOS: () => set((state) => ({ showPortfolioOS: !state.showPortfolioOS })),
+  setShowPortfolioOS: (show) => {
+    if (show) {
+      set({
+        showPortfolioOS: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        showClockTime: false,
+        activeDialogue: null,
+      })
+    } else {
+      set({ showPortfolioOS: false })
+    }
+  },
+  togglePortfolioOS: () => {
+    const next = !get().showPortfolioOS
+    if (next) {
+      set({
+        showPortfolioOS: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        showClockTime: false,
+        activeDialogue: null,
+      })
+    } else {
+      set({ showPortfolioOS: false })
+    }
+  },
   toggleMonitorFocus: () => set((state) => ({ isMonitorFocused: !state.isMonitorFocused })),
   setMonitorFocused: (val) => set({ isMonitorFocused: val }),
 
@@ -23,10 +50,23 @@ export const createUISlice = (set, get) => ({
     if (panel) {
       emitSound('panelOpen')
       emitAnalytics('panel_open', { panel })
+      set({
+        activePanel: panel,
+        isZoomed: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        showQuickCV: false,
+        showCommandPalette: false,
+        showJournal: false,
+        showClockTime: false,
+        activeDialogue: null,
+      })
+      return
     }
     set({
-      activePanel: panel,
-      isZoomed: panel !== null,
+      activePanel: null,
+      isZoomed: false,
     })
   },
 

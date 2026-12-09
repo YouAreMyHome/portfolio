@@ -331,6 +331,7 @@ export const ARCADE_TROPHIES = [
   { id: 'dino', emoji: '🦖', color: '#f97316', threshold: 100, label: '100+' },
   { id: 'tetris', emoji: '🧩', color: '#a855f7', threshold: 100, label: '100+' },
   { id: 'breakout', emoji: '🧱', color: '#f472b6', threshold: 120, label: '120+' },
+  { id: 'invaders', emoji: '👾', color: '#38bdf8', threshold: 150, label: '150+' },
 ]
 
 export const EXPLORER_RANKS = [

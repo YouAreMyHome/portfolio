@@ -30,6 +30,7 @@ const GAME_CARD_STYLES = {
   dino: { color: '#f97316', rgb: '249,115,22', emoji: '\uD83E\uDD96', label: 'DINO RUN' },
   tetris: { color: '#a855f7', rgb: '168,85,247', emoji: '\uD83E\uDDE9', label: 'TETRIS' },
   breakout: { color: '#f472b6', rgb: '244,114,182', emoji: '\uD83E\uDDF1', label: 'BREAKOUT' },
+  invaders: { color: '#38bdf8', rgb: '56,189,248', emoji: '\uD83D\uDC7E', label: 'INVADERS' },
 }
 
 // Draws a rounded rectangle path (no fill/stroke — caller does that)
@@ -317,9 +318,9 @@ function TVScreen({ isActive }) {
 
       // ===== GAME SELECT =====
       if (currentScreen === 'select') {
-        if (key === 'ArrowUp' || key === 'w' || key === 'W') {
+        if (key === 'ArrowUp' || key === 'ArrowLeft' || key === 'w' || key === 'W' || key === 'a' || key === 'A') {
           setSelectedGame(prev => (prev - 1 + gameList.length) % gameList.length)
-        } else if (key === 'ArrowDown' || key === 's' || key === 'S') {
+        } else if (key === 'ArrowDown' || key === 'ArrowRight' || key === 's' || key === 'S' || key === 'd' || key === 'D') {
           setSelectedGame(prev => (prev + 1) % gameList.length)
         } else if (key === ' ' || key === 'Enter') {
           startGame(gameList[selectedGame].id)
@@ -458,6 +459,34 @@ function TVScreen({ isActive }) {
           }
         }
       }
+
+      // ===== SPACE INVADERS =====
+      else if (currentScreen === 'invaders') {
+        if ((key === ' ' || key === 'Enter') && gameState !== 'playing') {
+          if (gameState === 'menu' || gameState === 'gameover') {
+            restartGame()
+          } else if (gameState === 'paused') {
+            setGameState('playing')
+          }
+          return
+        }
+
+        if ((key === 'p' || key === 'P') && gameState === 'playing') {
+          setGameState('paused')
+          return
+        }
+
+        if (gameState === 'playing' && gameStateRef.current) {
+          if (key === 'ArrowLeft' || key === 'a' || key === 'A') {
+            gameStateRef.current.moveLeft = true
+          } else if (key === 'ArrowRight' || key === 'd' || key === 'D') {
+            gameStateRef.current.moveRight = true
+          } else if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'W') {
+            gameStateRef.current.fireRequested = true
+            gameStateRef.current.fireHeld = true
+          }
+        }
+      }
     }
 
     const handleKeyUp = (e) => {
@@ -493,6 +522,19 @@ function TVScreen({ isActive }) {
         }
         if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
           gameStateRef.current.moveRight = false
+        }
+      }
+
+      // Space Invaders ship & fire hold
+      if (currentScreen === 'invaders' && gameStateRef.current) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          gameStateRef.current.moveLeft = false
+        }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          gameStateRef.current.moveRight = false
+        }
+        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          gameStateRef.current.fireHeld = false
         }
       }
     }
@@ -558,6 +600,11 @@ function TVScreen({ isActive }) {
             handleGameOver(game, gState)
           }
         } else if (currentScreen === 'breakout') {
+          game.update(gState)
+          if (gState.gameOver) {
+            handleGameOver(game, gState)
+          }
+        } else if (currentScreen === 'invaders') {
           game.update(gState)
           if (gState.gameOver) {
             handleGameOver(game, gState)

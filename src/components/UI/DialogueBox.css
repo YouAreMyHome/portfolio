@@ -174,3 +174,15 @@
   background: var(--studio-accent-dark);
   color: #11141e;
 }
+
+@media (max-width: 768px) {
+  .dialogue-box-container {
+    width: calc(100vw - 20px);
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    padding: 13px 14px;
+    max-height: 52vh;
+    max-height: 52dvh;
+    overflow-y: auto;
+    z-index: 64;
+  }
+}

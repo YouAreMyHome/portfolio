@@ -29,6 +29,7 @@ import { preloadImages } from './utils/preloadImages'
 import { clearLoadingMarks, mark, measure } from './utils/loadingMetrics'
 import { eventBus, APP_EVENTS } from './utils/eventBus'
 import { setCameraInteracting, updateCameraInteractionTime } from './utils/cameraState'
+import { shouldHideBottomHints } from './utils/uiLayoutState'
 
 // Lazy load UI overlay components
 const PanelOverlay = lazy(() => import('./components/UI/PanelOverlay'))
@@ -557,6 +558,8 @@ function MobileTouchHint() {
   const [show, setShow] = useState(true)
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const showWelcome = useStore((state) => state.showWelcome)
+  const gameMode = useStore((state) => state.gameMode)
+  const hideBottomHints = useStore(shouldHideBottomHints)
   const { t } = useTranslation()
 
   useEffect(() => {
@@ -565,7 +568,7 @@ function MobileTouchHint() {
     return () => clearTimeout(timer)
   }, [hasEnteredRoom, showWelcome])
 
-  if (!show || !hasEnteredRoom || showWelcome) return null
+  if (!show || !hasEnteredRoom || showWelcome || gameMode === 'explore' || hideBottomHints) return null
 
   return (
     <div className="mobile-touch-hint">

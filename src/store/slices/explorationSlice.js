@@ -679,6 +679,7 @@ export const createExplorationSlice = (set, get) => {
         showAICompanion: false,
         showSocialPanel: false,
         showCommandPalette: false,
+        showClockTime: false,
         activeDialogue: null,
       })
     },
@@ -747,6 +748,7 @@ export const createExplorationSlice = (set, get) => {
         showCustomizer: false,
         showSocialPanel: false,
         showCommandPalette: false,
+        showClockTime: false,
         activeDialogue: null,
       })
     },
@@ -771,6 +773,7 @@ export const createExplorationSlice = (set, get) => {
         showCustomizer: false,
         showAICompanion: false,
         showCommandPalette: false,
+        showClockTime: false,
         activeDialogue: null,
       })
     },

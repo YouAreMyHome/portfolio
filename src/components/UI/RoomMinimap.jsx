@@ -2,6 +2,7 @@ import { useEffect, useRef, memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import playerState from '../../utils/playerState'
+import { shouldHideRoomChrome } from '../../utils/uiLayoutState'
 import { ROOM_OBSTACLES } from '../Room/PixelPerson/roomNavGrid'
 import { ROOM_LANDMARKS, HIDDEN_COLLECTIBLES } from '../../data/explorationData'
 import { emitGameWalkTo, emitSound } from '../../utils/eventBus'
@@ -28,20 +29,12 @@ function RoomMinimap() {
   const { t } = useTranslation()
   const canvasRef = useRef(null)
 
-  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
-  const showWelcome = useStore((state) => state.showWelcome)
+  const hideRoomChrome = useStore(shouldHideRoomChrome)
   const showMinimap = useStore((state) => state.showMinimap)
-  const activePanel = useStore((state) => state.activePanel)
-  const showPhotoMode = useStore((state) => state.showPhotoMode)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
 
-  const visible =
-    hasEnteredRoom &&
-    !showWelcome &&
-    showMinimap &&
-    activePanel === null &&
-    !showPhotoMode
+  const visible = !hideRoomChrome && showMinimap
 
   useEffect(() => {
     if (!visible) return

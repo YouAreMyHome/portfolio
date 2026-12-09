@@ -2,10 +2,10 @@
 
 .clock-time-overlay {
   position: fixed;
-  top: 84px;
+  top: 68px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 60;
+  z-index: 58;
   pointer-events: none;
   animation: clockSlideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -104,11 +104,17 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 1120px) {
+  .clock-time-overlay {
+    top: 112px;
+  }
+}
+
 @media (max-width: 768px) {
   .clock-time-overlay {
-    top: 72px;
+    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 98px);
     width: max-content;
-    max-width: 90vw;
+    max-width: calc(100vw - 20px);
   }
 
   .clock-time-badge {

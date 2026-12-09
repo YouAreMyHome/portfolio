@@ -24,33 +24,84 @@ export const createOverlaySlice = (set, get) => ({
   // Guestbook
   openGuestbook: () => {
     emitSound('click')
-    set({ showGuestbook: true })
+    set({
+      showGuestbook: true,
+      showCustomizer: false,
+      showAICompanion: false,
+      showSocialPanel: false,
+      showQuickCV: false,
+      showCommandPalette: false,
+      showClockTime: false,
+      activeDialogue: null,
+    })
   },
   closeGuestbook: () => set({ showGuestbook: false }),
 
   // Leaderboard
   openLeaderboard: (game = 'snake') => {
     emitSound('click')
-    set({ showLeaderboard: true, activeLeaderboardGame: game })
+    set({
+      showLeaderboard: true,
+      activeLeaderboardGame: game,
+      showCustomizer: false,
+      showAICompanion: false,
+      showSocialPanel: false,
+      showQuickCV: false,
+      showCommandPalette: false,
+      showClockTime: false,
+      activeDialogue: null,
+    })
   },
   closeLeaderboard: () => set({ showLeaderboard: false }),
 
   // Photo Mode
   openPhotoMode: () => {
     emitSound('click')
-    set({ showPhotoMode: true })
+    set({
+      showPhotoMode: true,
+      showCustomizer: false,
+      showAICompanion: false,
+      showSocialPanel: false,
+      showQuickCV: false,
+      showCommandPalette: false,
+      showClockTime: false,
+      activeDialogue: null,
+    })
   },
   closePhotoMode: () => set({ showPhotoMode: false }),
 
   // Admin Dashboard
-  openAdmin: () => set({ showAdmin: true }),
+  openAdmin: () =>
+    set({
+      showAdmin: true,
+      showCustomizer: false,
+      showAICompanion: false,
+      showSocialPanel: false,
+      showQuickCV: false,
+      showCommandPalette: false,
+      showClockTime: false,
+      activeDialogue: null,
+    }),
   closeAdmin: () => set({ showAdmin: false }),
 
   // Kanban Board
   toggleKanbanBoard: () => {
     const { showKanbanBoard } = get()
     emitSound('click')
-    set({ showKanbanBoard: !showKanbanBoard })
+    if (!showKanbanBoard) {
+      set({
+        showKanbanBoard: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        showQuickCV: false,
+        showCommandPalette: false,
+        showClockTime: false,
+        activeDialogue: null,
+      })
+      return
+    }
+    set({ showKanbanBoard: false })
   },
   closeKanbanBoard: () => set({ showKanbanBoard: false }),
 
@@ -84,8 +135,16 @@ export const createOverlaySlice = (set, get) => ({
     if (!showMusicPlayer) {
       emitAnalytics('music_player_open')
       get().checkStoryTriggers?.({ landmarkId: 'recordplayer' })
+      set({
+        showMusicPlayer: true,
+        showCustomizer: false,
+        showAICompanion: false,
+        showSocialPanel: false,
+        activeDialogue: null,
+      })
+      return
     }
-    set({ showMusicPlayer: !showMusicPlayer })
+    set({ showMusicPlayer: false })
   },
 
   // Polaroid gallery

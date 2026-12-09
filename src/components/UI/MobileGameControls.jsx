@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import playerState, { triggerRadarPulse } from '../../utils/playerState'
 import { eventBus, APP_EVENTS, emitRadarPulse, emitSound, emitVfxBurst } from '../../utils/eventBus'
+import { shouldHideMobileControls } from '../../utils/uiLayoutState'
 
 const vibrate = (ms) => {
   try {
@@ -13,29 +14,18 @@ const vibrate = (ms) => {
 
 function MobileGameControls({ isTouchDevice = false }) {
   const { t } = useTranslation()
-  const gameMode = useStore((state) => state.gameMode)
-  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
-  const showWelcome = useStore((state) => state.showWelcome)
-  const activePanel = useStore((state) => state.activePanel)
-  const showJournal = useStore((state) => state.showJournal)
+  const hideMobileControls = useStore(shouldHideMobileControls)
   const nearestLandmarkId = useStore((state) => state.nearestLandmarkId)
 
   const baseRef = useRef(null)
   const activeTouchIdRef = useRef(null)
   const [knobOffset, setKnobOffset] = useState({ x: 0, y: 0 })
 
-  if (
-    !isTouchDevice ||
-    !hasEnteredRoom ||
-    showWelcome ||
-    gameMode !== 'explore' ||
-    activePanel !== null ||
-    showJournal
-  ) {
+  if (!isTouchDevice || hideMobileControls) {
     return null
   }
 
-  const maxRadius = 34
+  const maxRadius = 30
 
   const updateStick = (clientX, clientY) => {
     if (!baseRef.current) return
@@ -105,14 +95,14 @@ function MobileGameControls({ isTouchDevice = false }) {
         onTouchCancel={handleStickEnd}
         style={{
           position: 'fixed',
-          left: 20,
-          bottom: 24,
-          width: 92,
-          height: 92,
+          left: 'max(16px, env(safe-area-inset-left, 16px))',
+          bottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
+          width: 84,
+          height: 84,
           borderRadius: '50%',
           background: 'rgba(15, 23, 42, 0.72)',
           border: '2px solid rgba(255, 255, 255, 0.24)',
-          zIndex: 55,
+          zIndex: 54,
           touchAction: 'none',
           display: 'flex',
           alignItems: 'center',
@@ -121,8 +111,8 @@ function MobileGameControls({ isTouchDevice = false }) {
       >
         <div
           style={{
-            width: 38,
-            height: 38,
+            width: 34,
+            height: 34,
             borderRadius: '50%',
             background: 'rgba(56, 189, 248, 0.85)',
             boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
@@ -136,9 +126,9 @@ function MobileGameControls({ isTouchDevice = false }) {
         style={{
           fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif",
           position: 'fixed',
-          right: 18,
-          bottom: 'max(24px, env(safe-area-inset-bottom, 24px))',
-          zIndex: 55,
+          right: 'max(14px, env(safe-area-inset-right, 14px))',
+          bottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
+          zIndex: 54,
           display: 'flex',
           alignItems: 'center',
           gap: 10,

@@ -7,6 +7,9 @@ function DiscoveryToast() {
   const { t } = useTranslation()
   const toastQueue = useStore((state) => state.toastQueue)
   const dismissToast = useStore((state) => state.dismissToast)
+  const suppressToasts = useStore(
+    (state) => Boolean(state.showQuickCV || state.showCommandPalette || state.showPhotoMode)
+  )
 
   const latestToast = toastQueue.length > 0 ? toastQueue[0] : null
 
@@ -18,15 +21,18 @@ function DiscoveryToast() {
     return () => clearTimeout(timer)
   }, [latestToast, dismissToast])
 
+  if (suppressToasts) return null
+
   return (
     <div
       style={{
         position: 'fixed',
-        top: 96,
+        top: 108,
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 70,
         pointerEvents: 'none',
+        maxWidth: 'min(92vw, 360px)',
       }}
     >
       <AnimatePresence mode="wait">
@@ -42,13 +48,14 @@ function DiscoveryToast() {
               alignItems: 'center',
               gap: 10,
               fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif",
-              padding: '10px 16px',
+              padding: '10px 14px',
               borderRadius: 14,
               background: 'rgba(15, 23, 42, 0.94)',
               color: '#f8fafc',
               border: '1px solid rgba(251, 191, 36, 0.45)',
               boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
-              whiteSpace: 'nowrap',
+              whiteSpace: 'normal',
+              lineHeight: 1.3,
             }}
           >
             <span style={{ fontSize: 18 }}>

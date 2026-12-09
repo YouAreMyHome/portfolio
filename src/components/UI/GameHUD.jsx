@@ -14,9 +14,15 @@ import {
   Crosshair,
   Bot,
   SlidersHorizontal,
+  Sparkles,
+  Zap,
+  CloudLightning,
+  X,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
+import { resumeAudioContext } from '../../utils/useSounds'
+import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
 import {
   ROOM_LANDMARKS,
   HIDDEN_COLLECTIBLES,
@@ -31,12 +37,15 @@ import './GameHUD.css'
 
 function GameHUD({ isTouchDevice = false }) {
   const { t } = useTranslation()
-  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
-  const showWelcome = useStore((state) => state.showWelcome)
-  const activePanel = useStore((state) => state.activePanel)
-  const showPhotoMode = useStore((state) => state.showPhotoMode)
+  const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const hideBottomHints = useStore(shouldHideBottomHints)
+  const activeDialogue = useStore((state) => state.activeDialogue)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
+  const graphicsMode = useStore((state) => state.graphicsMode)
+  const toggleGraphicsMode = useStore((state) => state.toggleGraphicsMode)
+  const ambientAudioOn = useStore((state) => state.ambientAudioOn)
+  const toggleAmbientAudio = useStore((state) => state.toggleAmbientAudio)
 
   const gameMode = useStore((state) => state.gameMode)
   const setGameMode = useStore((state) => state.setGameMode)
@@ -73,10 +82,10 @@ function GameHUD({ isTouchDevice = false }) {
 
   // Close secondary tools drawer if another floating studio panel opens
   useEffect(() => {
-    if (showCustomizer || showAICompanion || showSocialPanel) {
+    if (showCustomizer || showAICompanion || showSocialPanel || hideRoomChrome || activeDialogue) {
       setToolsOpen(false)
     }
-  }, [showCustomizer, showAICompanion, showSocialPanel])
+  }, [showCustomizer, showAICompanion, showSocialPanel, hideRoomChrome, activeDialogue])
 
   // Auto-dismiss poetic story whisper after 4.5s
   useEffect(() => {
@@ -99,7 +108,7 @@ function GameHUD({ isTouchDevice = false }) {
     return () => clearInterval(id)
   }, [showLegend, isTouchDevice])
 
-  if (!hasEnteredRoom || showWelcome || activePanel !== null || showPhotoMode) {
+  if (hideRoomChrome) {
     return null
   }
 
@@ -310,7 +319,38 @@ function GameHUD({ isTouchDevice = false }) {
       {/* Expandable Secondary Tools Drawer */}
       {toolsOpen && (
         <div className={`game-tools-drawer ${isDark ? 'dark' : ''}`}>
-          <div className="game-tools-title">{t('game.hud.more_tools')}</div>
+          <div className="game-tools-header">
+            <div className="game-tools-title">{t('game.hud.more_tools')}</div>
+            <button
+              type="button"
+              className="game-tools-close"
+              onClick={() => setToolsOpen(false)}
+              aria-label="Close tools"
+            >
+              <X size={14} />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className={`game-tool-row ${graphicsMode === 'high' ? 'active' : ''}`}
+            onClick={toggleGraphicsMode}
+          >
+            {graphicsMode === 'high' ? <Sparkles size={15} /> : <Zap size={15} />}
+            <span className="game-tool-label">{t(`game.hud.gfx_${graphicsMode}`)}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`game-tool-row ${ambientAudioOn ? 'active' : ''}`}
+            onClick={() => {
+              resumeAudioContext()
+              toggleAmbientAudio()
+            }}
+          >
+            <CloudLightning size={15} />
+            <span className="game-tool-label">{t('game.hud.ambient_audio')}</span>
+          </button>
 
           {gameMode === 'explore' && (
             <button
@@ -390,7 +430,7 @@ function GameHUD({ isTouchDevice = false }) {
       )}
 
       {/* Bottom-Center Controls Legend (Auto-hides on move or open floating panel) */}
-      {!isTouchDevice && gameMode === 'explore' && showLegend && !anyFloatingOpen && (
+      {!isTouchDevice && gameMode === 'explore' && showLegend && !anyFloatingOpen && !hideBottomHints && (
         <div className={`game-controls-legend ${isDark ? 'dark' : ''}`}>
           <span>
             <span className="game-kbd">WASD</span> {t('game.hud.ctrl_move')}

@@ -58,6 +58,15 @@ import {
   drawBreakoutGameOver,
 } from './BreakoutGame'
 
+import {
+  createInvadersState,
+  updateInvaders,
+  drawInvadersMenu,
+  drawInvadersGame,
+  drawInvadersPaused,
+  drawInvadersGameOver,
+} from './SpaceInvadersGame'
+
 import { STORAGE_KEYS } from './constants'
 
 /**
@@ -229,6 +238,34 @@ export const GAME_REGISTRY = {
     controls: {
       left: ['ArrowLeft', 'a', 'A'],
       right: ['ArrowRight', 'd', 'D'],
+      pause: ['p', 'P'],
+      start: [' ', 'Enter'],
+    },
+
+    updateInterval: 16,
+  },
+
+  invaders: {
+    id: 'invaders',
+    name: '👾 INVADERS',
+    desc: 'Defend the retro grid!',
+    storageKey: STORAGE_KEYS.INVADERS_HIGH_SCORE,
+    scoreType: 'highScore',
+
+    createState: createInvadersState,
+    update: updateInvaders,
+
+    draw: {
+      menu: drawInvadersMenu,
+      game: drawInvadersGame,
+      paused: drawInvadersPaused,
+      gameover: drawInvadersGameOver,
+    },
+
+    controls: {
+      left: ['ArrowLeft', 'a', 'A'],
+      right: ['ArrowRight', 'd', 'D'],
+      fire: [' ', 'ArrowUp', 'w', 'W'],
       pause: ['p', 'P'],
       start: [' ', 'Enter'],
     },
