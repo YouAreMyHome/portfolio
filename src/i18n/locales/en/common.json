@@ -663,6 +663,7 @@
     "pong": "Neon Paddle Trophy",
     "dino": "Cyber Dino Trophy",
     "tetris": "Tetromino Crystal Trophy",
+    "breakout": "Neon Brick Breaker Trophy",
     "invaders": "Pixel Invader Trophy"
   },
   "act2": {
