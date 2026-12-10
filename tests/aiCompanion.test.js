@@ -9,6 +9,7 @@ import {
   shouldHandleLocally,
   askPortfolioCompanion,
 } from '../src/services/aiCompanionService.js'
+import { DEFAULT_AI_MEMORY, sanitizeAIMemory } from '../src/services/dataService.js'
 
 function getByPath(obj, dotPath) {
   return String(dotPath || '')
@@ -236,6 +237,16 @@ describe('AI Companion Hybrid Routing (0-token fast-path vs Edge escalation)', (
       shouldHandleLocally('Tại sao Nghĩa chọn Three.js và React Three Fiber cho dự án này?'),
       false
     )
+    assert.equal(shouldHandleLocally('Nghĩa làm dự án nào hay nhất?'), false)
+    assert.equal(shouldHandleLocally('kể về Nghĩa đi'), false)
+    assert.equal(
+      shouldHandleLocally('chi tiết hơn', [
+        { role: 'user', text: 'dự án' },
+        { role: 'assistant', text: 'SHN Gear' },
+      ]),
+      false
+    )
+    assert.equal(shouldHandleLocally('Nghĩa biết React không?'), false)
     assert.equal(shouldHandleLocally('tech stack'), true)
 
     let receivedBody = null
@@ -246,7 +257,7 @@ describe('AI Companion Hybrid Routing (0-token fast-path vs Edge escalation)', (
         json: async () => ({
           reply: 'Nghĩa chọn R3F để tích hợp declarative React state với Three.js.',
           mode: 'edge',
-          model: 'gemini-2.5-flash',
+          model: 'gemini-3.5-flash-lite',
           actions: [{ type: 'panel', target: 'projects', labelKey: 'game.ai.action_open_projects' }],
           followUps: ['Chi tiết 3D Portfolio Room'],
         }),
@@ -263,6 +274,7 @@ describe('AI Companion Hybrid Routing (0-token fast-path vs Edge escalation)', (
 
     assert.equal(res.routedBy, 'edge')
     assert.equal(res.mode, 'edge')
+    assert.equal(res.model, 'gemini-3.5-flash-lite')
     assert.equal(receivedBody.history.length, 1)
     assert.ok(res.reply.includes('R3F'))
   })
@@ -280,5 +292,59 @@ describe('AI Companion Hybrid Routing (0-token fast-path vs Edge escalation)', (
     assert.equal(res.routedBy, 'edge-fallback')
     assert.equal(res.mode, 'local')
     assert.ok(res.reply.includes('SHN Gear'))
+  })
+
+  it('supports skipLocalFastPath and forceRefresh for Admin live AI memory testing', async () => {
+    let sentBody = null
+    const mockFetch = async (_url, opts) => {
+      sentBody = JSON.parse(opts.body)
+      return {
+        ok: true,
+        json: async () => ({
+          reply: 'Mình hiểu Nghĩa rất thích trải nghiệm 3D tương tác!',
+          mode: 'edge',
+          model: 'gemini-3.5-flash-lite',
+          memoryLoaded: true,
+          actions: [],
+          followUps: [],
+        }),
+      }
+    }
+
+    const res = await askPortfolioCompanion({
+      message: 'tech stack',
+      lang: 'vi',
+      forceRefresh: true,
+      skipLocalFastPath: true,
+      endpointOverride: FAKE_ENDPOINT,
+      fetchImpl: mockFetch,
+    })
+
+    assert.equal(sentBody.forceRefresh, true)
+    assert.equal(res.routedBy, 'edge')
+    assert.equal(res.mode, 'edge')
+    assert.equal(res.model, 'gemini-3.5-flash-lite')
+    assert.equal(res.memoryLoaded, true)
+  })
+})
+
+describe('AI Companion Memory & Persona sanitization', () => {
+  it('normalizes snake_case rows, falls back invalid toneStyle, and clamps lengths', () => {
+    assert.equal(DEFAULT_AI_MEMORY.personaName, 'Pixel Room Companion')
+    const normalized = sanitizeAIMemory({
+      persona_name: '  Studio Guide  ',
+      tone_style: 'unknown-tone',
+      owner_bio: 'x'.repeat(4500),
+      memory_notes: '  Thích Lo-Fi và 3D  ',
+      custom_rules: 'y'.repeat(2500),
+      updated_at: '2026-12-11T00:00:00Z',
+    })
+
+    assert.equal(normalized.personaName, 'Studio Guide')
+    assert.equal(normalized.toneStyle, 'friendly')
+    assert.equal(normalized.ownerBio.length, 4000)
+    assert.equal(normalized.memoryNotes, 'Thích Lo-Fi và 3D')
+    assert.equal(normalized.customRules.length, 2000)
+    assert.equal(normalized.updatedAt, '2026-12-11T00:00:00Z')
   })
 })

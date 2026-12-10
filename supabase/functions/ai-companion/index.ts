@@ -40,6 +40,69 @@ interface HistoryItem {
   text: string
 }
 
+interface MemoryRecord {
+  persona_name?: string
+  tone_style?: string
+  owner_bio?: string
+  memory_notes?: string
+  custom_rules?: string
+  updated_at?: string
+}
+
+const MEMORY_CACHE_TTL_MS = 60_000
+let cachedMemory: MemoryRecord | null = null
+let cachedMemoryAt = 0
+
+const TONE_DIRECTIVES: Record<string, string> = {
+  friendly: 'Warm, approachable, natural, and conversational — helpful like a thoughtful friend.',
+  professional: 'Crisp, recruiter-ready, structured, polite, and confident with clear evidence.',
+  playful: 'Energetic, witty, and lighthearted dev humor while staying accurate and respectful.',
+  mentor: 'Thoughtful, engineering-minded, clear architectural insights, and encouraging.',
+}
+
+async function loadAIMemory(forceRefresh = false): Promise<MemoryRecord | null> {
+  const now = Date.now()
+  if (!forceRefresh && cachedMemory && now - cachedMemoryAt < MEMORY_CACHE_TTL_MS) {
+    return cachedMemory
+  }
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL')
+  const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_ANON_KEY')
+  if (!supabaseUrl || !supabaseKey) {
+    return cachedMemory
+  }
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 2500)
+  try {
+    const endpoint = `${supabaseUrl}/rest/v1/ai_companion_memory?id=eq.default&select=persona_name,tone_style,owner_bio,memory_notes,custom_rules,updated_at`
+    const res = await fetch(endpoint, {
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+      },
+      signal: controller.signal,
+    })
+    clearTimeout(timer)
+    if (!res.ok) {
+      console.warn('loadAIMemory HTTP error:', res.status, (await res.text().catch(() => '')).slice(0, 200))
+      return cachedMemory
+    }
+
+    const rows = await res.json()
+    if (Array.isArray(rows) && rows.length > 0 && rows[0]) {
+      cachedMemory = rows[0] as MemoryRecord
+      cachedMemoryAt = now
+      return cachedMemory
+    }
+  } catch (err) {
+    clearTimeout(timer)
+    console.warn('loadAIMemory warning:', err)
+  }
+
+  return cachedMemory
+}
+
 function getClientIp(req: Request): string {
   const forwarded = req.headers.get('x-forwarded-for')
   if (forwarded) return forwarded.split(',')[0].trim()
@@ -224,6 +287,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json()
     const message = String(body?.message || '').trim().slice(0, 300)
     const lang: 'vi' | 'en' = body?.lang === 'en' ? 'en' : 'vi'
+    const forceRefresh = Boolean(body?.forceRefresh)
     const snapshot = body?.context?.storeSnapshot || {}
     const rawHistory: HistoryItem[] = Array.isArray(body?.history) ? body.history : []
 
@@ -239,12 +303,15 @@ Deno.serve(async (req: Request) => {
     const followUps = inferFollowUps(message, lang)
     const apiKey = Deno.env.get('GEMINI_API_KEY')
     const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite'
+    const memory = await loadAIMemory(forceRefresh)
+    const memoryLoaded = Boolean(memory)
 
     if (!apiKey) {
       return new Response(
         JSON.stringify({
           reply: buildFallbackReply(message, lang),
           mode: 'edge-fallback',
+          memoryLoaded,
           actions,
           followUps,
           effect,
@@ -253,9 +320,14 @@ Deno.serve(async (req: Request) => {
       )
     }
 
-    const systemPrompt = [
-      'You are the concise, helpful AI Companion inside "The Dev\'s Pixel Room" — the 3D portfolio of Le Trong Nghia (Lê Trọng Nghĩa).',
-      `Reply in ${lang === 'en' ? 'English' : 'Vietnamese'}, friendly and concise (under 130 words). You may use **bold** and \`inline code\`.`,
+    const personaName = memory?.persona_name?.trim() || 'Pixel Room Companion'
+    const toneStyle = memory?.tone_style?.trim() || 'friendly'
+    const toneInstruction = TONE_DIRECTIVES[toneStyle] || TONE_DIRECTIVES.friendly
+
+    const systemPromptParts = [
+      `You are "${personaName}", the AI Companion inside "The Dev's Pixel Room" — the interactive 3D portfolio of Le Trong Nghia (Lê Trọng Nghĩa).`,
+      `Reply in ${lang === 'en' ? 'English' : 'Vietnamese'}. Tone & voice (${toneStyle}): ${toneInstruction}`,
+      'Keep replies concise (under 150 words unless asked for deeper explanation). You may use **bold** and `inline code`.',
       'Grounded portfolio facts:',
       '- Name: Le Trong Nghia, IT student at HUFLIT (Ho Chi Minh City, 2022-2026, GPA 3.22), Freelance Full-stack Developer (2023-Present).',
       '- Certifications (DataCamp 2025): Intermediate SQL Server, Joining Data in SQL, Intermediate SQL.',
@@ -264,8 +336,20 @@ Deno.serve(async (req: Request) => {
       '- Interactive Features: Quick-CV (?cv=1 A4 PDF), 60s Recruiter Express Tour, Lo-Fi Vinyl Music Player with Sync Radio, Guestbook Pinboard, Polaroid Photo Mode, Style Studio & Seasons.',
       '- Room secrets: Act I NOVA42 cipher (clues on Pinboard, Top Cabinet Drawer, Floor Runes [Q] -> Terminal "unlock NOVA42"); Act II Midnight Build (NOVA42 + Night/Rainy + 1 TV Trophy -> Terminal "build" for Golden Dev Rig); Cat Laser Toy toggles red dot chase.',
       `Visitor progress: ${snapshot.discoveredCount ?? 0}/16 spots, ${snapshot.relicsCount ?? 0}/8 relics, ${snapshot.shardsCount ?? 0}/4 sparks.`,
-      'Do not fabricate work history, metrics, or URLs.',
-    ].join('\n')
+    ]
+
+    if (memory?.owner_bio?.trim()) {
+      systemPromptParts.push(`Owner Bio & Strengths:\n${memory.owner_bio.trim().slice(0, 4000)}`)
+    }
+    if (memory?.memory_notes?.trim()) {
+      systemPromptParts.push(`Personal Memory & Style (from Nghia):\n${memory.memory_notes.trim().slice(0, 6000)}`)
+    }
+    if (memory?.custom_rules?.trim()) {
+      systemPromptParts.push(`Conversation Rules:\n${memory.custom_rules.trim().slice(0, 2000)}`)
+    }
+    systemPromptParts.push('Do not fabricate work history, metrics, secrets, or URLs.')
+
+    const systemPrompt = systemPromptParts.join('\n\n')
 
     const historyContents = rawHistory
       .filter((h) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.text === 'string' && h.text.trim())
@@ -305,6 +389,7 @@ Deno.serve(async (req: Request) => {
         JSON.stringify({
           reply: buildFallbackReply(message, lang),
           mode: 'edge-fallback',
+          memoryLoaded,
           actions,
           followUps,
           effect,
@@ -321,6 +406,7 @@ Deno.serve(async (req: Request) => {
         reply: reply || buildFallbackReply(message, lang),
         mode: reply ? 'edge' : 'edge-fallback',
         model,
+        memoryLoaded,
         actions,
         followUps,
         effect,
@@ -333,6 +419,7 @@ Deno.serve(async (req: Request) => {
       JSON.stringify({
         reply: buildFallbackReply('', 'vi'),
         mode: 'edge-fallback',
+        memoryLoaded: false,
         actions: [{ type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' }],
         followUps: ['Dự án nổi bật', 'Tech Stack', 'Bí mật Act II'],
         effect: null,

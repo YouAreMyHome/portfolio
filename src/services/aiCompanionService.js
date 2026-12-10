@@ -12,6 +12,9 @@ const FOLLOW_UP_RE =
 export const OPEN_ENDED_RE =
   /(tại sao|tai sao|vì sao|vi sao|so sánh|so sanh|đánh giá|danh gia|phân tích|phan tich|tư vấn|tu van|phỏng vấn|phong van|viết|viet|gợi ý|goi y|nhận xét|nhan xet|compare|why|explain|how did|architecture|opinion|review|interview|advice|recommend|write)/
 
+const CONVERSATIONAL_Q_RE =
+  /(?:\?|gì|\bgi\b|nào|\bnao\b|không|\bkhong\b|\bko\b|được|\bduoc\b|mấy|bao nhiêu|ở đâu|khi nào|thế nào|như thế nào|kể|\bnói\b|cho biết|cho mình|tìm hiểu|giúp|làm sao|bạn là|nghĩa là|\bwhat\b|\bwho\b|\bwhere\b|\bwhen\b|\bwhich\b|\bcan\b|\bdoes\b|\bdo you\b|\bis\b|\bare\b|\btell\b|\bgive me\b)/
+
 export function sanitizeHistory(history = []) {
   if (!Array.isArray(history)) return []
   return history
@@ -541,11 +544,13 @@ export function shouldHandleLocally(rawMessage, history = [], { isQuickChip = fa
   // 2. Quick / follow-up chips always run locally at 0 tokens
   if (isQuickChip) return true
 
-  // 3. Analytical / interview / comparison prompts escalate to Edge LLM
-  if (OPEN_ENDED_RE.test(q)) return false
+  // 3. Conversational follow-ups, questions, and open-ended prompts escalate to Edge LLM
+  if (FOLLOW_UP_RE.test(q) || OPEN_ENDED_RE.test(q) || CONVERSATIONAL_Q_RE.test(q)) {
+    return false
+  }
 
-  // 4. Concise direct FAQs run locally; longer nuanced prompts escalate to Edge LLM
-  return q.length <= 48
+  // 4. Only ultra-short keyword shortcuts (e.g. "tech stack", "cv", "dự án") stay 0-token local
+  return q.length <= 20
 }
 
 export async function askPortfolioCompanion({
@@ -554,6 +559,8 @@ export async function askPortfolioCompanion({
   storeSnapshot = {},
   history = [],
   isQuickChip = false,
+  forceRefresh = false,
+  skipLocalFastPath = false,
   endpointOverride,
   fetchImpl,
 }) {
@@ -566,7 +573,8 @@ export async function askPortfolioCompanion({
   const fetcher = fetchImpl || globalThis.fetch
 
   // Hybrid Fast-Path: handle deterministic room commands, chips, and concise FAQs locally (0 token)
-  if (!endpoint || !fetcher || shouldHandleLocally(message, cleanHistory, { isQuickChip })) {
+  const bypassLocal = Boolean(skipLocalFastPath && endpoint && fetcher)
+  if (!endpoint || !fetcher || (!bypassLocal && shouldHandleLocally(message, cleanHistory, { isQuickChip }))) {
     return {
       ...buildLocalReply(message, lang, storeSnapshot, cleanHistory),
       routedBy: endpoint ? 'hybrid-local' : 'local-only',
@@ -575,28 +583,33 @@ export async function askPortfolioCompanion({
 
   // Edge Escalation: open-ended / analytical / unmatched queries go to Gemini Edge Function
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 8000)
+  const timer = setTimeout(() => controller.abort(), 20000)
   try {
     const headers = { 'Content-Type': 'application/json' }
     if (anonKey) {
       headers.apikey = anonKey
       headers.Authorization = `Bearer ${anonKey}`
     }
+    const payload = {
+      message,
+      lang,
+      history: cleanHistory,
+      context: {
+        name: personalInfo.name,
+        tagline: personalInfo.tagline,
+        projectsCount: projects.length,
+        storeSnapshot,
+      },
+    }
+    if (forceRefresh) {
+      payload.forceRefresh = true
+    }
+
     const res = await fetcher(endpoint, {
       method: 'POST',
       headers,
       signal: controller.signal,
-      body: JSON.stringify({
-        message,
-        lang,
-        history: cleanHistory,
-        context: {
-          name: personalInfo.name,
-          tagline: personalInfo.tagline,
-          projectsCount: projects.length,
-          storeSnapshot,
-        },
-      }),
+      body: JSON.stringify(payload),
     })
     clearTimeout(timer)
     if (res.ok) {
@@ -606,15 +619,21 @@ export async function askPortfolioCompanion({
           reply: String(data.reply),
           mode: data.mode || 'edge',
           model: data.model,
+          memoryLoaded: Boolean(data.memoryLoaded),
           actions: Array.isArray(data.actions) ? data.actions : [],
           followUps: Array.isArray(data.followUps) ? data.followUps : [],
           effect: data.effect || null,
           routedBy: 'edge',
         }
       }
+    } else if (!fetchImpl && typeof console !== 'undefined') {
+      console.warn('[AICompanion] Edge request fallback:', res.status)
     }
-  } catch {
+  } catch (err) {
     clearTimeout(timer)
+    if (!fetchImpl && typeof console !== 'undefined') {
+      console.warn('[AICompanion] Edge request error:', err?.name || err)
+    }
   }
 
   return {

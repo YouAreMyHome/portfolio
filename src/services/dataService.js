@@ -21,6 +21,7 @@ const STORAGE_KEYS = {
   ROOM_STATS: 'portfolio_local_room_stats',
   SPEEDRUNS: 'portfolio_local_speedruns',
   COMMUNITY_PHOTOS: 'portfolio_local_community_photos',
+  AI_MEMORY: 'portfolio_local_ai_memory',
 }
 
 export function getOrCreateVisitorId() {
@@ -82,6 +83,42 @@ const setStored = (key, value) => {
     localStorage.setItem(key, JSON.stringify(value))
   } catch (e) {
     console.warn('LocalStorage write error:', e)
+  }
+}
+
+const VALID_AI_TONES = ['friendly', 'professional', 'playful', 'mentor']
+
+export const DEFAULT_AI_MEMORY = {
+  personaName: 'Pixel Room Companion',
+  toneStyle: 'friendly',
+  ownerBio:
+    'Lê Trọng Nghĩa là sinh viên CNTT tại HUFLIT (TP.HCM, 2022–2026, GPA 3.22) và Freelance Full-stack Developer từ 2023. Thế mạnh nổi bật là React, TypeScript, Next.js, Node.js, PostgreSQL, Three.js / React Three Fiber và đã hoàn thành 3 chứng chỉ SQL trên DataCamp.',
+  memoryNotes:
+    '- Yêu thích xây dựng sản phẩm web có tính tương tác cao, trải nghiệm mượt và thẩm mỹ Warm Architectural Studio ấm áp thay vì giao diện phẳng nhàm chán.\n- Đam mê vừa làm kỹ thuật Full-stack vừa chăm chút UI/UX chi tiết (pixel room 3D isometric, ban công đêm, máy đĩa than Lo-Fi, 5 game retro trên TV, Widow 11 Pro Max OS).\n- Luôn hướng tới code sạch, tối ưu hiệu năng WebGL 60 FPS và sẵn sàng học công nghệ mới qua các dự án thực tế như SHN Gear và Hotel Booking Management System.',
+  customRules:
+    '- Xưng "mình", gọi khách truy cập là "bạn"; nói tự nhiên, thân thiện, súc tích và giữ đúng thông tin thực tế về Nghĩa.\n- Khi nhà tuyển dụng hỏi, nhấn mạnh tư duy giải quyết vấn đề, kỹ năng Full-stack và mời họ xem Quick-CV 2D hoặc chạy Tour 60s.',
+  updatedAt: null,
+}
+
+export function sanitizeAIMemory(raw = {}) {
+  const src = raw && typeof raw === 'object' ? raw : {}
+  const personaRaw = src.personaName ?? src.persona_name ?? DEFAULT_AI_MEMORY.personaName
+  const toneRaw = src.toneStyle ?? src.tone_style ?? DEFAULT_AI_MEMORY.toneStyle
+  const bioRaw = src.ownerBio ?? src.owner_bio ?? DEFAULT_AI_MEMORY.ownerBio
+  const notesRaw = src.memoryNotes ?? src.memory_notes ?? DEFAULT_AI_MEMORY.memoryNotes
+  const rulesRaw = src.customRules ?? src.custom_rules ?? DEFAULT_AI_MEMORY.customRules
+  const updatedRaw = src.updatedAt ?? src.updated_at ?? null
+
+  const personaName = String(personaRaw).trim().slice(0, 80) || DEFAULT_AI_MEMORY.personaName
+  const toneStyle = VALID_AI_TONES.includes(toneRaw) ? toneRaw : DEFAULT_AI_MEMORY.toneStyle
+
+  return {
+    personaName,
+    toneStyle,
+    ownerBio: String(bioRaw ?? '').trim().slice(0, 4000),
+    memoryNotes: String(notesRaw ?? '').trim().slice(0, 6000),
+    customRules: String(rulesRaw ?? '').trim().slice(0, 2000),
+    updatedAt: updatedRaw || null,
   }
 }
 
@@ -1038,6 +1075,86 @@ export const dataService = {
     setStored(STORAGE_KEYS.COMMUNITY_PHOTOS, next)
     eventBus.emit(APP_EVENTS.COMMUNITY_PHOTOS_UPDATED, { deletedId: photoId })
     return { ok: true }
+  },
+
+  // ==========================================
+  // 9. DYNAMIC AI COMPANION MEMORY & PERSONA
+  // ==========================================
+  async getAIMemory() {
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('ai_companion_memory')
+          .select('*')
+          .eq('id', 'default')
+          .maybeSingle()
+
+        if (!error && data) {
+          const normalized = sanitizeAIMemory(data)
+          setStored(STORAGE_KEYS.AI_MEMORY, normalized)
+          return { ...normalized, source: 'cloud' }
+        }
+      } catch (e) {
+        console.warn('Supabase getAIMemory error:', e)
+      }
+    }
+
+    const stored = getStored(STORAGE_KEYS.AI_MEMORY, null)
+    const fallback = sanitizeAIMemory(stored || DEFAULT_AI_MEMORY)
+    return { ...fallback, source: 'local' }
+  },
+
+  async saveAIMemory(memoryInput) {
+    const nowIso = new Date().toISOString()
+    const normalized = sanitizeAIMemory({ ...memoryInput, updatedAt: nowIso })
+    setStored(STORAGE_KEYS.AI_MEMORY, normalized)
+
+    if (isSupabaseConfigured() && supabase) {
+      try {
+        const payload = {
+          id: 'default',
+          persona_name: normalized.personaName,
+          tone_style: normalized.toneStyle,
+          owner_bio: normalized.ownerBio,
+          memory_notes: normalized.memoryNotes,
+          custom_rules: normalized.customRules,
+          updated_at: nowIso,
+        }
+        const { data, error } = await supabase
+          .from('ai_companion_memory')
+          .upsert(payload, { onConflict: 'id' })
+          .select()
+          .maybeSingle()
+
+        if (error) {
+          return {
+            memory: normalized,
+            savedToCloud: false,
+            error: error.message || 'Không thể lưu lên Supabase Cloud',
+          }
+        }
+
+        const cloudNormalized = sanitizeAIMemory(data || payload)
+        setStored(STORAGE_KEYS.AI_MEMORY, cloudNormalized)
+        return {
+          memory: cloudNormalized,
+          savedToCloud: true,
+          error: null,
+        }
+      } catch (e) {
+        return {
+          memory: normalized,
+          savedToCloud: false,
+          error: e?.message || 'Supabase saveAIMemory error',
+        }
+      }
+    }
+
+    return {
+      memory: normalized,
+      savedToCloud: false,
+      error: null,
+    }
   },
 }
 

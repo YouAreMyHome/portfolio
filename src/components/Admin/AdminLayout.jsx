@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Sparkles,
+  Brain,
 } from 'lucide-react'
 import { isSupabaseConfigured } from '../../services/supabaseClient'
 import { useSounds } from '../../utils/useSounds'
@@ -21,6 +22,7 @@ import AdminSkills from './AdminSkills'
 import AdminPlaylist from './AdminPlaylist'
 import AdminGuestbook from './AdminGuestbook'
 import AdminTelemetry from './AdminTelemetry'
+import AdminAIMemory from './AdminAIMemory'
 import AdminSettings from './AdminSettings'
 
 const TABS = [
@@ -29,6 +31,7 @@ const TABS = [
   { id: 'playlist', label: 'Playlist Nhạc', icon: Music },
   { id: 'guestbook', label: 'Lưu bút & Sticky Notes', icon: MessageSquare },
   { id: 'telemetry', label: 'Cloud & Speedrun', icon: Activity },
+  { id: 'ai_memory', label: 'AI Memory & Persona', icon: Brain },
   { id: 'settings', label: 'Hồ sơ & Cài đặt', icon: Settings },
 ]
 
@@ -173,6 +176,7 @@ export default function AdminLayout({ onLogout, currentUser, onExitRoom }) {
           {activeTab === 'playlist' && <AdminPlaylist />}
           {activeTab === 'guestbook' && <AdminGuestbook />}
           {activeTab === 'telemetry' && <AdminTelemetry />}
+          {activeTab === 'ai_memory' && <AdminAIMemory />}
           {activeTab === 'settings' && <AdminSettings />}
         </div>
       </main>
