@@ -43,7 +43,6 @@ const PolaroidLightbox = lazy(() => import('./components/UI/PolaroidLightbox'))
 const GuestbookOverlay = lazy(() => import('./components/UI/GuestbookOverlay'))
 const LeaderboardOverlay = lazy(() => import('./components/UI/LeaderboardOverlay'))
 const PhotoMode = lazy(() => import('./components/UI/PhotoMode'))
-const AdminIndex = lazy(() => import('./components/Admin/index'))
 const ExplorationJournal = lazy(() => import('./components/UI/ExplorationJournal'))
 const CustomizerModal = lazy(() => import('./components/UI/CustomizerModal'))
 const SocialDock = lazy(() => import('./components/UI/SocialDock'))
@@ -51,6 +50,7 @@ const AICompanionModal = lazy(() => import('./components/UI/AICompanionModal'))
 const QuickCVOverlay = lazy(() => import('./components/UI/QuickCVOverlay'))
 const CommandPalette = lazy(() => import('./components/UI/CommandPalette'))
 const CameraDirectorOverlay = lazy(() => import('./components/UI/CameraDirectorOverlay'))
+const PortfolioOS = lazy(() => import('./components/PortfolioOS/PortfolioOS'))
 
 /**
  * THE DEV'S PIXEL ROOM
@@ -446,13 +446,20 @@ function AppContent() {
     return () => clearTimeout(timer)
   }, [hasEnteredRoom])
 
-  // Direct ?cv=1 entry + Global Ctrl+K Command Palette & prioritized Escape handler
+  // Direct ?cv=1 / /admin entry + Global Ctrl+K Command Palette & prioritized Escape handler
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search)
       const cvFlag = params.get('cv') || params.get('mode')
       if (cvFlag === '1' || cvFlag === 'cv' || cvFlag === 'true') {
         useStore.getState().openQuickCV()
+      }
+      const isAdminEntry =
+        window.location.pathname.startsWith('/admin') ||
+        params.get('admin') === '1' ||
+        params.get('mode') === 'admin'
+      if (isAdminEntry) {
+        useStore.getState().openAdmin()
       }
     } catch { }
 
@@ -466,6 +473,7 @@ function AppContent() {
 
       if (e.key !== 'Escape') return
       const s = useStore.getState()
+      if (s.showPortfolioOS) return
       let handled = false
 
       if (s.showCommandPalette) {
@@ -567,9 +575,6 @@ function AppContent() {
         {/* Polaroid Camera Photo Mode */}
         <PhotoMode />
 
-        {/* Admin CMS Portal */}
-        <AdminIndex />
-
         {/* Exploration Journal & Codex */}
         <ExplorationJournal />
 
@@ -590,6 +595,9 @@ function AppContent() {
 
         {/* Camera Director Showcase Overlay */}
         <CameraDirectorOverlay />
+
+        {/* Widow 11 Pro Max Full-Viewport Desktop */}
+        <PortfolioOSHost />
       </Suspense>
 
       {/* Architectural Procedural Genesis HUD */}
@@ -686,6 +694,29 @@ function App() {
     <ErrorBoundary resetable>
       <AppContent />
     </ErrorBoundary>
+  )
+}
+
+function PortfolioOSHost() {
+  const showPortfolioOS = useStore((state) => state.showPortfolioOS)
+  const setShowPortfolioOS = useStore((state) => state.setShowPortfolioOS)
+  const setActivePanel = useStore((state) => state.setActivePanel)
+
+  if (!showPortfolioOS) return null
+
+  return (
+    <PortfolioOS
+      onExit={() => {
+        setShowPortfolioOS(false)
+        if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+          window.history.replaceState(null, '', '/')
+        }
+      }}
+      onViewDesk={() => {
+        setShowPortfolioOS(false)
+        setActivePanel('projects')
+      }}
+    />
   )
 }
 

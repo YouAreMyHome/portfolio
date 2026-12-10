@@ -1,6 +1,6 @@
-import { useRef, useEffect, useState, memo, lazy, Suspense } from 'react'
+import { useRef, useEffect, useState, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { RoundedBox, ContactShadows, Html } from '@react-three/drei'
+import { RoundedBox, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
@@ -12,10 +12,6 @@ import {
   buildFallbackGitHubActivity,
   getDevPresence,
 } from '../../services/githubService'
-
-const PortfolioOSDesktop = lazy(() =>
-  import('../PortfolioOS/PortfolioOS').then((m) => ({ default: m.PortfolioOSDesktop }))
-)
 
 const deskWoodMaps = texturePool.getFurnitureWoodMaps()
 
@@ -31,8 +27,6 @@ const Monitor = ({
   activeProject = null,
   githubData = null,
   devPresence = null,
-  isWorkstationActive = false,
-  onExit = null,
 }) => {
   const screenTexture = useMonitorTexture(type, activeProject, githubData, devPresence)
   const glowColor = type === 'profile' ? '#38bdf8' : '#60a5fa'
@@ -75,38 +69,6 @@ const Monitor = ({
           depthWrite={false}
         />
       </mesh>
-
-      {/* ── MÀN HÌNH TƯƠNG TÁC THỜI GIAN THỰC (PORTFOLIO OS TRÊN MẶT MÀN HÌNH 3D) ── */}
-      {isWorkstationActive && type === 'os' && (
-        <Html
-          transform
-          position={[0, 0, 0.014]}
-          distanceFactor={0.335}
-          style={{
-            width: '800px',
-            height: '465px',
-            userSelect: 'none',
-          }}
-        >
-          <div
-            style={{
-              width: '800px',
-              height: '465px',
-              position: 'relative',
-              overflow: 'hidden',
-              borderRadius: '2px',
-            }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onPointerMove={(e) => e.stopPropagation()}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Suspense fallback={null}>
-              <PortfolioOSDesktop onExit={onExit} />
-            </Suspense>
-          </div>
-        </Html>
-      )}
 
       {/* Power LED Indicator */}
       <mesh position={[0.31, -0.19, 0.012]}>
@@ -284,7 +246,6 @@ function DeskSetup({ onProjectClick }) {
   const deskLampOn = useStore((state) => state.deskLampOn)
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
   const activePanel = useStore((state) => state.activePanel)
-  const closePanel = useStore((state) => state.closePanel)
   const activeProjectIndex = useStore((state) => state.activeProjectIndex)
   const deskLedTheme = useStore((state) => state.deskLedTheme)
   const goldenRigOn = useStore((state) => state.goldenRigOn)
@@ -544,8 +505,7 @@ function DeskSetup({ onProjectClick }) {
           activeProject={currentProject}
           githubData={githubData}
           devPresence={devPresence}
-          isWorkstationActive={activePanel === 'projects'}
-          onExit={closePanel}
+          onClick={() => useStore.getState().setShowPortfolioOS(true)}
         />
 
         {/* ── KEYBOARD (mechanical, per-key RGB) ── */}

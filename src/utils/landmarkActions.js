@@ -10,6 +10,12 @@ export function executeLandmarkAction(landmark) {
   const state = useStore.getState()
   state.discoverLandmark(landmark.id)
 
+  if (landmark.id === 'pc') {
+    state.closeDialogue()
+    state.setShowPortfolioOS(true)
+    return
+  }
+
   if (landmark.actionType === 'panel' && landmark.panelId) {
     state.closeDialogue()
     state.setActivePanel(landmark.panelId)

@@ -10,6 +10,7 @@ import {
   Eye,
   Lightbulb,
   MousePointer,
+  Monitor,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import dataService from '../../services/dataService'
@@ -36,6 +37,7 @@ function WorkstationOverlay() {
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
   const isMonitorFocused = useStore((state) => state.isMonitorFocused)
   const toggleMonitorFocus = useStore((state) => state.toggleMonitorFocus)
+  const setShowPortfolioOS = useStore((state) => state.setShowPortfolioOS)
 
   const [projectList, setProjectList] = useState(defaultProjects)
   const [showQuickCard, setShowQuickCard] = useState(false)
@@ -120,6 +122,18 @@ function WorkstationOverlay() {
 
           <div className="workstation-quick-actions">
             <button
+              className="workstation-action-btn active"
+              onClick={() => {
+                emitSound('click')
+                setShowPortfolioOS(true)
+              }}
+              title={t('workstation.open_os', 'Mở Widow 11 Pro Max')}
+            >
+              <Monitor size={14} />
+              <span>{t('workstation.open_os', 'Widow 11 Pro Max')}</span>
+            </button>
+
+            <button
               className={`workstation-action-btn ${isMonitorFocused ? 'active' : ''}`}
               onClick={() => {
                 emitSound('click')
@@ -149,7 +163,16 @@ function WorkstationOverlay() {
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
           <div className="workstation-hint-pill">
             <MousePointer size={14} color="#38bdf8" />
-            <span>{t('workstation.interactive_hint', 'Thao tác trực tiếp trên màn hình máy tính 3D')}</span>
+            <span>{t('workstation.interactive_hint', 'Nhấn màn hình hoặc nút bên để mở Widow 11 Pro Max')}</span>
+            <button
+              className="workstation-hint-toggle"
+              onClick={() => {
+                emitSound('click')
+                setShowPortfolioOS(true)
+              }}
+            >
+              🖥️ {t('workstation.open_os', 'Mở Widow 11 Pro Max')}
+            </button>
             <button
               className="workstation-hint-toggle"
               onClick={() => {

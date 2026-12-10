@@ -1,4 +1,4 @@
-import { emitSound, emitAnalytics } from '../../utils/eventBus'
+import { emitSound, emitAnalytics, requestOSApp } from '../../utils/eventBus'
 
 export const createOverlaySlice = (set, get) => ({
   // Interactive Overlays
@@ -70,18 +70,12 @@ export const createOverlaySlice = (set, get) => ({
   },
   closePhotoMode: () => set({ showPhotoMode: false }),
 
-  // Admin Dashboard
-  openAdmin: () =>
-    set({
-      showAdmin: true,
-      showCustomizer: false,
-      showAICompanion: false,
-      showSocialPanel: false,
-      showQuickCV: false,
-      showCommandPalette: false,
-      showClockTime: false,
-      activeDialogue: null,
-    }),
+  // Admin Dashboard (embedded inside Widow 11 Pro Max)
+  openAdmin: () => {
+    emitSound('click')
+    requestOSApp('admin')
+    get().setShowPortfolioOS(true)
+  },
   closeAdmin: () => set({ showAdmin: false }),
 
   // Kanban Board

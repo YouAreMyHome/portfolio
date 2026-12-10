@@ -415,7 +415,7 @@ function Room({ graphics = {} }) {
 
         {/* ── 5. BÀN LÀM VIỆC PC & GHẾ CÔNG THÁI HỌC (Desk Setup & Chair) ── */}
         <group ref={deskGroupRef}>
-          <InteractiveObject name="pc" panelId="projects">
+          <InteractiveObject name="pc" onClick={() => useStore.getState().setShowPortfolioOS(true)}>
             <DeskSetup />
           </InteractiveObject>
 

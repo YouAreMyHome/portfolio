@@ -1,26 +1,28 @@
 /**
- * Portfolio OS - Configuration & Data
- * 
- * Central configuration for the retro OS experience
+ * Widow 11 Pro Max - Configuration & Data
+ * Central configuration for the Fluent modern web OS experience
  */
 
 import { personalInfo, aboutMe, skills, projects } from '../../data/portfolio'
 
+export const OS_NAME = 'Widow 11 Pro Max'
+export const OS_BUILD = 'Build 26100.ProMax'
+
 // OS Theme
 export const OS_THEME = {
-  // Windows 95 inspired colors
-  desktop: '#008080',  // Teal desktop
-  taskbar: '#c0c0c0',  // Silver taskbar
-  taskbarDark: '#808080',
-  window: '#c0c0c0',
-  windowTitle: '#000080',  // Navy title bar
-  windowTitleText: '#ffffff',
-  text: '#000000',
-  textLight: '#808080',
-  border3dLight: '#ffffff',
-  border3dDark: '#808080',
-  border3dDarker: '#404040',
-  
+  // Fluent Mica Dark inspired tokens
+  desktop: '#0b1020',
+  taskbar: '#111827',
+  taskbarDark: '#090d16',
+  window: '#141a29',
+  windowTitle: '#1e293b',
+  windowTitleText: '#f8fafc',
+  text: '#f1f5f9',
+  textLight: '#94a3b8',
+  border3dLight: '#334155',
+  border3dDark: '#1e293b',
+  border3dDarker: '#0f172a',
+
   // Terminal colors
   terminalBg: '#0a0a0a',
   terminalText: '#00ff00',
@@ -30,67 +32,103 @@ export const OS_THEME = {
   terminalWarning: '#ffaa00',
 }
 
-// Desktop Icons Configuration
+// Desktop & Launcher Icons Configuration
 export const DESKTOP_ICONS = [
-  {
-    id: 'my-computer',
-    name: 'My Computer',
-    icon: '▣',
-    app: 'skills',
-    position: { x: 20, y: 20 },
-  },
   {
     id: 'my-projects',
     name: 'My Projects',
+    subtitle: 'Full-stack Showcase',
+    keywords: 'projects du an portfolio react threejs case study',
+    accent: '#38bdf8',
+    pinned: true,
     icon: '□',
     app: 'projects',
     position: { x: 20, y: 100 },
   },
   {
-    id: 'terminal',
-    name: 'Terminal',
-    icon: '■',
-    app: 'terminal',
-    position: { x: 20, y: 180 },
+    id: 'my-computer',
+    name: 'System & Skills',
+    subtitle: 'Tech Stack Specs',
+    keywords: 'my computer skills ky nang specs frontend backend',
+    accent: '#818cf8',
+    pinned: true,
+    icon: '▣',
+    app: 'skills',
+    position: { x: 20, y: 20 },
   },
   {
     id: 'about-me',
-    name: 'About Me.txt',
+    name: 'About Me',
+    subtitle: 'Bio & Profile',
+    keywords: 'about me bio gioi thieu profile developer',
+    accent: '#34d399',
+    pinned: true,
     icon: '≡',
     app: 'about',
     position: { x: 20, y: 260 },
   },
   {
-    id: 'recycle-bin',
-    name: 'Recycle Bin',
-    icon: '✕',
-    app: 'recycle',
-    position: { x: 20, y: 260 },
-  },
-  {
-    id: 'bbs-chat',
-    name: 'Room BBS',
-    icon: '💬',
-    app: 'bbs',
-    position: { x: 20, y: 340 },
+    id: 'terminal',
+    name: 'Terminal',
+    subtitle: 'CLI & NOVA42',
+    keywords: 'terminal bash cmd nova42 unlock build holo',
+    accent: '#22c55e',
+    pinned: true,
+    icon: '■',
+    app: 'terminal',
+    position: { x: 20, y: 180 },
   },
   {
     id: 'code-lab',
     name: 'CodeLab',
+    subtitle: 'A* & Sorting',
+    keywords: 'codelab algorithm astar quicksort visualizer',
+    accent: '#a855f7',
+    pinned: true,
     icon: '⌘',
     app: 'codelab',
     position: { x: 105, y: 20 },
   },
   {
     id: 'beat-maker',
-    name: 'Lo-Fi Beats',
+    name: 'Lo-Fi Studio',
+    subtitle: '16-Step Synth',
+    keywords: 'lofi beats music sequencer synth drum',
+    accent: '#f59e0b',
+    pinned: true,
     icon: '♫',
     app: 'beatmaker',
     position: { x: 105, y: 100 },
   },
   {
+    id: 'bbs-chat',
+    name: 'Room BBS',
+    subtitle: 'Realtime Lobby',
+    keywords: 'bbs chat message lobby community',
+    accent: '#ec4899',
+    pinned: true,
+    icon: '💬',
+    app: 'bbs',
+    position: { x: 20, y: 340 },
+  },
+  {
+    id: 'recycle-bin',
+    name: 'Recycle Bin',
+    subtitle: 'Archived Ideas',
+    keywords: 'recycle bin trash abandoned jokes',
+    accent: '#64748b',
+    pinned: false,
+    icon: '✕',
+    app: 'recycle',
+    position: { x: 20, y: 260 },
+  },
+  {
     id: 'admin-console',
     name: 'Admin CMS',
+    subtitle: 'Studio Data',
+    keywords: 'admin cms dashboard manage settings projects skills playlist guestbook telemetry quan tri',
+    accent: '#0ea5e9',
+    pinned: true,
     icon: '⚙',
     app: 'admin',
     position: { x: 20, y: 420 },
@@ -269,9 +307,9 @@ Location: ${personalInfo.location}
    ╔══════════════════════════════════════╗
    ║  ${personalInfo.name.padEnd(35)}║
    ╠══════════════════════════════════════╣
-   ║  OS:      Portfolio OS v1.0          ║
-   ║  Shell:   nghia-shell                ║
-   ║  Theme:   Retro Hacker               ║
+   ║  OS:      Widow 11 Pro Max           ║
+   ║  Shell:   nghia-shell (Fluent)       ║
+   ║  Theme:   Mica Dark Bloom            ║
    ║  CPU:     Brain @ ∞GHz               ║
    ║  Memory:  Coffee / ∞                 ║
    ║  Uptime:  ${new Date().getFullYear() - 2002} years                      ║
@@ -435,7 +473,7 @@ export const TERMINAL_WELCOME = `
 ║   ██║     ╚██████╔╝██║  ██║   ██║   ██║     ╚██████╔╝    ║
 ║   ╚═╝      ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚═╝      ╚═════╝     ║
 ║                                                           ║
-║              Welcome to Portfolio Terminal                ║
+║           Welcome to Widow 11 Pro Max Terminal            ║
 ║          Type 'help' to see available commands            ║
 ║                                                           ║
 ╚═══════════════════════════════════════════════════════════╝

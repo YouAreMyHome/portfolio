@@ -4,7 +4,7 @@ import { supabase, isSupabaseConfigured } from '../../services/supabaseClient'
 import useStore from '../../store/useStore'
 import { useSounds } from '../../utils/useSounds'
 
-export default function AdminLogin({ onLoginSuccess }) {
+export default function AdminLogin({ onLoginSuccess, onClose }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [passcode, setPasscode] = useState('')
@@ -75,14 +75,17 @@ export default function AdminLogin({ onLoginSuccess }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950 text-slate-100 font-sans">
-      <div className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl shadow-indigo-950/60 overflow-hidden">
-        {/* Nút thoát về phòng */}
+    <div className="h-full w-full overflow-y-auto flex items-center justify-center p-4 sm:p-6 bg-slate-950 text-slate-100 font-sans">
+      <div className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-indigo-950/60 overflow-hidden">
+        {/* Nút đóng cửa sổ */}
         <button
+          type="button"
           onClick={() => {
             playClick()
-            closeAdmin()
+            if (onClose) onClose()
+            else closeAdmin()
           }}
+          aria-label="Đóng Admin Login"
           className="absolute top-5 right-5 p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800 transition"
         >
           <X size={18} />
@@ -97,6 +100,9 @@ export default function AdminLogin({ onLoginSuccess }) {
             Quản Trị Căn Phòng 3D
             <Sparkles size={16} className="text-amber-400" />
           </h1>
+          <p className="text-[11px] font-mono text-sky-400/90 mt-1">
+            Widow 11 Pro Max • Admin CMS
+          </p>
           <p className="text-xs text-slate-400 mt-1">
             {isConfigured
               ? 'Đăng nhập qua tài khoản Supabase Quản trị viên'

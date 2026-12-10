@@ -26,6 +26,7 @@ const EXTRA_COMMANDS = [
   'radio',
   'codelab',
   'beats',
+  'admin',
 ]
 
 export default function TerminalApp() {
@@ -267,6 +268,15 @@ export default function TerminalApp() {
       setHistory((prev) => [
         ...prev,
         { type: 'success', content: 'Launching Lo-Fi Beat Maker (Web Audio Step Sequencer)...' },
+      ])
+      return
+    }
+
+    if (command === 'admin') {
+      requestOSApp('admin')
+      setHistory((prev) => [
+        ...prev,
+        { type: 'success', content: 'Launching Admin CMS inside Widow 11 Pro Max...' },
       ])
       return
     }

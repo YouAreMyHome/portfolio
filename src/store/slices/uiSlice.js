@@ -22,6 +22,13 @@ export const createUISlice = (set, get) => ({
     if (show) {
       set({
         showPortfolioOS: true,
+        activeSpace: 'room',
+        activePanel: null,
+        isZoomed: false,
+        isMonitorFocused: false,
+        showQuickCV: false,
+        showCommandPalette: false,
+        showJournal: false,
         showCustomizer: false,
         showAICompanion: false,
         showSocialPanel: false,
@@ -37,6 +44,13 @@ export const createUISlice = (set, get) => ({
     if (next) {
       set({
         showPortfolioOS: true,
+        activeSpace: 'room',
+        activePanel: null,
+        isZoomed: false,
+        isMonitorFocused: false,
+        showQuickCV: false,
+        showCommandPalette: false,
+        showJournal: false,
         showCustomizer: false,
         showAICompanion: false,
         showSocialPanel: false,

@@ -41,6 +41,7 @@ import {
   Music,
   Telescope,
   Film,
+  Sliders,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { LANDMARK_MAP } from '../../data/explorationData'
@@ -195,8 +196,17 @@ export default function CommandPalette() {
         icon: Monitor,
         title: t('game.palette.cmd.os_title'),
         subtitle: t('game.palette.cmd.os_sub'),
-        keywords: 'portfolioos desktop terminal nova42 build os',
+        keywords: 'portfolioos widow 11 pro max windows desktop terminal nova42 build os',
         action: () => store.setShowPortfolioOS(true),
+      },
+      {
+        id: 'open-admin',
+        group: 'portfolio',
+        icon: Sliders,
+        title: t('game.palette.cmd.admin_title'),
+        subtitle: t('game.palette.cmd.admin_sub'),
+        keywords: 'admin cms dashboard manage settings widow 11 pro max quan tri',
+        action: () => store.openAdmin(),
       },
       {
         id: 'open-codelab',

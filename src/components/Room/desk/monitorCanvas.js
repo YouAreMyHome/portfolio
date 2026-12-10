@@ -393,98 +393,98 @@ export function drawOSPreview(ctx, project = null, githubData = null, presence =
   const W = 1024
   const H = 600
 
-  // 1. Classic Windows 95 Teal Desktop
-  ctx.fillStyle = '#008080'
+  // 1. Widow 11 Pro Max Bloom Dark Wallpaper
+  const osGrad = ctx.createLinearGradient(0, 0, W, H)
+  osGrad.addColorStop(0, '#070b17')
+  osGrad.addColorStop(0.5, '#0e1b38')
+  osGrad.addColorStop(1, '#091124')
+  ctx.fillStyle = osGrad
+  ctx.fillRect(0, 0, W, H)
+
+  const bloom = ctx.createRadialGradient(W * 0.56, H * 0.45, 20, W * 0.56, H * 0.45, 340)
+  bloom.addColorStop(0, 'rgba(56, 189, 248, 0.28)')
+  bloom.addColorStop(0.6, 'rgba(99, 102, 241, 0.16)')
+  bloom.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = bloom
   ctx.fillRect(0, 0, W, H)
 
   // 2. Desktop Icons on Left
   const icons = [
-    { name: 'My Computer', icon: '💻' },
     { name: 'My Projects', icon: '📁' },
+    { name: 'Skills', icon: '💻' },
+    { name: 'About Me', icon: '📝' },
     { name: 'Terminal', icon: '⌨️' },
-    { name: 'About Me.txt', icon: '📝' },
-    { name: 'Recycle Bin', icon: '🗑️' },
-    { name: 'Admin CMS', icon: '⚙️' },
+    { name: 'CodeLab', icon: '⌘' },
+    { name: 'Lo-Fi', icon: '♫' },
   ]
 
   icons.forEach(({ name, icon }, i) => {
     const ix = 35
-    const iy = 30 + i * 82
+    const iy = 28 + i * 82
 
-    if (i === 1) {
-      ctx.fillStyle = 'rgba(0, 0, 128, 0.5)'
-      ctx.fillRect(ix - 12, iy - 10, 80, 72)
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)'
-      ctx.strokeRect(ix - 12, iy - 10, 80, 72)
+    if (i === 0) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.2)'
+      ctx.beginPath()
+      ctx.roundRect(ix - 12, iy - 10, 82, 72, 10)
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'
+      ctx.stroke()
     }
 
-    ctx.font = '32px sans-serif'
+    ctx.font = '30px sans-serif'
     ctx.fillText(icon, ix + 10, iy + 26)
 
-    ctx.fillStyle = '#ffffff'
+    ctx.fillStyle = '#f8fafc'
     ctx.font = '12px "Segoe UI", Tahoma, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText(name, ix + 28, iy + 52)
     ctx.textAlign = 'left'
   })
 
-  // 3. Open Window: "My Projects"
-  const wx = 180
-  const wy = 45
-  const ww = 780
-  const wh = 490
+  // 3. Open Fluent Window: "My Projects"
+  const wx = 178
+  const wy = 42
+  const ww = 790
+  const wh = 486
 
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
-  ctx.fillRect(wx + 8, wy + 8, ww, wh)
-
-  ctx.fillStyle = '#c0c0c0'
-  ctx.fillRect(wx, wy, ww, wh)
-
-  ctx.strokeStyle = '#ffffff'
-  ctx.lineWidth = 2
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)'
   ctx.beginPath()
-  ctx.moveTo(wx, wy + wh)
-  ctx.lineTo(wx, wy)
-  ctx.lineTo(wx + ww, wy)
+  ctx.roundRect(wx + 8, wy + 10, ww, wh, 12)
+  ctx.fill()
+
+  ctx.fillStyle = '#141a29'
+  ctx.beginPath()
+  ctx.roundRect(wx, wy, ww, wh, 12)
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)'
+  ctx.lineWidth = 1.5
   ctx.stroke()
 
-  ctx.strokeStyle = '#808080'
-  ctx.lineWidth = 2
+  ctx.fillStyle = '#131b2b'
   ctx.beginPath()
-  ctx.moveTo(wx + ww, wy)
-  ctx.lineTo(wx + ww, wy + wh)
-  ctx.lineTo(wx, wy + wh)
-  ctx.stroke()
+  ctx.roundRect(wx, wy, ww, 36, [12, 12, 0, 0])
+  ctx.fill()
 
-  const titleGrad = ctx.createLinearGradient(wx + 4, wy + 4, wx + ww - 8, wy + 4)
-  titleGrad.addColorStop(0, '#000080')
-  titleGrad.addColorStop(1, '#1084d0')
-  ctx.fillStyle = titleGrad
-  ctx.fillRect(wx + 4, wy + 4, ww - 8, 28)
-
-  ctx.fillStyle = '#ffffff'
+  ctx.fillStyle = '#f8fafc'
   ctx.font = 'bold 13px "Segoe UI", Tahoma, sans-serif'
-  ctx.fillText('📁  My Projects - Portfolio Showcase', wx + 12, wy + 23)
+  ctx.fillText('□   My Projects — Widow 11 Pro Max', wx + 16, wy + 23)
 
-  const btnX = wx + ww - 76
-  const drawWinBtn = (symbol, bx) => {
-    ctx.fillStyle = '#c0c0c0'
-    ctx.fillRect(bx, wy + 7, 20, 20)
-    ctx.strokeStyle = '#ffffff'
-    ctx.lineWidth = 1
-    ctx.strokeRect(bx, wy + 7, 20, 20)
-    ctx.fillStyle = '#000000'
-    ctx.font = 'bold 11px Tahoma, sans-serif'
-    ctx.fillText(symbol, bx + 5, wy + 21)
-  }
-  drawWinBtn('_', btnX)
-  drawWinBtn('□', btnX + 22)
-  drawWinBtn('✕', btnX + 44)
+  const btnX = wx + ww - 84
+  ;['—', '□', '✕'].forEach((symbol, bIdx) => {
+    const bx = btnX + bIdx * 26
+    ctx.fillStyle = bIdx === 2 ? 'rgba(239, 68, 68, 0.25)' : 'rgba(255, 255, 255, 0.08)'
+    ctx.beginPath()
+    ctx.roundRect(bx, wy + 8, 22, 20, 5)
+    ctx.fill()
+    ctx.fillStyle = '#e2e8f0'
+    ctx.font = '11px Tahoma, sans-serif'
+    ctx.fillText(symbol, bx + 6, wy + 22)
+  })
 
-  ctx.fillStyle = '#ffffff'
-  ctx.fillRect(wx + 6, wy + 36, ww - 12, wh - 42)
-  ctx.strokeStyle = '#808080'
-  ctx.strokeRect(wx + 6, wy + 36, ww - 12, wh - 42)
+  ctx.fillStyle = '#0f1626'
+  ctx.beginPath()
+  ctx.roundRect(wx + 6, wy + 38, ww - 12, wh - 44, [0, 0, 10, 10])
+  ctx.fill()
 
   const projectsList = defaultProjects.slice(0, 4).map((p, idx) => {
     const sourceProj = idx === 0 && project ? project : p
@@ -558,56 +558,39 @@ export function drawOSPreview(ctx, project = null, githubData = null, presence =
     ctx.fillText('</> Code', px + 158, py + 154)
   })
 
-  // 4. Taskbar at Bottom
-  ctx.fillStyle = '#c0c0c0'
-  ctx.fillRect(0, H - 42, W, 42)
-
-  ctx.strokeStyle = '#ffffff'
-  ctx.lineWidth = 2
+  // 4. Centered Widow 11 Pro Max Taskbar at Bottom
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.94)'
+  ctx.fillRect(0, H - 44, W, 44)
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'
+  ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(0, H - 42)
-  ctx.lineTo(W, H - 42)
+  ctx.moveTo(0, H - 44)
+  ctx.lineTo(W, H - 44)
   ctx.stroke()
 
-  const sbw = 88
-  const sbh = 30
-  ctx.fillStyle = '#c0c0c0'
-  ctx.fillRect(6, H - 36, sbw, sbh)
-  ctx.strokeStyle = '#ffffff'
-  ctx.lineWidth = 2
-  ctx.strokeRect(6, H - 36, sbw, sbh)
+  ctx.fillStyle = '#38bdf8'
+  ctx.fillRect(W / 2 - 90, H - 34, 10, 10)
+  ctx.fillRect(W / 2 - 78, H - 34, 10, 10)
+  ctx.fillRect(W / 2 - 90, H - 22, 10, 10)
+  ctx.fillRect(W / 2 - 78, H - 22, 10, 10)
 
-  ctx.fillStyle = '#000000'
-  ctx.font = 'bold 13px Tahoma, sans-serif'
-  ctx.fillText('🏁 Start', 18, H - 16)
-
-  const tbw = 190
-  ctx.fillStyle = '#dfdfdf'
-  ctx.fillRect(102, H - 36, tbw, sbh)
-  ctx.strokeStyle = '#808080'
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(102, H - 36, tbw, sbh)
-  ctx.fillStyle = '#000000'
-  ctx.font = 'bold 12px Tahoma, sans-serif'
-  ctx.fillText('📁 My Projects', 118, H - 16)
+  ctx.fillStyle = '#f8fafc'
+  ctx.font = 'bold 12px "Segoe UI", Tahoma, sans-serif'
+  ctx.fillText('Widow 11 Pro Max', W / 2 - 58, H - 17)
 
   if (presence?.monitorTag) {
-    ctx.strokeStyle = '#808080'
-    ctx.strokeRect(302, H - 36, 260, sbh)
-    ctx.fillStyle = '#0f172a'
+    ctx.fillStyle = '#7dd3fc'
     ctx.font = '11px Consolas, monospace'
-    ctx.fillText(presence.monitorTag.slice(0, 28), 314, H - 16)
+    ctx.fillText(presence.monitorTag.slice(0, 28), 20, H - 17)
   }
 
   const localTimeStr = new Date().toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   })
-  ctx.strokeStyle = '#808080'
-  ctx.strokeRect(W - 120, H - 36, 114, sbh)
-  ctx.fillStyle = '#000000'
+  ctx.fillStyle = '#cbd5e1'
   ctx.font = '12px Tahoma, sans-serif'
-  ctx.fillText(`🔊  ${localTimeStr}`, W - 108, H - 16)
+  ctx.fillText(`🔊  ${localTimeStr}`, W - 102, H - 17)
 
   // 5. Scanlines
   ctx.fillStyle = 'rgba(0, 0, 0, 0.025)'
