@@ -1,7 +1,7 @@
 {
-  "name": "Nghia's Room — 3D Pixel Portfolio",
-  "short_name": "Pixel Room",
-  "description": "Interactive 3D isometric pixel developer room portfolio & mini-games experience.",
+  "name": "Phòng của Nghĩa",
+  "short_name": "Phòng Nghĩa",
+  "description": "Ghé chơi phòng của Nghĩa — nghe chút nhạc Lo-Fi, vuốt ve bé mèo, chơi vài ván game rồi xem mấy món Nghĩa làm.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
@@ -23,10 +23,18 @@
   ],
   "shortcuts": [
     {
-      "name": "Quick-CV 2D (Print PDF)",
-      "short_name": "Quick-CV",
-      "description": "Open the printable 2D resume view directly",
+      "name": "Xem nhanh CV",
+      "short_name": "CV Nghĩa",
+      "description": "Mở nhanh bản CV 2D gọn gàng để xem hoặc lưu PDF",
       "url": "/?cv=1"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/thumbnail.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
     }
   ]
 }

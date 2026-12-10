@@ -4,7 +4,7 @@ Language: [Tieng Viet](README.md) | English
 
 A personal portfolio presented as an interactive 3D pixel room, built with React + Three.js.
 
-Live demo: https://letrongnghia.me
+Live demo: https://www.nghiaroom.cv/
 
 ## Room Preview
 

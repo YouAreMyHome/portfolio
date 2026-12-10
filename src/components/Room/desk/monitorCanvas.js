@@ -71,7 +71,7 @@ export function drawProfileScreen(ctx, avatarImg, githubData = null, presence = 
   // Title bar text
   ctx.fillStyle = '#94a3b8'
   ctx.font = '13px Consolas, "JetBrains Mono", monospace'
-  ctx.fillText('letrongnghia.me // DEVELOPER_IDENTITY.PROFILE', 90, 27)
+  ctx.fillText('www.nghiaroom.cv // DEVELOPER_IDENTITY.PROFILE', 90, 27)
 
   // Real-time Dev Presence status tag on top right
   const statusTag = presence?.monitorTag || 'CODING // SHIPPING FEATURES'
@@ -358,7 +358,7 @@ export function drawProfileScreen(ctx, avatarImg, githubData = null, presence = 
     ghBoxY + 74
   )
   ctx.fillStyle = '#94a3b8'
-  ctx.fillText(`Site: letrongnghia.me  •  in/youaremyhome`, infoX, ghBoxY + 95)
+  ctx.fillText(`Site: www.nghiaroom.cv  •  in/youaremyhome`, infoX, ghBoxY + 95)
 
   // Compact Legend (Less [5 squares] More)
   ctx.fillStyle = '#64748b'

@@ -1,4 +1,4 @@
-﻿import { IMAGES } from './images'
+import { IMAGES } from './images'
 
 export const personalInfo = {
   name: "Le Trong Nghia",
@@ -10,7 +10,7 @@ export const personalInfo = {
   phone: "(+84) 0778706084",
   github: "https://github.com/YouAreMyHome",
   linkedin: "https://www.linkedin.com/in/youaremyhome/",
-  website: "https://letrongnghia.me",
+  website: "https://www.nghiaroom.cv/",
   location: "TP. Hồ Chí Minh, Việt Nam 🇻🇳",
   locationEn: "Ho Chi Minh City, Vietnam 🇻🇳",
 }
@@ -197,7 +197,7 @@ export const projects = [
     duration: "Đang phát triển",
     durationEn: "In development",
     github: "https://github.com/YouAreMyHome/portfolio-1",
-    demo: "https://letrongnghia.me",
+    demo: "https://www.nghiaroom.cv/",
     featured: true,
   },
 ]

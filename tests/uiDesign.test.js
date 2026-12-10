@@ -216,3 +216,37 @@ describe('Style hygiene across UI components', () => {
     assert.deepEqual(offenders, [])
   })
 })
+
+function readPngDimensions(relPath) {
+  const buf = fs.readFileSync(path.resolve(relPath))
+  assert.equal(buf.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${relPath} must be a valid PNG`)
+  return {
+    width: buf.readUInt32BE(16),
+    height: buf.readUInt32BE(20),
+  }
+}
+
+describe('SEO Thumbnail & Open Graph Metadata', () => {
+  it('provides valid 1200x630 OG image and 1280x720 website thumbnail PNGs', () => {
+    assert.deepEqual(readPngDimensions('public/og-image.png'), { width: 1200, height: 630 })
+    assert.deepEqual(readPngDimensions('public/thumbnail.png'), { width: 1280, height: 720 })
+  })
+
+  it('wires og:image, twitter:image, and JSON-LD thumbnailUrl to production URLs in index.html', () => {
+    const html = read('index.html')
+    assert.ok(html.includes('<link rel="canonical" href="https://www.nghiaroom.cv/" />'))
+    assert.ok(html.includes('<meta property="og:url" content="https://www.nghiaroom.cv/" />'))
+    assert.ok(html.includes('<meta property="og:image" content="https://www.nghiaroom.cv/og-image.png" />'))
+    assert.ok(html.includes('<meta property="og:image:secure_url" content="https://www.nghiaroom.cv/og-image.png" />'))
+    assert.ok(html.includes('<meta property="og:image:width" content="1200" />'))
+    assert.ok(html.includes('<meta property="og:image:height" content="630" />'))
+    assert.ok(html.includes('<meta name="twitter:image" content="https://www.nghiaroom.cv/og-image.png" />'))
+
+    const ldMatch = html.match(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/)
+    assert.ok(ldMatch, 'JSON-LD script must exist')
+    const ld = JSON.parse(ldMatch[1])
+    assert.equal(ld.url, 'https://www.nghiaroom.cv/')
+    assert.equal(ld.image, 'https://www.nghiaroom.cv/og-image.png')
+    assert.equal(ld.thumbnailUrl, 'https://www.nghiaroom.cv/thumbnail.png')
+  })
+})

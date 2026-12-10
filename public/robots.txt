@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://letrongnghia.me/sitemap.xml
+Sitemap: https://www.nghiaroom.cv/sitemap.xml

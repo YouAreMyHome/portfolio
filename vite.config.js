@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
-    base: '/', // Sử dụng domain riêng letrongnghia.me
+    base: '/', // Sử dụng domain riêng www.nghiaroom.cv
     resolve: {
       alias: {
         buffer: 'buffer',

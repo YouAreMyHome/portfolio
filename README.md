@@ -4,7 +4,7 @@ Ngon ngu: Tieng Viet | [English](README.en.md)
 
 Portfolio cá nhân dạng phòng pixel 3D tương tác, xây dựng với React + Three.js.
 
-Live demo: https://letrongnghia.me
+Live demo: https://www.nghiaroom.cv/
 
 ## Ảnh căn phòng
 

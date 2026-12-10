@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   phone TEXT DEFAULT '(+84) 0778706084',
   github TEXT DEFAULT 'https://github.com/YouAreMyHome',
   linkedin TEXT DEFAULT 'https://www.linkedin.com/in/youaremyhome/',
-  website TEXT DEFAULT 'https://letrongnghia.me',
+  website TEXT DEFAULT 'https://www.nghiaroom.cv/',
   location_vi TEXT DEFAULT 'TP. Hồ Chí Minh, Việt Nam 🇻🇳',
   location_en TEXT DEFAULT 'Ho Chi Minh City, Vietnam 🇻🇳',
   avatar_url TEXT,
