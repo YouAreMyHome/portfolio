@@ -313,6 +313,7 @@ function AICompanionModal() {
         role: 'assistant',
         text: res.reply,
         mode: res.mode || 'local',
+        model: res.model || null,
         createdAt: Date.now(),
         actions: res.actions || [],
         followUps: res.followUps || [],
@@ -440,7 +441,9 @@ function AICompanionModal() {
               <div className="ai-msg-meta">
                 <span>{formatTimeStamp(msg.createdAt)}</span>
                 <span className={`ai-mode-pill ${msg.mode === 'edge' ? 'edge' : ''}`}>
-                  {t(msg.mode === 'edge' ? 'game.ai.badge_edge' : 'game.ai.badge_local')}
+                  {msg.mode === 'edge' && msg.model
+                    ? `${t('game.ai.badge_edge')} • ${msg.model}`
+                    : t(msg.mode === 'edge' ? 'game.ai.badge_edge' : 'game.ai.badge_local')}
                 </span>
                 <button
                   type="button"

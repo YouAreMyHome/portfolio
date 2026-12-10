@@ -238,7 +238,7 @@ Deno.serve(async (req: Request) => {
     const actions = inferActions(message, effect)
     const followUps = inferFollowUps(message, lang)
     const apiKey = Deno.env.get('GEMINI_API_KEY')
-    const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash'
+    const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash-lite'
 
     if (!apiKey) {
       return new Response(
