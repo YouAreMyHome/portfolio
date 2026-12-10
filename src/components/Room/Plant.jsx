@@ -31,7 +31,7 @@ function MonsteraPebbles() {
     if (!mesh) return
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 + 0.3
-      _plDummy.position.set(Math.cos(a) * 0.08, 0.232, Math.sin(a) * 0.08)
+      _plDummy.position.set(Math.cos(a) * 0.08, 0.248, Math.sin(a) * 0.08)
       _plDummy.rotation.set(0, 0, 0)
       _plDummy.scale.set(1, 1, 1)
       _plDummy.updateMatrix()
@@ -190,7 +190,7 @@ function MonsteraPlant({ worldPosition = [0, 0, 0] }) {
           <meshStandardMaterial color="#e5ded3" roughness={0.5} />
         </mesh>
         {/* Lớp đất trồng cây màu nâu thẫm */}
-        <mesh position={[0, 0.22, 0]}>
+        <mesh position={[0, 0.236, 0]}>
           <cylinderGeometry args={[0.13, 0.13, 0.02, 18]} />
           <meshStandardMaterial color="#22150e" roughness={0.95} />
         </mesh>
@@ -199,7 +199,7 @@ function MonsteraPlant({ worldPosition = [0, 0, 0] }) {
       </group>
 
       {/* ── Cụm tán lá Monstera uốn lượn tự nhiên ── */}
-      <group ref={crownRef} position={[0, 0.54, 0]}>
+      <group ref={crownRef} position={[0, 0.41, 0]}>
         {leaves.map((leaf, idx) => (
           <group key={idx} rotation={[0, leaf.ry, 0]}>
             {/* Cuống lá (Petiole) vươn cong ra ngoài */}

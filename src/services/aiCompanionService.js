@@ -515,7 +515,7 @@ export function buildLocalReply(rawMessage, lang = 'vi', storeSnapshot = {}, his
   // 10. Fallback general summary
   return {
     reply: isEn
-      ? `Hi! I'm Nghia's **Pixel Room Assistant**. Ask me about **Projects**, **Tech Stack**, **HUFLIT & Certifications**, **Contact**, **Secrets (NOVA42 / Act II)** — or ask me to **control the 3D room** (e.g. *"Switch to Night Mode"*, *"Walk to PC"*, *"Open Lo-Fi music"*).`
+      ? `Hi! I'm Nghia's **Pixel Room Assistant**. Ask me about **Projects**, **Tech Stack**, **Experience & Certifications**, **Contact**, **Secrets (NOVA42 / Act II)** — or ask me to **control the 3D room** (e.g. *"Switch to Night Mode"*, *"Walk to PC"*, *"Open Lo-Fi music"*).`
       : `Chào bạn! Mình là **Trợ lý Phòng 3D của Nghĩa**. Bạn có thể hỏi về **Dự án**, **Tech Stack**, **Kinh nghiệm & Chứng chỉ**, **Liên hệ**, **Bí mật (NOVA42 / Act II)** — hoặc ra lệnh **điều khiển phòng 3D** (vd: *"Bật chế độ đêm"*, *"Đi tới bàn PC"*, *"Mở nhạc Lo-Fi"*).`,
     mode: 'local',
     matched: false,

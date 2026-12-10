@@ -250,8 +250,8 @@ function buildFallbackReply(message: string, lang: 'vi' | 'en'): string {
   const q = message.toLowerCase()
   if (/(cv|resume|hire|tuyển|recruit|about|giới thiệu|kinh nghiệm|chứng chỉ)/.test(q)) {
     return lang === 'en'
-      ? "Le Trong Nghia is an IT student at HUFLIT (GPA 3.22) and Freelance Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) with 3 DataCamp SQL certifications. Click 'Open Quick-CV 2D' below for a printable A4 summary!"
-      : 'Lê Trọng Nghĩa là sinh viên CNTT tại HUFLIT (GPA 3.22), Freelance Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) với 3 chứng chỉ SQL từ DataCamp. Bấm "Mở Quick-CV 2D" bên dưới để xem & xuất PDF chuẩn A4!'
+      ? "Le Trong Nghia is a Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) with 3 DataCamp SQL certifications. Click 'Open Quick-CV 2D' below for a printable A4 summary!"
+      : 'Lê Trọng Nghĩa là Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) với 3 chứng chỉ SQL từ DataCamp. Bấm "Mở Quick-CV 2D" bên dưới để xem & xuất PDF chuẩn A4!'
   }
   if (/(project|dự án|du an)/.test(q)) {
     return lang === 'en'
@@ -325,11 +325,11 @@ Deno.serve(async (req: Request) => {
     const toneInstruction = TONE_DIRECTIVES[toneStyle] || TONE_DIRECTIVES.friendly
 
     const systemPromptParts = [
-      `You are "${personaName}", the AI Companion inside "The Dev's Pixel Room" — the interactive 3D portfolio of Le Trong Nghia (Lê Trọng Nghĩa).`,
+      `You are "${personaName}", the AI Companion inside "Góc Nhỏ Của Nghĩa" (The Dev's Pixel Room) — the interactive 3D portfolio of Le Trong Nghia (Lê Trọng Nghĩa).`,
       `Reply in ${lang === 'en' ? 'English' : 'Vietnamese'}. Tone & voice (${toneStyle}): ${toneInstruction}`,
       'Keep replies concise (under 150 words unless asked for deeper explanation). You may use **bold** and `inline code`.',
       'Grounded portfolio facts:',
-      '- Name: Le Trong Nghia, IT student at HUFLIT (Ho Chi Minh City, 2022-2026, GPA 3.22), Freelance Full-stack Developer (2023-Present).',
+      '- Name: Le Trong Nghia, Full-stack Developer based in Ho Chi Minh City (Freelance since 2023; B.Sc. in IT graduate, Class of 2022–2026, GPA 3.22). Only mention HUFLIT fondly as alma mater / college memory when asked about education or university stories, never describe him as a current student.',
       '- Certifications (DataCamp 2025): Intermediate SQL Server, Joining Data in SQL, Intermediate SQL.',
       '- Stack: Frontend (React 90%, TypeScript 85%, Three.js 75%, Tailwind CSS 90%, Next.js 80%); Backend (Node.js 85%, Python 80%, .NET 80%, PostgreSQL 75%, MongoDB 70%); Tools (Git 90%, Docker 50%, VS Code 95%).',
       '- Projects: (1) SHN Gear E-commerce Platform (React, Node.js, MongoDB, Stripe, 3 members, 4 months), (2) Hotel Booking Management System (Node.js, React, MongoDB, Ant Design, Cloudinary, 2 members HUFLIT, 3 months), (3) Personal Portfolio Website (React, Tailwind, Framer Motion), (4) 3D Portfolio Room (R3F, Three.js, Zustand, Supabase, Widow 11 OS, 5 retro TV games, 3D Balcony).',

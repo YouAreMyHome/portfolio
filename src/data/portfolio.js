@@ -2,8 +2,8 @@ import { IMAGES } from './images'
 
 export const personalInfo = {
   name: "Le Trong Nghia",
-  title: "IT Student at HUFLIT",
-  titleEn: "IT Student at HUFLIT",
+  title: "Full-stack Developer",
+  titleEn: "Full-stack Developer",
   tagline: "Full-stack Developer • Three.js • React • Node.js",
   taglineEn: "Full-stack Developer • Three.js • React • Node.js",
   email: "ltn66441@gmail.com",
@@ -16,26 +16,26 @@ export const personalInfo = {
 }
 
 export const aboutMe = {
-  intro: "Xin chào! Mình là Nghĩa - sinh viên IT tại HUFLIT với đam mê phát triển web.",
-  introEn: "Hello! I'm Nghia - an IT student at HUFLIT passionate about web development.",
+  intro: "Xin chào! Mình là Nghĩa — một Full-stack Developer yêu thích xây dựng web tương tác 3D và những sản phẩm có hồn.",
+  introEn: "Hello! I'm Nghia — a Full-stack Developer passionate about interactive 3D web experiences and thoughtful products.",
   description: `
-    Lập trình viên phần mềm tương lai chuyên về phát triển web với niềm đam mê 
+    Lập trình viên Full-stack chuyên về phát triển web với niềm đam mê 
     tạo ra các ứng dụng hiệu quả, thân thiện với người dùng. Mình luôn tìm kiếm 
     cơ hội để học hỏi công nghệ mới và xây dựng những sản phẩm có giá trị.
   `,
   descriptionEn: `
-    A future software developer specializing in web development with a passion for
+    A Full-stack Developer specializing in web development with a passion for
     creating efficient, user-friendly applications. I'm always seeking opportunities
     to learn new technologies and build valuable products.
   `,
   highlights: [
-    "Sinh viên CNTT tại HUFLIT (2022 - 2026)",
+    "Cử nhân CNTT (tốt nghiệp 2026) — Full-stack Developer",
     "Đam mê Full-stack Development",
     "Thích tạo ra những trải nghiệm tương tác",
     "Luôn tìm tòi và học hỏi công nghệ mới",
   ],
   highlightsEn: [
-    "IT Student at HUFLIT (2022 - 2026)",
+    "B.Sc. in IT Graduate (2026) — Full-stack Developer",
     "Passionate about Full-stack Development",
     "Love creating interactive experiences",
     "Always exploring and learning new technologies",
@@ -226,17 +226,17 @@ export const experience = [
   {
     id: 2,
     company: "HUFLIT",
-    position: "Sinh viên CNTT",
-    positionEn: "IT Student",
+    position: "Kỷ niệm đại học — Cử nhân CNTT",
+    positionEn: "University Alumni — B.Sc. in IT",
     duration: "2022 - 2026",
     durationEn: "2022 - 2026",
-    description: "Học tập và nghiên cứu công nghệ thông tin",
-    descriptionEn: "Studying and researching information technology",
+    description: "Quãng thời gian đại học học tập, nghiên cứu CNTT và lưu giữ nhiều kỷ niệm cùng bạn bè",
+    descriptionEn: "University years studying Information Technology and building memorable student projects",
     highlights: [
-      "GPA: 3.2+",
+      "Đã tốt nghiệp (GPA: 3.22)",
     ],
     highlightsEn: [
-      "GPA: 3.2+",
+      "Graduated (GPA: 3.22)",
     ],
   },
 ]
@@ -275,8 +275,8 @@ export const education = [
     duration: "2022 - 2026",
     description: "Chuyên ngành Công nghệ phần mềm, tập trung vào phát triển web",
     descriptionEn: "Software Engineering major, focusing on web development",
-    status: "Đang theo học",
-    statusEn: "Currently enrolled",
+    status: "Đã tốt nghiệp",
+    statusEn: "Graduated",
     gpa: "3.22",
   },
 ]

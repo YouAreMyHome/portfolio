@@ -154,7 +154,7 @@ export function drawProfileScreen(ctx, avatarImg, githubData = null, presence = 
   // Info details in left card
   const leftDetails = [
     { label: 'ROLE', value: 'Full-Stack Developer' },
-    { label: 'UNI', value: personalInfo.title || 'HUFLIT (2022 - 2026)' },
+    { label: 'STATUS', value: 'Full-Stack • B.Sc. IT' },
     { label: 'LOC', value: 'Ho Chi Minh City, VN' },
     { label: 'FOCUS', value: '3D WebGL • React' },
     { label: 'EMAIL', value: personalInfo.email || 'ltn66441@gmail.com' },
@@ -224,7 +224,7 @@ export function drawProfileScreen(ctx, avatarImg, githubData = null, presence = 
 
   // Bio Highlights
   const bullets = [
-    '▹ Sinh viên chuyên ngành Công Nghệ Thông Tin tại HUFLIT (2022 - 2026)',
+    '▹ Full-Stack Developer — Đã tốt nghiệp chuyên ngành CNTT (2022 - 2026)',
     '▹ Chuyên sâu phát triển Web hiện đại, Interactive 3D WebGL & React Three Fiber',
     '▹ Đam mê tối ưu hiệu năng 60 FPS, Low Draw Calls và trải nghiệm người dùng tinh tế',
   ]

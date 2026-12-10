@@ -1,7 +1,7 @@
 {
-  "name": "Phòng của Nghĩa",
-  "short_name": "Phòng Nghĩa",
-  "description": "Ghé chơi phòng của Nghĩa — nghe chút nhạc Lo-Fi, vuốt ve bé mèo, chơi vài ván game rồi xem mấy món Nghĩa làm.",
+  "name": "Góc Nhỏ Của Nghĩa",
+  "short_name": "Góc Nhỏ Nghĩa",
+  "description": "Ghé chơi Góc Nhỏ Của Nghĩa — nghe chút nhạc Lo-Fi, vuốt ve bé mèo, chơi vài ván game rồi xem mấy món Nghĩa làm.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
@@ -35,6 +35,7 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
+      "label": "Góc Nhỏ Của Nghĩa — www.nghiaroom.cv"
     }
   ]
 }

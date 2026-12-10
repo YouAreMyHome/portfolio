@@ -284,7 +284,7 @@ export default function AdminAIMemory() {
               maxLength={4000}
               value={memory.ownerBio}
               onChange={(e) => setMemory({ ...memory, ownerBio: e.target.value })}
-              placeholder="Ví dụ: Lê Trọng Nghĩa — sinh viên IT HUFLIT, đam mê Web 3D và Full-stack..."
+              placeholder="Ví dụ: Lê Trọng Nghĩa — Full-stack Developer, đam mê Web 3D và giao diện có hồn..."
               className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white leading-relaxed focus:outline-none focus:border-indigo-500"
             />
           </div>

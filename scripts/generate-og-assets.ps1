@@ -140,7 +140,7 @@ try {
     $emeraldBrush = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml('#10b981'))
 
     $fontBadge = New-Object System.Drawing.Font('Segoe UI', 10, [System.Drawing.FontStyle]::Bold)
-    $fontTitle = New-Object System.Drawing.Font('Segoe UI', 44, [System.Drawing.FontStyle]::Bold)
+    $fontTitle = New-Object System.Drawing.Font('Segoe UI', 34, [System.Drawing.FontStyle]::Bold)
     $fontAuthor = New-Object System.Drawing.Font('Segoe UI', 17, [System.Drawing.FontStyle]::Bold)
     $fontRole = New-Object System.Drawing.Font('Segoe UI', 16, [System.Drawing.FontStyle]::Regular)
     $fontDesc = New-Object System.Drawing.Font('Segoe UI', 13.5, [System.Drawing.FontStyle]::Regular)
@@ -164,7 +164,7 @@ try {
       $g.DrawString($badgeText, $fontBadge, $whiteBrush, $leftX + 27, 60 + 6, $sf)
 
       # 2) Main headline
-      $g.DrawString("Nghia's Room", $fontTitle, $darkBrush, $leftX - 3, 108, $sf)
+      $g.DrawString("Góc Nhỏ Của Nghĩa", $fontTitle, $darkBrush, $leftX - 2, 114, $sf)
 
       # 3) Author & Role line
       $authorText = 'Lê Trọng Nghĩa'
@@ -207,7 +207,7 @@ try {
       $domainText = 'www.nghiaroom.cv'
       $domainSize = $g.MeasureString($domainText, $fontDomain, 300, $sf)
       $g.DrawString($domainText, $fontDomain, $darkBrush, $leftX + 18, 520, $sf)
-      $g.DrawString('  •  HUFLIT, TP.HCM', $fontLocation, $softMutedBrush, $leftX + 18 + $domainSize.Width + 4, 523, $sf)
+      $g.DrawString('  •  TP.HCM, Việt Nam', $fontLocation, $softMutedBrush, $leftX + 18 + $domainSize.Width + 4, 523, $sf)
 
       # 7) Right showcase card with 3D room art
       $cardX = [float]598
