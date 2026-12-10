@@ -18,6 +18,9 @@ import {
   Zap,
   CloudLightning,
   X,
+  Film,
+  Telescope,
+  ArrowLeft,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
@@ -46,6 +49,9 @@ function GameHUD({ isTouchDevice = false }) {
   const toggleGraphicsMode = useStore((state) => state.toggleGraphicsMode)
   const ambientAudioOn = useStore((state) => state.ambientAudioOn)
   const toggleAmbientAudio = useStore((state) => state.toggleAmbientAudio)
+  const activeSpace = useStore((state) => state.activeSpace)
+  const toggleBalconyWithTransition = useStore((state) => state.toggleBalconyWithTransition)
+  const toggleDirectorMode = useStore((state) => state.toggleDirectorMode)
 
   const gameMode = useStore((state) => state.gameMode)
   const setGameMode = useStore((state) => state.setGameMode)
@@ -153,8 +159,9 @@ function GameHUD({ isTouchDevice = false }) {
 
   return (
     <>
-      {/* Top-Left Explorer Card + Integrated Story Constellation */}
-      <div className="game-top-left-stack">
+      {/* Top-Left Explorer Card + Integrated Story Constellation (Main Room Only) */}
+      {activeSpace === 'room' && (
+        <div className="game-top-left-stack">
         <div
           role="button"
           tabIndex={0}
@@ -230,49 +237,54 @@ function GameHUD({ isTouchDevice = false }) {
             )}
           </div>
         )}
-      </div>
-
-      {/* Top-Center Slim Mode Switcher (Room Apex Stays Unblocked) */}
-      <div className="game-center-stack">
-        <div className={`game-mode-switcher ${isDark ? 'dark' : ''}`}>
-          <button
-            type="button"
-            className={`game-mode-btn ${gameMode === 'explore' ? 'active' : ''}`}
-            onClick={() => setGameMode('explore')}
-          >
-            <Compass size={14} />
-            <span>{t('game.modes.explore')}</span>
-          </button>
-          <button
-            type="button"
-            className={`game-mode-btn ${gameMode === 'tour' ? 'active' : ''}`}
-            onClick={() => setGameMode('tour')}
-          >
-            <Route size={14} />
-            <span>{t('game.modes.tour')}</span>
-          </button>
-          <button
-            type="button"
-            className={`game-mode-btn ${gameMode === 'diorama' ? 'active' : ''}`}
-            onClick={() => setGameMode('diorama')}
-          >
-            <Eye size={14} />
-            <span>{t('game.modes.diorama')}</span>
-          </button>
         </div>
-      </div>
+      )}
+
+      {/* Top-Center Slim Mode Switcher (Room Apex Stays Unblocked, Main Room Only) */}
+      {activeSpace === 'room' && (
+        <div className="game-center-stack">
+          <div className={`game-mode-switcher ${isDark ? 'dark' : ''}`}>
+            <button
+              type="button"
+              className={`game-mode-btn ${gameMode === 'explore' ? 'active' : ''}`}
+              onClick={() => setGameMode('explore')}
+            >
+              <Compass size={14} />
+              <span>{t('game.modes.explore')}</span>
+            </button>
+            <button
+              type="button"
+              className={`game-mode-btn ${gameMode === 'tour' ? 'active' : ''}`}
+              onClick={() => setGameMode('tour')}
+            >
+              <Route size={14} />
+              <span>{t('game.modes.tour')}</span>
+            </button>
+            <button
+              type="button"
+              className={`game-mode-btn ${gameMode === 'diorama' ? 'active' : ''}`}
+              onClick={() => setGameMode('diorama')}
+            >
+              <Eye size={14} />
+              <span>{t('game.modes.diorama')}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Right Unified Studio Capsule (4 Core Actions + Tools Drawer) */}
       <div className={`game-action-dock ${isDark ? 'dark' : ''}`}>
-        <button
-          type="button"
-          className="game-dock-btn"
-          onClick={() => openJournal('codex')}
-          title={t('game.hud.open_journal')}
-        >
-          <BookMarked size={17} />
-          {!isTouchDevice && <span className="game-dock-key">J</span>}
-        </button>
+        {activeSpace === 'room' && (
+          <button
+            type="button"
+            className="game-dock-btn"
+            onClick={() => openJournal('codex')}
+            title={t('game.hud.open_journal')}
+          >
+            <BookMarked size={17} />
+            {!isTouchDevice && <span className="game-dock-key">J</span>}
+          </button>
+        )}
 
         <button
           type="button"
@@ -352,7 +364,35 @@ function GameHUD({ isTouchDevice = false }) {
             <span className="game-tool-label">{t('game.hud.ambient_audio')}</span>
           </button>
 
-          {gameMode === 'explore' && (
+          <button
+            type="button"
+            className={`game-tool-row ${activeSpace === 'balcony' ? 'active' : ''}`}
+            onClick={() => {
+              setToolsOpen(false)
+              toggleBalconyWithTransition()
+            }}
+          >
+            <Telescope size={15} />
+            <span className="game-tool-label">
+              {activeSpace === 'balcony'
+                ? t('game.balcony.return_room')
+                : t('game.balcony.step_out')}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="game-tool-row"
+            onClick={() => {
+              setToolsOpen(false)
+              toggleDirectorMode()
+            }}
+          >
+            <Film size={15} />
+            <span className="game-tool-label">{t('game.director.title')}</span>
+          </button>
+
+          {activeSpace === 'room' && gameMode === 'explore' && (
             <button
               type="button"
               className="game-tool-row"
@@ -364,7 +404,7 @@ function GameHUD({ isTouchDevice = false }) {
             </button>
           )}
 
-          {gameMode === 'explore' && (
+          {activeSpace === 'room' && gameMode === 'explore' && (
             <button
               type="button"
               className={`game-tool-row ${cameraMode === 'follow' ? 'active' : ''}`}
@@ -376,17 +416,19 @@ function GameHUD({ isTouchDevice = false }) {
             </button>
           )}
 
-          <button
-            type="button"
-            className={`game-tool-row ${showMinimap ? 'active' : ''}`}
-            onClick={toggleMinimap}
-          >
-            <MapIcon size={15} />
-            <span className="game-tool-label">{t('game.hud.toggle_minimap')}</span>
-            {!isTouchDevice && <kbd className="game-kbd">M</kbd>}
-          </button>
+          {activeSpace === 'room' && (
+            <button
+              type="button"
+              className={`game-tool-row ${showMinimap ? 'active' : ''}`}
+              onClick={toggleMinimap}
+            >
+              <MapIcon size={15} />
+              <span className="game-tool-label">{t('game.hud.toggle_minimap')}</span>
+              {!isTouchDevice && <kbd className="game-kbd">M</kbd>}
+            </button>
+          )}
 
-          {gameMode === 'explore' && (
+          {activeSpace === 'room' && gameMode === 'explore' && (
             <button
               type="button"
               className={`game-tool-row ${catLaserMode ? 'active' : ''}`}
@@ -397,7 +439,7 @@ function GameHUD({ isTouchDevice = false }) {
             </button>
           )}
 
-          {crownUnlocked && (
+          {activeSpace === 'room' && crownUnlocked && (
             <button
               type="button"
               className={`game-tool-row ${crownEquipped ? 'active' : ''}`}
@@ -408,7 +450,7 @@ function GameHUD({ isTouchDevice = false }) {
             </button>
           )}
 
-          {holoBlueprintUnlocked && (
+          {activeSpace === 'room' && holoBlueprintUnlocked && (
             <button
               type="button"
               className={`game-tool-row ${holoBlueprintOn ? 'active' : ''}`}
@@ -421,6 +463,22 @@ function GameHUD({ isTouchDevice = false }) {
         </div>
       )}
 
+      {/* Active Balcony Banner with 1-Click Return */}
+      {activeSpace === 'balcony' && (
+        <div className="game-balcony-banner">
+          <Telescope size={14} color="#38bdf8" />
+          <span>{t('game.balcony.banner_label')}</span>
+          <button
+            type="button"
+            className="game-balcony-back"
+            onClick={toggleBalconyWithTransition}
+          >
+            <ArrowLeft size={12} />
+            <span>{t('game.balcony.return_room')}</span>
+          </button>
+        </div>
+      )}
+
       {/* Fleeting Poetic Story Whisper */}
       {storyWhisper && (
         <div className="game-story-whisper">
@@ -430,7 +488,7 @@ function GameHUD({ isTouchDevice = false }) {
       )}
 
       {/* Bottom-Center Controls Legend (Auto-hides on move or open floating panel) */}
-      {!isTouchDevice && gameMode === 'explore' && showLegend && !anyFloatingOpen && !hideBottomHints && (
+      {!isTouchDevice && activeSpace === 'room' && gameMode === 'explore' && showLegend && !anyFloatingOpen && !hideBottomHints && (
         <div className={`game-controls-legend ${isDark ? 'dark' : ''}`}>
           <span>
             <span className="game-kbd">WASD</span> {t('game.hud.ctrl_move')}

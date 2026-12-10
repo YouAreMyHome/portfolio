@@ -148,6 +148,16 @@ function HUD({ isTouchDevice = false }) {
         return t('hud.hover.lightswitch')
       case 'githubboard':
         return t('hud.hover.githubboard')
+      case 'balcony_mat':
+        return t('hud.hover.balcony_mat')
+      case 'balcony_return':
+        return t('hud.hover.balcony_return')
+      case 'balcony_telescope':
+        return t('hud.hover.balcony_telescope')
+      case 'balcony_lanterns':
+        return t('hud.hover.balcony_lanterns')
+      case 'balcony_windchime':
+        return t('hud.hover.balcony_windchime')
       default:
         return null
     }

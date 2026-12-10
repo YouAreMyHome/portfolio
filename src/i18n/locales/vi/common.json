@@ -29,7 +29,12 @@
       "books": "Mở Tủ Sách",
       "polaroid": "Xem ảnh kỷ niệm",
       "lightswitch": "Bật/Tắt đèn dây",
-      "githubboard": "Bảng GitHub Live — Xem dự án & CV"
+      "githubboard": "Bảng GitHub Live — Xem dự án & CV",
+      "balcony_mat": "Thảm lối ra — Bước ra Ban Công 3D",
+      "balcony_return": "Cửa kính trượt — Quay lại Phòng Chính",
+      "balcony_telescope": "Kính thiên văn — Ngắm bầu trời đêm",
+      "balcony_lanterns": "Dây đèn lồng — Mở Sổ Lưu Niệm",
+      "balcony_windchime": "Chuông gió Fūrin — Nghe tiếng gió đêm"
     }
   },
   "loading": {
@@ -845,8 +850,32 @@
         "lang_title": "Đổi Ngôn Ngữ (VI / EN)",
         "sound_title": "Bật / Tắt Hiệu Ứng Âm Thanh",
         "ambient_sub": "Âm thanh mưa rơi / không gian nền",
-        "gfx_title": "Chuyển Chế Độ Đồ Hoạ (FPS / Bloom)"
+        "gfx_title": "Chuyển Chế Độ Đồ Hoạ (FPS / Bloom)",
+        "balcony_title": "Bước Ra Ban Công Đêm 3D",
+        "balcony_sub": "Ngắm toàn cảnh thành phố, kính thiên văn & đèn lồng khách ghé",
+        "director_title": "Camera Director Showcase",
+        "director_sub": "Auto-Orbit 360° sạch HUD & chụp ảnh bìa chuẩn 16:9 / 9:16"
       }
+    },
+    "balcony": {
+      "step_out": "Ra Ban Công 3D",
+      "return_room": "Vào lại Phòng",
+      "banner_label": "Khu Ban Công Đêm",
+      "enter_prompt": "Bước ra Ban Công",
+      "transition_enter": "Đang mở cửa ra Ban Công...",
+      "transition_return": "Đang quay lại Phòng Chính...",
+      "telescope_whisper": "Ngước nhìn bầu trời đêm tĩnh lặng qua ống kính thiên văn đồng...",
+      "windchime_whisper": "Tiếng chuông gió thủy tinh ngân vang trong làn gió mát ban công..."
+    },
+    "director": {
+      "title": "Camera Director",
+      "room_view": "Phòng 3D",
+      "balcony_view": "Ban Công",
+      "capture_png": "Chụp Cover",
+      "captured": "Đã lưu PNG!",
+      "clean_ui": "Ẩn HUD",
+      "show_ui": "Hiện điều khiển",
+      "exit": "Thoát [ESC]"
     },
     "presence": {
       "night_owl": "Cú Đêm • Code Khuya",

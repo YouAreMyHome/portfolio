@@ -14,6 +14,8 @@ class TexturePool {
     this.linenMaps = null
     this.furnitureWoodMaps = null
     this.blobShadowTex = null
+    this.balconyMatOutTex = null
+    this.balconyMatInTex = null
   }
 
   _configureTex(canvas, { repeatX = 1, repeatY = 1, isColor = true } = {}) {
@@ -294,6 +296,85 @@ class TexturePool {
       bumpMap: this._configureTex(bumpCanvas, { repeatX: 2, repeatY: 1, isColor: false }),
     }
     return this.furnitureWoodMaps
+  }
+
+  getBalconyMatTexture(direction = 'out') {
+    const isOut = direction !== 'in'
+    if (isOut && this.balconyMatOutTex) return this.balconyMatOutTex
+    if (!isOut && this.balconyMatInTex) return this.balconyMatInTex
+    if (typeof document === 'undefined') return null
+
+    const w = 512
+    const h = 256
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+
+    // Natural Japandi coir / woven linen base
+    ctx.fillStyle = '#d9c8b0'
+    ctx.fillRect(0, 0, w, h)
+
+    // Subtle woven coir texture lines
+    for (let y = 0; y < h; y += 4) {
+      ctx.fillStyle = y % 8 === 0 ? 'rgba(92, 64, 40, 0.08)' : 'rgba(255, 250, 240, 0.14)'
+      ctx.fillRect(0, y, w, 2)
+    }
+    for (let x = 0; x < w; x += 6) {
+      ctx.fillStyle = x % 12 === 0 ? 'rgba(92, 64, 40, 0.06)' : 'rgba(255, 250, 240, 0.08)'
+      ctx.fillRect(x, 0, 2, h)
+    }
+
+    // Inner minimalist stitched frame
+    ctx.strokeStyle = '#6b4c35'
+    ctx.lineWidth = 6
+    ctx.strokeRect(20, 20, w - 40, h - 40)
+
+    ctx.strokeStyle = 'rgba(107, 76, 53, 0.45)'
+    ctx.lineWidth = 2
+    ctx.setLineDash([10, 8])
+    ctx.strokeRect(32, 32, w - 64, h - 64)
+    ctx.setLineDash([])
+
+    // Crisp label & directional chevron pointing toward the doorway edge
+    ctx.fillStyle = '#332216'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = 'bold 42px "Space Grotesk", "Inter", system-ui, sans-serif'
+    ctx.fillText(isOut ? 'BALCONY' : 'ROOM', w / 2, isOut ? 104 : 152)
+
+    // Draw small decorative dots + directional arrow toward physical door side
+    // In isometric orientation: bottom (y -> h) faces +X (out to balcony), top (y -> 0) faces -X (back to room)
+    ctx.strokeStyle = '#332216'
+    ctx.lineWidth = 7
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    const ay = isOut ? 174 : 82
+    const dir = isOut ? 1 : -1
+    ctx.beginPath()
+    ctx.moveTo(w / 2 - 26, ay - 10 * dir)
+    ctx.lineTo(w / 2, ay + 14 * dir)
+    ctx.lineTo(w / 2 + 26, ay - 10 * dir)
+    ctx.stroke()
+
+    // Corner star / home accents
+    ctx.fillStyle = '#8c4e3e'
+    ctx.beginPath()
+    ctx.arc(74, h / 2, 7, 0, Math.PI * 2)
+    ctx.arc(w - 74, h / 2, 7, 0, Math.PI * 2)
+    ctx.fill()
+
+    const tex = new THREE.CanvasTexture(canvas)
+    tex.anisotropy = 8
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.needsUpdate = true
+
+    if (isOut) {
+      this.balconyMatOutTex = tex
+    } else {
+      this.balconyMatInTex = tex
+    }
+    return tex
   }
 }
 

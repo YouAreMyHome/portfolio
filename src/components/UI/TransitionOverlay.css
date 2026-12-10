@@ -41,6 +41,16 @@
   background: radial-gradient(ellipse at 50% 40%, #fef3c7 0%, #fde68a 100%);
 }
 
+/* Balcony enter: deep midnight indigo radial */
+.scene-transition-overlay.to-balcony {
+  background: radial-gradient(ellipse at 50% 40%, #162038 0%, #050814 100%);
+}
+
+/* Room return: warm oak/amber dark radial */
+.scene-transition-overlay.to-room {
+  background: radial-gradient(ellipse at 50% 40%, #291e17 0%, #0e0a07 100%);
+}
+
 /* ── Icon + label ─────────────────────────────────────────────────────────── */
 
 .scene-transition-content {
@@ -90,6 +100,16 @@
 .scene-transition-overlay.day .scene-transition-label {
   color: rgba(120, 53, 15, 0.85);
   text-shadow: 0 0 12px rgba(252, 211, 77, 0.5);
+}
+
+.scene-transition-overlay.to-balcony .scene-transition-label {
+  color: rgba(253, 230, 138, 0.92);
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.scene-transition-overlay.to-room .scene-transition-label {
+  color: rgba(254, 243, 199, 0.92);
+  text-shadow: 0 0 14px rgba(245, 158, 11, 0.4);
 }
 
 /* ── Scanline texture overlay (retro feel) ────────────────────────────────── */

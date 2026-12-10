@@ -14,6 +14,7 @@ import ConstructionParticles from './ConstructionParticles'
 import LaserScanPlane from './LaserScanPlane'
 import Walls from './Walls'
 import Floor from './Floor'
+import BalconyThresholdMat from './BalconyThresholdMat'
 import Window from './Window'
 import DeskSetup from './DeskSetup'
 import Chair from './Chair'
@@ -41,7 +42,6 @@ import MemoryShards from './MemoryShards'
 import SecretFloorRunes from './SecretFloorRunes'
 import FloorToys from './FloorToys'
 import HoloBlueprintOverlay from './HoloBlueprintOverlay'
-import SpatialAudioBridge from './SpatialAudioBridge'
 import GhostVisitors from './GhostVisitors'
 import GuestbookWall3D from './GuestbookWall3D'
 import GitHubWallBoard from './GitHubWallBoard'
@@ -115,9 +115,9 @@ function Room({ graphics = {} }) {
   const shadowsGroupRef = useRef()
 
   // Quản lý hiển thị của các tầng công nghệ thi công
-  const [showConstructionFX, setShowConstructionFX] = useState(true)
+  const [showConstructionFX, setShowConstructionFX] = useState(() => !useStore.getState().hasEnteredRoom)
   // Chỉ kích hoạt nướng bóng tiếp xúc sau khi nội thất đã hạ cánh vững chãi (triệt tiêu lag frame 1)
-  const [bakeShadows, setBakeShadows] = useState(false)
+  const [bakeShadows, setBakeShadows] = useState(() => useStore.getState().hasEnteredRoom)
 
   const handleWindowClick = () => {
     const cycle = { morning: 'sunset', sunset: 'rainy', rainy: 'night', night: 'morning' }
@@ -144,6 +144,8 @@ function Room({ graphics = {} }) {
 
   // ── MASTER PROCEDURAL CONSTRUCTION TIMELINE (GSAP) ──
   useEffect(() => {
+    if (useStore.getState().hasEnteredRoom) return
+
     // 1. Trạng thái ban đầu: Các khối đặc chưa vật chất hóa
     if (laserPlaneRef.current) {
       laserPlaneRef.current.position.y = 0.01
@@ -373,179 +375,179 @@ function Room({ graphics = {} }) {
   }, [])
 
   return (
-    <group ref={roomRef}>
-      {/* ── 0. CÁC TẦNG CÔNG NGHỆ THI CÔNG KIẾN TRÚC TỪ HƯ VÔ ── */}
-      {showConstructionFX && (
-        <>
-          {/* Lưới toạ độ Blueprint & 4 Cột Laser góc phòng */}
-          <ConstructionBlueprint ref={blueprintRef} />
-
-          {/* Khung dây ma trận 3D (Holographic Ghost Wireframe) toàn bộ căn phòng */}
-          <HolographicScaffold ref={scaffoldRef} />
-
-          {/* Mặt phẳng Laser quét toàn phòng (Volumetric Laser Slicing Plane) */}
-          <LaserScanPlane ref={laserPlaneRef} />
-
-          {/* Hệ hạt năng lượng / tia lửa thi công (Assembly Sparks) */}
-          <ConstructionParticles ref={particlesRef} />
-        </>
-      )}
-
-      {/* ── 1. SÀN NHÀ: Móng bê tông đùn lên & 16 nan ván sàn gỗ lát nối tiếp nhau ── */}
-      <Floor ref={floorRef} />
-
-      {/* ── 2. TƯỜNG PHÒNG: Đùn cao từ sàn lên trần kèm tia Laser Scan thi công ── */}
-      <Walls ref={wallsRef} />
-
-      {/* ── 3. CỬA SỔ (Window) ── */}
-      <group ref={windowGroupRef}>
-        <InteractiveObject name="window" onClick={handleWindowClick} hoverLift={0.02}>
-          <Window />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 4. GIƯỜNG NGỦ BỆT JAPANDI & TỦ ĐẦU GIƯỜNG (Bed) ── */}
-      <group ref={bedGroupRef}>
-        <InteractiveObject name="bed" panelId="contact">
-          <Bed />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 5. BÀN LÀM VIỆC PC & GHẾ CÔNG THÁI HỌC (Desk Setup & Chair) ── */}
-      <group ref={deskGroupRef}>
-        <InteractiveObject name="pc" panelId="projects">
-          <DeskSetup />
-        </InteractiveObject>
-
-        <InteractiveObject name="desklamp" onClick={handleToggleDeskLamp} hoverLift={0.02}>
-          <mesh position={[-2.45, 1.1, -2.4]} visible={false} geometry={deskLampHitGeo} material={deskLampHitMat} />
-        </InteractiveObject>
-
-        <InteractiveObject name="chair" panelId="about">
-          <Chair />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 6. TỦ NGĂN KÉO (Cabinet) ── */}
-      <group ref={cabinetGroupRef}>
-        <InteractiveObject name="cabinet" onClick={handleOpenCabinet} hoverLift={0.03}>
-          <Cabinet />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 7. KỆ TV (TV Setup) ── */}
-      <group ref={tvGroupRef}>
-        <InteractiveObject name="tv" panelId="playground">
-          <TVSetup />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 8. ĐỒ TRANG TRÍ TREO TƯỜNG (Wall Decorations) ── */}
-      <group ref={wallDecorGroupRef}>
-        <Shelf />
-
-        <InteractiveObject name="clock" onClick={handleToggleClockTime} hoverLift={0.05}>
-          <Clock />
-        </InteractiveObject>
-
-        <PlanBoard />
-
-        <GuestbookWall3D />
-
-        <GitHubWallBoard />
-
-        <WallDecorations />
-      </group>
-
-      {/* ── 9. PHỤ KIỆN SÀN & CÂY XANH (Floor Details & Plants) ── */}
-      <group ref={floorDecorGroupRef}>
-        <Plant position={[-3.3, 0, 3.2]} variant="bush" />
-        <InteractiveObject name="plants" onClick={handleOpenPlants} hoverLift={0.03}>
-          <Plant position={[2.25, 0, -3.38]} variant="tropical" />
-        </InteractiveObject>
-        <FloorDetails />
-
-        <InteractiveObject name="recordplayer" onClick={handleToggleRecordPlayer} hoverLift={0.05}>
-          <RecordPlayer position={[-0.3, 0, -3.6]} />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 10. MÈO CƯNG (Cat) ── */}
-      <group ref={catGroupRef}>
-        <InteractiveObject name="cat" onClick={handleClickCat} hoverLift={0.12}>
-          <Cat homePosition={[0.3, 0.007, 0.5]} catScale={0.8} />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 11. NHÂN VẬT PIXEL PERSON ── */}
-      <group ref={personGroupRef}>
-        <InteractiveObject name="person" hoverLift={0.04}>
-          <PixelPerson />
-        </InteractiveObject>
-      </group>
-
-      {/* ── 12. HIỆU ỨNG KHÔNG KHÍ & GAMEPLAY 3D (Atmosphere, Shaders, VFX) ── */}
-      <group ref={atmosphereGroupRef}>
-        <VolumetricAtmosphere />
-        {bakeShadows && (
+      <group ref={roomRef}>
+        {/* ── 0. CÁC TẦNG CÔNG NGHỆ THI CÔNG KIẾN TRÚC TỪ HƯ VÔ ── */}
+        {showConstructionFX && (
           <>
-            <VolumetricSunbeams />
-            <AtmosphericParticles />
-            <SecretFloorRunes />
-            <HoloBlueprintOverlay />
-            <ExplorerSenseFX />
-            <HiddenCollectibles />
-            <MemoryShards />
-            <StoryFirefly />
-            <FloorToys />
-            <GameVFX />
-            <ProximityPrompt3D />
-            <SpatialAudioBridge />
-            <GhostVisitors />
-            <SeasonalEffects />
-            <CatLaserToy />
+            {/* Lưới toạ độ Blueprint & 4 Cột Laser góc phòng */}
+            <ConstructionBlueprint ref={blueprintRef} />
+
+            {/* Khung dây ma trận 3D (Holographic Ghost Wireframe) toàn bộ căn phòng */}
+            <HolographicScaffold ref={scaffoldRef} />
+
+            {/* Mặt phẳng Laser quét toàn phòng (Volumetric Laser Slicing Plane) */}
+            <LaserScanPlane ref={laserPlaneRef} />
+
+            {/* Hệ hạt năng lượng / tia lửa thi công (Assembly Sparks) */}
+            <ConstructionParticles ref={particlesRef} />
           </>
         )}
-      </group>
 
-      {/* ── 13. BÓNG TIẾP XÚC (Contact Shadows - Nướng khi nội thất đã hạ cánh) ── */}
-      {contactShadows && bakeShadows && (
-        <group ref={shadowsGroupRef}>
-          {/* Floor Level Contact AO */}
-          <ContactShadows
-            position={[0, 0.002, 0]}
-            opacity={0.38}
-            scale={8.2}
-            blur={1.8}
-            far={0.9}
-            resolution={contactShadowResolutionMain}
-            color="#1f140c"
-            frames={contactShadowFramesMain}
-          />
+        {/* ── 1. SÀN NHÀ: Móng bê tông đùn lên & 16 nan ván sàn gỗ lát nối tiếp nhau ── */}
+        <Floor ref={floorRef} />
 
-          {/* Rug Level Contact AO */}
-          <ContactShadows
-            position={[0, 0.0075, 0.3]}
-            opacity={0.25}
-            scale={3.6}
-            blur={1.4}
-            far={0.4}
-            resolution={contactShadowResolutionRug}
-            color="#241a12"
-            frames={contactShadowFramesRug}
-          />
+        {/* ── 2. TƯỜNG PHÒNG: Đùn cao từ sàn lên trần kèm tia Laser Scan thi công ── */}
+        <Walls ref={wallsRef} />
 
-          {/* Diorama Plinth Soft Feathered Ground Shadow */}
-          <mesh
-            position={[0, -0.375, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            geometry={plinthShadowGeo}
-            material={plinthShadowMat}
-          />
+        {/* ── 3. CỬA SỔ (Window) ── */}
+        <group ref={windowGroupRef}>
+          <InteractiveObject name="window" onClick={handleWindowClick} hoverLift={0.02}>
+            <Window />
+          </InteractiveObject>
         </group>
-      )}
-    </group>
-  )
+
+        {/* ── 4. GIƯỜNG NGỦ BỆT JAPANDI & TỦ ĐẦU GIƯỜNG (Bed) ── */}
+        <group ref={bedGroupRef}>
+          <InteractiveObject name="bed" panelId="contact">
+            <Bed />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 5. BÀN LÀM VIỆC PC & GHẾ CÔNG THÁI HỌC (Desk Setup & Chair) ── */}
+        <group ref={deskGroupRef}>
+          <InteractiveObject name="pc" panelId="projects">
+            <DeskSetup />
+          </InteractiveObject>
+
+          <InteractiveObject name="desklamp" onClick={handleToggleDeskLamp} hoverLift={0.02}>
+            <mesh position={[-2.45, 1.1, -2.4]} visible={false} geometry={deskLampHitGeo} material={deskLampHitMat} />
+          </InteractiveObject>
+
+          <InteractiveObject name="chair" panelId="about">
+            <Chair />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 6. TỦ NGĂN KÉO (Cabinet) ── */}
+        <group ref={cabinetGroupRef}>
+          <InteractiveObject name="cabinet" onClick={handleOpenCabinet} hoverLift={0.03}>
+            <Cabinet />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 7. KỆ TV (TV Setup) ── */}
+        <group ref={tvGroupRef}>
+          <InteractiveObject name="tv" panelId="playground">
+            <TVSetup />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 8. ĐỒ TRANG TRÍ TREO TƯỜNG (Wall Decorations) ── */}
+        <group ref={wallDecorGroupRef}>
+          <Shelf />
+
+          <InteractiveObject name="clock" onClick={handleToggleClockTime} hoverLift={0.05}>
+            <Clock />
+          </InteractiveObject>
+
+          <PlanBoard />
+
+          <GuestbookWall3D />
+
+          <GitHubWallBoard />
+
+          <WallDecorations />
+        </group>
+
+        {/* ── 9. PHỤ KIỆN SÀN & CÂY XANH (Floor Details & Plants) ── */}
+        <group ref={floorDecorGroupRef}>
+          <Plant position={[-3.3, 0, 3.2]} variant="bush" />
+          <InteractiveObject name="plants" onClick={handleOpenPlants} hoverLift={0.03}>
+            <Plant position={[2.25, 0, -3.38]} variant="tropical" />
+          </InteractiveObject>
+          <FloorDetails />
+          <BalconyThresholdMat />
+
+          <InteractiveObject name="recordplayer" onClick={handleToggleRecordPlayer} hoverLift={0.05}>
+            <RecordPlayer position={[-0.3, 0, -3.6]} />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 10. MÈO CƯNG (Cat) ── */}
+        <group ref={catGroupRef}>
+          <InteractiveObject name="cat" onClick={handleClickCat} hoverLift={0.12}>
+            <Cat homePosition={[0.3, 0.007, 0.5]} catScale={0.8} />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 11. NHÂN VẬT PIXEL PERSON ── */}
+        <group ref={personGroupRef}>
+          <InteractiveObject name="person" hoverLift={0.04}>
+            <PixelPerson />
+          </InteractiveObject>
+        </group>
+
+        {/* ── 12. HIỆU ỨNG KHÔNG KHÍ & GAMEPLAY 3D (Atmosphere, Shaders, VFX) ── */}
+        <group ref={atmosphereGroupRef}>
+          <VolumetricAtmosphere />
+          {bakeShadows && (
+            <>
+              <VolumetricSunbeams />
+              <AtmosphericParticles />
+              <SecretFloorRunes />
+              <HoloBlueprintOverlay />
+              <ExplorerSenseFX />
+              <HiddenCollectibles />
+              <MemoryShards />
+              <StoryFirefly />
+              <FloorToys />
+              <GameVFX />
+              <ProximityPrompt3D />
+              <GhostVisitors />
+              <SeasonalEffects />
+              <CatLaserToy />
+            </>
+          )}
+        </group>
+
+        {/* ── 13. BÓNG TIẾP XÚC (Contact Shadows - Nướng khi nội thất đã hạ cánh) ── */}
+        {contactShadows && bakeShadows && (
+          <group ref={shadowsGroupRef}>
+            {/* Floor Level Contact AO */}
+            <ContactShadows
+              position={[0, 0.002, 0]}
+              opacity={0.38}
+              scale={8.2}
+              blur={1.8}
+              far={0.9}
+              resolution={contactShadowResolutionMain}
+              color="#1f140c"
+              frames={contactShadowFramesMain}
+            />
+
+            {/* Rug Level Contact AO */}
+            <ContactShadows
+              position={[0, 0.0075, 0.3]}
+              opacity={0.25}
+              scale={3.6}
+              blur={1.4}
+              far={0.4}
+              resolution={contactShadowResolutionRug}
+              color="#241a12"
+              frames={contactShadowFramesRug}
+            />
+
+            {/* Diorama Plinth Soft Feathered Ground Shadow */}
+            <mesh
+              position={[0, -0.375, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              geometry={plinthShadowGeo}
+              material={plinthShadowMat}
+            />
+          </group>
+        )}
+      </group>
+      )
 }
 
-export default memo(Room)
+      export default memo(Room)

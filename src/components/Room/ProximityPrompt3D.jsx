@@ -10,6 +10,7 @@ import { eventBus, APP_EVENTS } from '../../utils/eventBus'
  */
 function ProximityPrompt3D() {
   const { t } = useTranslation()
+  const activeSpace = useStore((state) => state.activeSpace)
   const gameMode = useStore((state) => state.gameMode)
   const nearestLandmarkId = useStore((state) => state.nearestLandmarkId)
   const activePanel = useStore((state) => state.activePanel)
@@ -18,6 +19,7 @@ function ProximityPrompt3D() {
   const discoveredIds = useStore((state) => state.discoveredIds)
 
   if (
+    activeSpace !== 'room' ||
     gameMode !== 'explore' ||
     !nearestLandmarkId ||
     activePanel !== null ||

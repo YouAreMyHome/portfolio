@@ -5,6 +5,7 @@ import useStore from '../../store/useStore'
 import * as THREE from 'three'
 import { cameraState } from '../../utils/cameraState'
 import playerState from '../../utils/playerState'
+import { prefersReducedMotion } from '../../utils/reducedMotion'
 import { GUIDED_TOUR_STOPS } from '../../data/explorationData'
 
 /**
@@ -28,6 +29,11 @@ const CAMERA_VIEWS = {
     position: new THREE.Vector3(10, 10, 10),
     target: new THREE.Vector3(0, 0.5, 0),
     zoom: 95,
+  },
+  balcony: {
+    position: new THREE.Vector3(9.4, 8.6, 9.4),
+    target: new THREE.Vector3(0, 0.55, 0),
+    zoom: 132,
   },
   playground: {
     position: new THREE.Vector3(1, 1.2, 3),
@@ -67,6 +73,8 @@ const _followTarget = new THREE.Vector3()
 const _camOffset = new THREE.Vector3()
 const _tourTargetPos = new THREE.Vector3()
 const _tourTargetLook = new THREE.Vector3()
+const _directorPos = new THREE.Vector3()
+const _directorTarget = new THREE.Vector3()
 
 /**
  * Tính toán độ phóng đại trực giao (Orthographic Zoom) thích ứng hoàn hảo cho mọi tỉ lệ màn hình:
@@ -107,6 +115,11 @@ function CameraController({ controlsRef }) {
   const cameraMode = useStore((state) => state.cameraMode)
   const tourActive = useStore((state) => state.tourActive)
   const tourIndex = useStore((state) => state.tourIndex)
+  const activeSpace = useStore((state) => state.activeSpace)
+  const directorMode = useStore((state) => state.directorMode)
+  const directorSpeed = useStore((state) => state.directorSpeed)
+  const directorAngleRef = useRef(Math.PI / 4)
+  const prevSpaceRef = useRef(activeSpace)
 
   // Animation state
   const animationRef = useRef({
@@ -162,8 +175,9 @@ function CameraController({ controlsRef }) {
 
   // Lắng nghe thay đổi kích thước cửa sổ (xoay ngang/dọc điện thoại) khi đang ở góc nhìn toàn cảnh
   useEffect(() => {
-    if (activePanel !== null || animationRef.current.isAnimating) return
-    const idealZoom = calculateResponsiveZoom(CAMERA_VIEWS.default.zoom, size.width, size.height)
+    if (activePanel !== null || directorMode || animationRef.current.isAnimating) return
+    const baseView = activeSpace === 'balcony' ? CAMERA_VIEWS.balcony : CAMERA_VIEWS.default
+    const idealZoom = calculateResponsiveZoom(baseView.zoom, size.width, size.height)
 
     gsap.to(camera, {
       zoom: idealZoom,
@@ -172,7 +186,49 @@ function CameraController({ controlsRef }) {
       onUpdate: () => camera.updateProjectionMatrix(),
     })
     savedCameraState.current.zoom = idealZoom
-  }, [size.width, size.height, activePanel, camera])
+  }, [size.width, size.height, activePanel, activeSpace, directorMode, camera])
+
+  // Chuyển mượt giữa Phòng chính & Ban công đêm (Balcony Portal)
+  useEffect(() => {
+    if (prevSpaceRef.current === activeSpace) return
+    prevSpaceRef.current = activeSpace
+    if (activePanel !== null || directorMode) return
+
+    const view = activeSpace === 'balcony' ? CAMERA_VIEWS.balcony : CAMERA_VIEWS.default
+    const responsiveZoom = calculateResponsiveZoom(view.zoom, size.width, size.height)
+    const anim = animationRef.current
+
+    // Nếu đang có TransitionOverlay che màn hình -> snap camera ngay lập tức để mở ra chuẩn góc nhìn
+    if (useStore.getState().transitionPhase === 'covering') {
+      anim.isAnimating = false
+      camera.position.copy(view.position)
+      camera.zoom = responsiveZoom
+      camera.updateProjectionMatrix()
+      if (controlsRef.current) {
+        controlsRef.current.target.copy(view.target)
+        controlsRef.current.update()
+        parallaxBaseTarget.current.copy(view.target)
+        isParallaxBaseCaptured.current = true
+      }
+      savedCameraState.current = {
+        position: view.position.clone(),
+        target: view.target.clone(),
+        zoom: responsiveZoom,
+      }
+      return
+    }
+
+    anim.startPosition.copy(camera.position)
+    anim.startZoom = camera.zoom
+    if (controlsRef.current) {
+      anim.startTarget.copy(controlsRef.current.target)
+    }
+    anim.endPosition.copy(view.position)
+    anim.endTarget.copy(view.target)
+    anim.endZoom = responsiveZoom
+    anim.startTime = performance.now()
+    anim.isAnimating = true
+  }, [activeSpace, activePanel, directorMode, camera, controlsRef, size.width, size.height])
 
   // Bắt đầu hoạt ảnh chuyển góc khi activePanel thay đổi
   useEffect(() => {
@@ -204,9 +260,10 @@ function CameraController({ controlsRef }) {
       anim.endTarget.copy(targetView.target)
       anim.endZoom = calculateResponsiveZoom(targetView.zoom, size.width, size.height)
     } else {
-      // Khôi phục về vị trí tổng quan với zoom responsive thích ứng
-      const restore = savedCameraState.current || CAMERA_VIEWS.default
-      const defaultResponsiveZoom = calculateResponsiveZoom(CAMERA_VIEWS.default.zoom, size.width, size.height)
+      // Khôi phục về vị trí không gian hiện tại với zoom responsive thích ứng
+      const baseView = activeSpace === 'balcony' ? CAMERA_VIEWS.balcony : CAMERA_VIEWS.default
+      const restore = activeSpace === 'balcony' ? baseView : savedCameraState.current || baseView
+      const defaultResponsiveZoom = calculateResponsiveZoom(baseView.zoom, size.width, size.height)
       anim.endPosition.copy(restore.position)
       anim.endTarget.copy(restore.target)
       anim.endZoom = defaultResponsiveZoom
@@ -214,7 +271,7 @@ function CameraController({ controlsRef }) {
 
     anim.startTime = performance.now()
     anim.isAnimating = true
-  }, [activePanel, isMonitorFocused, camera, controlsRef, size.width, size.height])
+  }, [activePanel, isMonitorFocused, activeSpace, camera, controlsRef, size.width, size.height])
 
   // Reset smoothly to room overview when user toggles cameraMode back to 'overview'
   const prevCameraModeRef = useRef(cameraMode)
@@ -266,6 +323,41 @@ function CameraController({ controlsRef }) {
           isParallaxBaseCaptured.current = true
         }
       }
+      return
+    }
+
+    // ── CAMERA DIRECTOR CINEMATIC AUTO-ORBIT SHOWCASE ──
+    if (directorMode && controlsRef.current) {
+      const dt = Math.min(delta, 0.05)
+      const factor = 1 - Math.exp(-4.5 * dt)
+      const speedScale = prefersReducedMotion() ? 0.25 : 1
+      directorAngleRef.current += dt * 0.28 * (directorSpeed || 1) * speedScale
+
+      const isBalcony = activeSpace === 'balcony'
+      const fx = 0
+      const fy = isBalcony ? 0.68 : 0.5
+      const fz = 0
+      const radius = isBalcony ? 10.6 : 12.5
+      const baseY = isBalcony ? 8.4 : 9.6
+      const angle = directorAngleRef.current
+
+      _directorPos.set(
+        fx + Math.cos(angle) * radius,
+        baseY + Math.sin(angle * 2) * 0.45,
+        fz + Math.sin(angle) * radius
+      )
+      _directorTarget.set(fx, fy, fz)
+
+      camera.position.lerp(_directorPos, factor)
+      controlsRef.current.target.lerp(_directorTarget, factor)
+
+      const baseZoom = isBalcony ? CAMERA_VIEWS.balcony.zoom : CAMERA_VIEWS.default.zoom
+      const targetZoom = calculateResponsiveZoom(baseZoom, size.width, size.height)
+      if (Math.abs(camera.zoom - targetZoom) > 0.05) {
+        camera.zoom = THREE.MathUtils.lerp(camera.zoom, targetZoom, factor)
+        camera.updateProjectionMatrix()
+      }
+      isParallaxBaseCaptured.current = false
       return
     }
 
@@ -326,50 +418,50 @@ function CameraController({ controlsRef }) {
     }
 
     // ── DYNAMIC MOUSE PARALLAX (Hiệu ứng căn phòng thở theo con trỏ chuột) ──
-      // Chỉ kích hoạt khi:
-      // 1. Ở góc nhìn toàn cảnh (activePanel === null)
-      // 2. Không phải thiết bị cảm ứng (tránh bị kéo theo vị trí ngón tay vừa chạm)
-      // 3. Người dùng KHÔNG đang tương tác hoặc vừa lắc/xoay camera (chờ quán tính OrbitControls tắt hẳn >= 600ms)
-      // 4. OrbitControls đang ở trạng thái nghỉ (state === -1)
-      if (
-        !activePanel &&
-        !isTouchDevice.current &&
-        controlsRef.current &&
-        !cameraState.isInteracting &&
-        controlsRef.current.state === -1
-      ) {
-        const timeSinceLastAction = performance.now() - cameraState.lastInteractionTime
-        if (timeSinceLastAction < 600) {
-          // Đang trong thời gian OrbitControls giảm tốc quán tính, không can thiệp để tránh xung đột giật hình
-          isParallaxBaseCaptured.current = false
-          return
-        }
-
-        // Ghi nhận tâm ngắm tĩnh làm điểm tựa thở tự nhiên
-        if (!isParallaxBaseCaptured.current) {
-          parallaxBaseTarget.current.copy(controlsRef.current.target)
-          isParallaxBaseCaptured.current = true
-        }
-
-        const px = state.pointer.x
-        const py = state.pointer.y
-
-        // Tính mục tiêu trôi vi mô (±0.22 unit trong không gian 3D)
-        _parallaxTarget.set(px * 0.22, -py * 0.14, -px * 0.22)
-        if (parallaxOffset.current.distanceToSquared(_parallaxTarget) < 0.000001) return
-
-        // Damping theo hàm mũ không phụ thuộc tốc độ khung hình
-        const factor = 1 - Math.exp(-3.0 * Math.min(delta, 0.05))
-        parallaxOffset.current.lerp(_parallaxTarget, factor)
-
-        // Dịch chuyển nhẹ tâm nhìn OrbitControls quanh điểm ngắm hiện tại
-        _tempCamTarget.copy(parallaxBaseTarget.current).add(parallaxOffset.current)
-        controlsRef.current.target.lerp(_tempCamTarget, factor)
-        // Lưu ý: Không gọi controlsRef.current.update() ở đây vì OrbitControls đã tự gọi trong useFrame riêng!
-      } else {
+    // Chỉ kích hoạt khi:
+    // 1. Ở góc nhìn toàn cảnh (activePanel === null)
+    // 2. Không phải thiết bị cảm ứng (tránh bị kéo theo vị trí ngón tay vừa chạm)
+    // 3. Người dùng KHÔNG đang tương tác hoặc vừa lắc/xoay camera (chờ quán tính OrbitControls tắt hẳn >= 600ms)
+    // 4. OrbitControls đang ở trạng thái nghỉ (state === -1)
+    if (
+      !activePanel &&
+      !isTouchDevice.current &&
+      controlsRef.current &&
+      !cameraState.isInteracting &&
+      controlsRef.current.state === -1
+    ) {
+      const timeSinceLastAction = performance.now() - cameraState.lastInteractionTime
+      if (timeSinceLastAction < 600) {
+        // Đang trong thời gian OrbitControls giảm tốc quán tính, không can thiệp để tránh xung đột giật hình
         isParallaxBaseCaptured.current = false
+        return
       }
-    })
+
+      // Ghi nhận tâm ngắm tĩnh làm điểm tựa thở tự nhiên
+      if (!isParallaxBaseCaptured.current) {
+        parallaxBaseTarget.current.copy(controlsRef.current.target)
+        isParallaxBaseCaptured.current = true
+      }
+
+      const px = state.pointer.x
+      const py = state.pointer.y
+
+      // Tính mục tiêu trôi vi mô (±0.22 unit trong không gian 3D)
+      _parallaxTarget.set(px * 0.22, -py * 0.14, -px * 0.22)
+      if (parallaxOffset.current.distanceToSquared(_parallaxTarget) < 0.000001) return
+
+      // Damping theo hàm mũ không phụ thuộc tốc độ khung hình
+      const factor = 1 - Math.exp(-3.0 * Math.min(delta, 0.05))
+      parallaxOffset.current.lerp(_parallaxTarget, factor)
+
+      // Dịch chuyển nhẹ tâm nhìn OrbitControls quanh điểm ngắm hiện tại
+      _tempCamTarget.copy(parallaxBaseTarget.current).add(parallaxOffset.current)
+      controlsRef.current.target.lerp(_tempCamTarget, factor)
+      // Lưu ý: Không gọi controlsRef.current.update() ở đây vì OrbitControls đã tự gọi trong useFrame riêng!
+    } else {
+      isParallaxBaseCaptured.current = false
+    }
+  })
 
   return null
 }

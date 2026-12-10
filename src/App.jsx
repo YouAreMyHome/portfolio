@@ -8,6 +8,8 @@ import { Hand, RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary, WebGLErrorBoundary } from './components/UI/ErrorBoundary'
 import Room from './components/Room/Room'
+import BalconyDiorama from './components/Room/BalconyDiorama'
+import SpatialAudioBridge from './components/Room/SpatialAudioBridge'
 import SceneLighting from './components/Room/SceneLighting'
 import CameraController from './components/Room/CameraController'
 import PostProcessingEffects from './components/Room/PostProcessingEffects'
@@ -48,6 +50,7 @@ const SocialDock = lazy(() => import('./components/UI/SocialDock'))
 const AICompanionModal = lazy(() => import('./components/UI/AICompanionModal'))
 const QuickCVOverlay = lazy(() => import('./components/UI/QuickCVOverlay'))
 const CommandPalette = lazy(() => import('./components/UI/CommandPalette'))
+const CameraDirectorOverlay = lazy(() => import('./components/UI/CameraDirectorOverlay'))
 
 /**
  * THE DEV'S PIXEL ROOM
@@ -63,16 +66,57 @@ const AMBIENT_BG_COLORS = {
   aurora: '#131129',
 }
 
+const BALCONY_CITY_BACKDROPS = {
+  morning: '/images/balcony-city-day.png',
+  sunset: '/images/balcony-city-sunset.png',
+  rainy: '/images/balcony-city-night.png',
+  night: '/images/balcony-city-night.png',
+  aurora: '/images/balcony-city-night.png',
+}
+
+const _cityBackdropCache = new Map()
+const _cityLoader = new THREE.TextureLoader()
+
+function applyCoverFit(tex, viewW, viewH) {
+  if (!tex || !tex.image) return
+  const imgW = tex.image.width || 16
+  const imgH = tex.image.height || 9
+  const viewAspect = (viewW || 16) / Math.max(1, viewH || 9)
+  const imgAspect = imgW / Math.max(1, imgH)
+
+  let repeatX = 1
+  let repeatY = 1
+  let offsetX = 0
+  let offsetY = 0
+
+  if (viewAspect > imgAspect) {
+    repeatY = imgAspect / viewAspect
+    offsetY = (1 - repeatY) / 2
+  } else {
+    repeatX = viewAspect / imgAspect
+    offsetX = (1 - repeatX) / 2
+  }
+
+  tex.repeat.set(repeatX, repeatY)
+  tex.offset.set(offsetX, offsetY)
+  tex.needsUpdate = true
+}
+
 // Background color controller component
 function BackgroundController() {
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
+  const activeSpace = useStore((state) => state.activeSpace)
 
   useEffect(() => {
     document.body.style.transition = 'background-color 0.6s ease'
     const preset = isNightMode ? 'night' : (lightingPreset || 'morning')
-    document.body.style.backgroundColor = AMBIENT_BG_COLORS[preset] || AMBIENT_BG_COLORS.morning
-  }, [isNightMode, lightingPreset])
+    const bg =
+      activeSpace === 'balcony' && preset === 'morning'
+        ? '#dbe7f3'
+        : AMBIENT_BG_COLORS[preset] || AMBIENT_BG_COLORS.morning
+    document.body.style.backgroundColor = bg
+  }, [isNightMode, lightingPreset, activeSpace])
 
   return null
 }
@@ -99,18 +143,56 @@ function SoundSystem() {
   return null
 }
 
-// Dynamic scene background mượt mà đồng bộ 100% với body
-function SmoothSceneBackground({ targetColor }) {
-  const { scene } = useThree()
-  const initialColorRef = useRef(targetColor)
+// Dynamic scene background mượt mà đồng bộ 100% với body + ảnh nền thành phố khi ở ban công
+function SmoothSceneBackground({ targetColor, backdropUrl }) {
+  const { scene, size } = useThree()
+  const roomBgColorRef = useRef(new THREE.Color(targetColor))
   const targetColorObj = useRef(new THREE.Color(targetColor))
 
   useEffect(() => {
     targetColorObj.current.set(targetColor)
-  }, [targetColor])
+    if (!backdropUrl) {
+      if (!scene.background || !scene.background.isColor) {
+        roomBgColorRef.current.copy(targetColorObj.current)
+        scene.background = roomBgColorRef.current
+      }
+    }
+  }, [targetColor, backdropUrl, scene])
+
+  useEffect(() => {
+    if (!backdropUrl) {
+      roomBgColorRef.current.copy(targetColorObj.current)
+      scene.background = roomBgColorRef.current
+      return undefined
+    }
+
+    let cancelled = false
+    const cached = _cityBackdropCache.get(backdropUrl)
+    if (cached) {
+      applyCoverFit(cached, size.width, size.height)
+      scene.background = cached
+      return undefined
+    }
+
+    _cityLoader.load(backdropUrl, (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace
+      tex.minFilter = THREE.LinearFilter
+      tex.magFilter = THREE.LinearFilter
+      tex.generateMipmaps = false
+      _cityBackdropCache.set(backdropUrl, tex)
+      if (!cancelled) {
+        applyCoverFit(tex, size.width, size.height)
+        scene.background = tex
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [backdropUrl, scene, size.width, size.height])
 
   useFrame((_, delta) => {
-    if (scene.background && scene.background.isColor) {
+    if (!backdropUrl && scene.background && scene.background.isColor) {
       const target = targetColorObj.current
       const diff =
         Math.abs(scene.background.r - target.r) +
@@ -124,7 +206,7 @@ function SmoothSceneBackground({ targetColor }) {
     }
   })
 
-  return <color attach="background" args={[initialColorRef.current]} />
+  return null
 }
 
 // Scene component - chứa tất cả 3D elements
@@ -136,6 +218,7 @@ function Scene({ isNightMode, graphics = {} }) {
   const isSceneReady = useStore((state) => state.isSceneReady)
   const setSceneReady = useStore((state) => state.setSceneReady)
   const lightingPreset = useStore((state) => state.lightingPreset)
+  const activeSpace = useStore((state) => state.activeSpace)
 
   const handleOrbitStart = () => {
     setCameraInteracting(true)
@@ -171,19 +254,32 @@ function Scene({ isNightMode, graphics = {} }) {
   } = graphics
 
   const activePreset = isNightMode ? 'night' : (lightingPreset || 'morning')
-  const sceneBgColor = AMBIENT_BG_COLORS[activePreset] || AMBIENT_BG_COLORS.morning
+  const sceneBgColor =
+    activeSpace === 'balcony' && activePreset === 'morning'
+      ? '#dbe7f3'
+      : AMBIENT_BG_COLORS[activePreset] || AMBIENT_BG_COLORS.morning
+  const balconyBackdropUrl =
+    activeSpace === 'balcony'
+      ? BALCONY_CITY_BACKDROPS[activePreset] || BALCONY_CITY_BACKDROPS.night
+      : null
 
   return (
     <>
-      {/* Dynamic scene background chuyển màu nhung mượt mà */}
-      <SmoothSceneBackground targetColor={sceneBgColor} />
+      {/* Dynamic scene background chuyển màu nhung mượt mà hoặc ảnh nền thành phố */}
+      <SmoothSceneBackground targetColor={sceneBgColor} backdropUrl={balconyBackdropUrl} />
 
       <Suspense fallback={null}>
         {/* Dynamic Lighting */}
         <SceneLighting />
 
-        {/* Room */}
-        <Room graphics={graphics} />
+        {/* Room (Unmounted cleanly when stepping out to Balcony so 0 indoor raycasts or keyboard leaks occur) */}
+        {activeSpace === 'room' && <Room graphics={graphics} />}
+
+        {/* Dedicated Night Balcony Diorama (Rendered only when stepping out to Balcony) */}
+        {activeSpace === 'balcony' && <BalconyDiorama />}
+
+        {/* Dynamic Ambient Soundscape Bridge across both spaces */}
+        <SpatialAudioBridge />
 
         {/* Camera Controller - animate camera for TV view */}
         <CameraController controlsRef={controlsRef} />
@@ -491,6 +587,9 @@ function AppContent() {
 
         {/* Global Ctrl+K Command Palette */}
         <CommandPalette />
+
+        {/* Camera Director Showcase Overlay */}
+        <CameraDirectorOverlay />
       </Suspense>
 
       {/* Architectural Procedural Genesis HUD */}

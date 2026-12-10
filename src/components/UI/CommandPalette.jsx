@@ -39,6 +39,8 @@ import {
   Zap,
   CornerDownLeft,
   Music,
+  Telescope,
+  Film,
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { LANDMARK_MAP } from '../../data/explorationData'
@@ -69,6 +71,7 @@ export default function CommandPalette() {
   const cameraMode = useStore((state) => state.cameraMode)
   const ambientAudioOn = useStore((state) => state.ambientAudioOn)
   const graphicsMode = useStore((state) => state.graphicsMode)
+  const activeSpace = useStore((state) => state.activeSpace)
   const { isMuted, toggleMute } = useSoundStore()
   const { t, i18n } = useTranslation()
 
@@ -424,6 +427,24 @@ export default function CommandPalette() {
         action: () => store.startSpeedrun(),
       },
       {
+        id: 'toggle-balcony',
+        group: 'tools',
+        icon: Telescope,
+        title: t('game.palette.cmd.balcony_title'),
+        subtitle: t('game.palette.cmd.balcony_sub'),
+        keywords: 'balcony ban cong telescope rooftop view outside',
+        action: () => store.toggleBalconyWithTransition(),
+      },
+      {
+        id: 'open-director',
+        group: 'tools',
+        icon: Film,
+        title: t('game.palette.cmd.director_title'),
+        subtitle: t('game.palette.cmd.director_sub'),
+        keywords: 'camera director showcase auto orbit record 16:9 9:16 cover png',
+        action: () => store.toggleDirectorMode(),
+      },
+      {
         id: 'tool-laser',
         group: 'tools',
         icon: Crosshair,
@@ -525,11 +546,21 @@ export default function CommandPalette() {
       },
     ]
 
+    const roomOnlyTools = new Set([
+      'tool-journal',
+      'tool-speedrun',
+      'tool-laser',
+      'tool-radar',
+      'tool-minimap',
+      'tool-camera',
+    ])
+    const isBalcony = activeSpace === 'balcony'
+
     return [
       ...portfolioGroup,
-      ...walkGroup,
+      ...(isBalcony ? [] : walkGroup),
       ...atmosphereGroup,
-      ...toolsGroup,
+      ...(isBalcony ? toolsGroup.filter((cmd) => !roomOnlyTools.has(cmd.id)) : toolsGroup),
       ...prefsGroup,
     ]
   }, [
@@ -537,6 +568,7 @@ export default function CommandPalette() {
     i18n,
     currentLang,
     activePreset,
+    activeSpace,
     auroraUnlocked,
     seasonTheme,
     catLaserMode,

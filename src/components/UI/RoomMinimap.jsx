@@ -30,11 +30,12 @@ function RoomMinimap() {
   const canvasRef = useRef(null)
 
   const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const activeSpace = useStore((state) => state.activeSpace)
   const showMinimap = useStore((state) => state.showMinimap)
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
 
-  const visible = !hideRoomChrome && showMinimap
+  const visible = !hideRoomChrome && showMinimap && activeSpace === 'room'
 
   useEffect(() => {
     if (!visible) return

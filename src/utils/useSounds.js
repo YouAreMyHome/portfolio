@@ -722,6 +722,57 @@ const soundGenerators = {
     source.start(ctx.currentTime)
     source.stop(ctx.currentTime + duration)
   },
+
+  // Sliding glass patio door & gentle night breeze
+  doorSlide: (ctx, volume) => {
+    const duration = 0.34
+    const bufferSize = Math.floor(ctx.sampleRate * duration)
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < bufferSize; i++) {
+      const env = Math.sin((i / bufferSize) * Math.PI)
+      data[i] = (Math.random() * 2 - 1) * env * 0.72
+    }
+    const source = ctx.createBufferSource()
+    const filter = ctx.createBiquadFilter()
+    const gain = ctx.createGain()
+    source.buffer = buffer
+    filter.type = 'bandpass'
+    filter.frequency.setValueAtTime(280, ctx.currentTime)
+    filter.frequency.linearRampToValueAtTime(620, ctx.currentTime + duration * 0.45)
+    filter.frequency.linearRampToValueAtTime(340, ctx.currentTime + duration)
+    filter.Q.value = 1.6
+    source.connect(filter)
+    filter.connect(gain)
+    gain.connect(ctx.destination)
+    gain.gain.setValueAtTime(volume * 0.2, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration)
+    source.start(ctx.currentTime)
+    source.stop(ctx.currentTime + duration)
+
+    // Subtle airy breath
+    const breathDur = 0.25
+    const breathSize = Math.floor(ctx.sampleRate * breathDur)
+    const breathBuf = ctx.createBuffer(1, breathSize, ctx.sampleRate)
+    const bData = breathBuf.getChannelData(0)
+    for (let i = 0; i < breathSize; i++) {
+      const env = Math.sin((i / breathSize) * Math.PI)
+      bData[i] = (Math.random() * 2 - 1) * env * 0.4
+    }
+    const bSrc = ctx.createBufferSource()
+    const bFilter = ctx.createBiquadFilter()
+    const bGain = ctx.createGain()
+    bSrc.buffer = breathBuf
+    bFilter.type = 'lowpass'
+    bFilter.frequency.setValueAtTime(520, ctx.currentTime + 0.08)
+    bSrc.connect(bFilter)
+    bFilter.connect(bGain)
+    bGain.connect(ctx.destination)
+    bGain.gain.setValueAtTime(volume * 0.1, ctx.currentTime + 0.08)
+    bGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08 + breathDur)
+    bSrc.start(ctx.currentTime + 0.08)
+    bSrc.stop(ctx.currentTime + 0.08 + breathDur)
+  },
 }
 
 /**

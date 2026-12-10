@@ -558,6 +558,10 @@
   .game-center-stack {
     top: 66px;
   }
+
+  .game-balcony-banner {
+    top: 16px;
+  }
 }
 
 @media (max-width: 900px) {
@@ -627,6 +631,12 @@
     bottom: max(118px, calc(env(safe-area-inset-bottom, 16px) + 102px));
     font-size: 11.5px;
   }
+
+  .game-balcony-banner {
+    top: max(12px, env(safe-area-inset-top, 12px));
+    max-width: calc(100vw - 140px);
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -634,4 +644,39 @@
   .game-story-orbs-inline {
     display: none;
   }
+}
+
+.game-balcony-banner {
+  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 57;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: var(--studio-shadow-dark);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-balcony-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: none;
+  background: var(--studio-accent-dark);
+  color: #11141e;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
 }

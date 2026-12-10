@@ -11,6 +11,7 @@ function SpatialAudioBridge() {
   const lightingPreset = useStore((state) => state.lightingPreset)
   const isRecordPlaying = useStore((state) => state.isRecordPlaying)
   const characterAction = useStore((state) => state.characterAction)
+  const activeSpace = useStore((state) => state.activeSpace)
   const isMuted = useSoundStore((state) => state.isMuted)
   const volume = useSoundStore((state) => state.volume)
 
@@ -55,7 +56,8 @@ function SpatialAudioBridge() {
       playerState.position,
       playerState.catPos,
       isRecordPlaying,
-      characterAction === 'petting_cat'
+      characterAction === 'petting_cat',
+      activeSpace
     )
   })
 

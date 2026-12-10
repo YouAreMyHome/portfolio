@@ -69,10 +69,71 @@ function createSpatialPanner(ctx, x, y, z, opts = {}) {
   return panner
 }
 
+function clamp01(val) {
+  return Math.max(0, Math.min(1, val))
+}
+
+/**
+ * Computes proximity-reactive ambient gains across Room landmarks & Balcony outdoor mode.
+ * Exported as a pure helper so Node unit tests can verify mix behavior cleanly.
+ */
+export function computeSpatialAudioMix(playerPos, catPos, options = {}) {
+  const {
+    isRecordPlaying = false,
+    isPettingCat = false,
+    activeSpace = 'room',
+    preset = 'morning',
+  } = options
+
+  const profile = PRESET_PROFILES[preset] || PRESET_PROFILES.morning
+  const px = playerPos?.x ?? 0.95
+  const pz = playerPos?.z ?? 1.35
+  const cx = catPos?.x ?? 0.3
+  const cz = catPos?.z ?? 0.5
+
+  if (activeSpace === 'balcony') {
+    return {
+      windowGain: Number((profile.windowGain * 1.65).toFixed(5)),
+      vinylGain: isRecordPlaying ? Number((0.025 * 0.35).toFixed(5)) : 0.0001,
+      pcGain: 0.004,
+      purrGain: 0.0001,
+      nearPcTyping: false,
+    }
+  }
+
+  const distWindow = Math.hypot(px - -2.0, pz - -3.85)
+  const distVinyl = Math.hypot(px - -0.3, pz - -3.5)
+  const distPc = Math.hypot(px - -2.5, pz - -2.2)
+  const catDist = Math.hypot(px - cx, pz - cz)
+
+  const windowProx = clamp01(1 - distWindow / 4.2)
+  const vinylProx = clamp01(1 - distVinyl / 4.5)
+  const pcProx = clamp01(1 - distPc / 3.4)
+
+  const windowGain = profile.windowGain * (0.85 + windowProx * 0.7)
+  const vinylGain = isRecordPlaying ? 0.016 + vinylProx * 0.026 : 0.0001
+  const pcGain = 0.018 + pcProx * 0.03
+  const purrGain = isPettingCat
+    ? 0.065
+    : catDist < 1.6
+      ? 0.015 + (1 - catDist / 1.6) * 0.032
+      : 0.0001
+
+  return {
+    windowGain: Number(windowGain.toFixed(5)),
+    vinylGain: Number(vinylGain.toFixed(5)),
+    pcGain: Number(pcGain.toFixed(5)),
+    purrGain: Number(purrGain.toFixed(5)),
+    nearPcTyping: distPc < 2.1,
+  }
+}
+
 class SpatialAudioEngine {
   constructor() {
     this.isRunning = false
     this.preset = 'morning'
+    this.activeSpace = 'room'
+    this.nearPcTyping = false
     this.volume = 0.5
     this.brownBuffer = null
     this.whiteBuffer = null
@@ -265,6 +326,7 @@ class SpatialAudioEngine {
       windowGain,
       pcPanner,
       pcSource,
+      pcGain,
       catPanner,
       purrOsc,
       purrLfo,
@@ -284,11 +346,32 @@ class SpatialAudioEngine {
 
   _triggerPeriodicSpatialAccents() {
     if (!this.isRunning || !this.nodes) return
-    const { ctx, clockPanner, windowPanner } = this.nodes
+    const { ctx, clockPanner, windowPanner, pcPanner } = this.nodes
     if (ctx.state !== 'running') return
 
     this.tickCounter += 1
     const now = ctx.currentTime
+
+    // Subtle mechanical keyboard clicks when standing near the PC desk
+    if (this.nearPcTyping && this.activeSpace === 'room' && this.tickCounter % 2 === 0 && pcPanner) {
+      try {
+        ;[0, 0.09, 0.21].forEach((offset, ki) => {
+          const osc = ctx.createOscillator()
+          const g = ctx.createGain()
+          const t0 = now + offset
+          osc.type = 'triangle'
+          osc.frequency.setValueAtTime(1250 + ki * 140, t0)
+          osc.frequency.exponentialRampToValueAtTime(420, t0 + 0.024)
+          g.gain.setValueAtTime(0.0001, t0)
+          g.gain.linearRampToValueAtTime(0.014, t0 + 0.003)
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028)
+          osc.connect(g)
+          g.connect(pcPanner)
+          osc.start(t0)
+          osc.stop(t0 + 0.03)
+        })
+      } catch {}
+    }
 
     // Subtle spatial wall-clock tick every second
     try {
@@ -392,23 +475,27 @@ class SpatialAudioEngine {
     masterGain.gain.setTargetAtTime(Math.max(0.0001, this.volume), ctx.currentTime, 0.15)
   }
 
-  updateSpatial(playerPos, catPos, isRecordPlaying, isPettingCat) {
+  updateSpatial(playerPos, catPos, isRecordPlaying, isPettingCat, activeSpace = 'room') {
+    this.activeSpace = activeSpace
     if (!this.isRunning || !this.nodes || !playerPos || !catPos) return
-    const { ctx, catPanner, purrGain, vinylGain } = this.nodes
+    const { ctx, catPanner, purrGain, vinylGain, windowGain, pcGain } = this.nodes
     const now = ctx.currentTime
 
     setNodePos(ctx.listener, playerPos.x, 1.1, playerPos.z, now)
     setNodePos(catPanner, catPos.x, 0.25, catPos.z, now)
 
-    const dist = Math.hypot(playerPos.x - catPos.x, playerPos.z - catPos.z)
-    const targetPurr = isPettingCat
-      ? 0.065
-      : dist < 1.6
-        ? 0.015 + (1 - dist / 1.6) * 0.032
-        : 0.0001
-    purrGain.gain.setTargetAtTime(targetPurr, now, 0.18)
+    const mix = computeSpatialAudioMix(playerPos, catPos, {
+      isRecordPlaying,
+      isPettingCat,
+      activeSpace,
+      preset: this.preset,
+    })
+    this.nearPcTyping = mix.nearPcTyping
 
-    vinylGain.gain.setTargetAtTime(isRecordPlaying ? 0.025 : 0.0001, now, 0.25)
+    purrGain.gain.setTargetAtTime(mix.purrGain, now, 0.18)
+    vinylGain.gain.setTargetAtTime(mix.vinylGain, now, 0.22)
+    windowGain?.gain.setTargetAtTime(mix.windowGain, now, 0.24)
+    pcGain?.gain.setTargetAtTime(mix.pcGain, now, 0.22)
   }
 
   stop() {

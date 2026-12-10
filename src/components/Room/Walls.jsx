@@ -93,6 +93,12 @@ const Walls = forwardRef(function Walls({ timeline }, ref) {
   }))
 
   useEffect(() => {
+    if (useStore.getState().hasEnteredRoom) {
+      if (laserBeamBackRef.current) laserBeamBackRef.current.visible = false
+      if (laserBeamLeftRef.current) laserBeamLeftRef.current.visible = false
+      return
+    }
+
     // 1. Trạng thái hư vô ban đầu
     if (backWallGroupRef.current) {
       backWallGroupRef.current.scale.set(1, 0.001, 1)

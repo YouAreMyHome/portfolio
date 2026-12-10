@@ -16,6 +16,7 @@ export function isFullscreenOverlayOpen(state) {
       state.showLeaderboard ||
       state.showAdmin ||
       state.showPortfolioOS ||
+      state.directorMode ||
       (Array.isArray(state.polaroidImages) && state.polaroidImages.length > 0)
   )
 }
@@ -39,6 +40,7 @@ export function shouldHideMobileControls(state) {
   if (!state) return true
   return Boolean(
     shouldHideRoomChrome(state) ||
+      (state.activeSpace && state.activeSpace !== 'room') ||
       state.gameMode !== 'explore' ||
       isFloatingSheetOpen(state) ||
       state.activeDialogue

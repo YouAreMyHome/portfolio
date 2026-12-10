@@ -165,6 +165,8 @@ const Floor = forwardRef(function Floor({ timeline }, ref) {
 
   // ── Procedural Construction Sequence for Floor ──
   useEffect(() => {
+    if (useStore.getState().hasEnteredRoom) return
+
     // 1. Trạng thái hư vô ban đầu của sàn
     if (plinthRef.current) {
       plinthRef.current.position.y = -0.55

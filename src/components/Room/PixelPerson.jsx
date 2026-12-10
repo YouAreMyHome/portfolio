@@ -40,26 +40,26 @@ const _blobShadowMat = new THREE.MeshBasicMaterial({
 
 // ─── Pre-computed Quaternions for Seamless Bed Transitions (No Gimbal Lock) ──
 const _qSitBed = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0, 'XYZ'))
-const _qSleep  = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2, 'XYZ'))
-const _qTemp   = new THREE.Quaternion()
+const _qSleep = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2, 'XYZ'))
+const _qTemp = new THREE.Quaternion()
 
 // ─── Main PixelPerson Component (Systematized Locomotion & Bed State Machine) ──
 function PixelPerson({ scale = 1, ...props }) {
-  const groupRef       = useRef()
-  const upperBodyRef   = useRef()
-  const chestRef       = useRef()
-  const headGroupRef   = useRef()
-  const leftArmRef     = useRef()
+  const groupRef = useRef()
+  const upperBodyRef = useRef()
+  const chestRef = useRef()
+  const headGroupRef = useRef()
+  const leftArmRef = useRef()
   const leftForearmRef = useRef()
-  const rightArmRef    = useRef()
-  const rightForearmRef= useRef()
-  const leftLegRef     = useRef()
-  const leftKneeRef    = useRef()
-  const rightLegRef    = useRef()
-  const rightKneeRef   = useRef()
-  const blobShadowRef  = useRef()
-  const headWorldPos   = useRef(new THREE.Vector3())
-  const scaleSync      = useRef(typeof scale === 'number' ? scale : 1)
+  const rightArmRef = useRef()
+  const rightForearmRef = useRef()
+  const leftLegRef = useRef()
+  const leftKneeRef = useRef()
+  const rightLegRef = useRef()
+  const rightKneeRef = useRef()
+  const blobShadowRef = useRef()
+  const headWorldPos = useRef(new THREE.Vector3())
+  const scaleSync = useRef(typeof scale === 'number' ? scale : 1)
 
   // Store connections
   const lightingPreset = useStore((state) => state.lightingPreset)
@@ -126,21 +126,21 @@ function PixelPerson({ scale = 1, ...props }) {
   }, [])
 
   // Motion & Systematized Waypoint State Machine
-  const currentPresetRef    = useRef(activePreset)
-  const navQueueRef         = useRef([])
-  const targetRotYRef       = useRef(SCENARIOS[activePreset]?.rotationY || 0.15)
-  const isMovingRef         = useRef(false)
-  const gaitPhaseRef        = useRef(0)
+  const currentPresetRef = useRef(activePreset)
+  const navQueueRef = useRef([])
+  const targetRotYRef = useRef(SCENARIOS[activePreset]?.rotationY || 0.15)
+  const isMovingRef = useRef(false)
+  const gaitPhaseRef = useRef(0)
 
   // Night State Sub-stages: 'idle' | 'night_yawn' | 'walk_to_bed' | 'settle_at_bedside' | 'sit_at_bed' | 'swing_legs_in' | 'recline_to_pillow' | 'sleeping'
-  const nightStageRef       = useRef(activePreset === 'night' ? 'sleeping' : 'idle')
-  const nightTimerRef       = useRef(0)
-  const isLyingInBedRef     = useRef(activePreset === 'night')
+  const nightStageRef = useRef(activePreset === 'night' ? 'sleeping' : 'idle')
+  const nightTimerRef = useRef(0)
+  const isLyingInBedRef = useRef(activePreset === 'night')
 
   // Wake Up Sub-stages: 'idle' | 'wake_stir' | 'wake_sit' | 'wake_swing_legs' | 'wake_stand'
-  const wakeTimerRef        = useRef(0)
+  const wakeTimerRef = useRef(0)
 
-  const blinkTimer          = useRef(null)
+  const blinkTimer = useRef(null)
 
   const { playSound } = useSounds()
 
@@ -160,8 +160,17 @@ function PixelPerson({ scale = 1, ...props }) {
         setCharacterAction('sleeping')
         setBedStage('sleeping')
       } else {
-        const startPos = isDiorama ? cfg.position : [0.95, 0.007, 1.35]
-        const startRotY = isDiorama ? cfg.rotationY : 0.15
+        const returningFromBalcony = !isDiorama && useStore.getState().hasEnteredRoom
+        const startPos = isDiorama
+          ? cfg.position
+          : returningFromBalcony
+            ? [2.45, 0.007, 0.55]
+            : [0.95, 0.007, 1.35]
+        const startRotY = isDiorama
+          ? cfg.rotationY
+          : returningFromBalcony
+            ? -Math.PI / 2
+            : 0.15
         groupRef.current.position.set(...startPos)
         groupRef.current.rotation.set(0, startRotY, 0)
         playerState.position.set(...startPos)
@@ -1517,7 +1526,7 @@ function PixelPerson({ scale = 1, ...props }) {
           rightForearmRef.current.rotation.z = THREE.MathUtils.lerp(rightForearmRef.current.rotation.z, targetForearmZ, delta * 6)
         }
 
-      // ── SCENARIO 2: MƯA (Rainy - 5-Phase Coffee Ritual by the Window) ──
+        // ── SCENARIO 2: MƯA (Rainy - 5-Phase Coffee Ritual by the Window) ──
       } else if (activePreset === 'rainy') {
         safeSetCharacterAction('drinking_coffee')
 
@@ -1617,7 +1626,7 @@ function PixelPerson({ scale = 1, ...props }) {
           }
         }
 
-      // ── SCENARIO 3: SÁNG (Morning - Organic Contrapposto Stance with Weight-Shift Cycle) ──
+        // ── SCENARIO 3: SÁNG (Morning - Organic Contrapposto Stance with Weight-Shift Cycle) ──
       } else {
         safeSetCharacterAction('stretching')
         safeSetExpression('happy')
