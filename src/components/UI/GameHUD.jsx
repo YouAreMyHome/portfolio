@@ -21,11 +21,12 @@ import {
   Film,
   Telescope,
   ArrowLeft,
+  Users,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { resumeAudioContext } from '../../utils/useSounds'
-import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
+import { shouldHideRoomChrome, shouldHideBottomHints, getIsStudioDark } from '../../utils/uiLayoutState'
 import {
   ROOM_LANDMARKS,
   HIDDEN_COLLECTIBLES,
@@ -38,7 +39,7 @@ import playerState, { triggerRadarPulse } from '../../utils/playerState'
 import { emitRadarPulse, emitSound, emitGameWalkTo } from '../../utils/eventBus'
 import './GameHUD.css'
 
-function GameHUD({ isTouchDevice = false }) {
+function GameHUD({ isTouchDevice = false, isCompactViewport = false }) {
   const { t } = useTranslation()
   const hideRoomChrome = useStore(shouldHideRoomChrome)
   const hideBottomHints = useStore(shouldHideBottomHints)
@@ -81,6 +82,8 @@ function GameHUD({ isTouchDevice = false }) {
   const showAICompanion = useStore((state) => state.showAICompanion)
   const toggleAICompanion = useStore((state) => state.toggleAICompanion)
   const showSocialPanel = useStore((state) => state.showSocialPanel)
+  const toggleSocialPanel = useStore((state) => state.toggleSocialPanel)
+  const cloudStatus = useStore((state) => state.cloudStatus)
 
   const [selectedOrbId, setSelectedOrbId] = useState(null)
   const [showLegend, setShowLegend] = useState(true)
@@ -119,8 +122,8 @@ function GameHUD({ isTouchDevice = false }) {
   }
 
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
-  const isDark =
-    isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+  const isDark = getIsStudioDark(isNightMode, lightingPreset)
+  const isCompactDock = isCompactViewport || isTouchDevice
 
   const rank = getExplorerRank(xp)
   const nextRank = getNextExplorerRank(xp)
@@ -274,7 +277,7 @@ function GameHUD({ isTouchDevice = false }) {
 
       {/* Right Unified Studio Capsule (4 Core Actions + Tools Drawer) */}
       <div className={`game-action-dock ${isDark ? 'dark' : ''}`}>
-        {activeSpace === 'room' && (
+        {activeSpace === 'room' && !isCompactDock && (
           <button
             type="button"
             className="game-dock-btn"
@@ -282,7 +285,23 @@ function GameHUD({ isTouchDevice = false }) {
             title={t('game.hud.open_journal')}
           >
             <BookMarked size={17} />
-            {!isTouchDevice && <span className="game-dock-key">J</span>}
+            <span className="game-dock-key">J</span>
+          </button>
+        )}
+
+        {isCompactDock && (
+          <button
+            type="button"
+            className={`game-dock-btn ${showSocialPanel ? 'active' : ''}`}
+            onClick={() => {
+              emitSound('click')
+              toggleSocialPanel()
+            }}
+            title={t('game.social.panel_title')}
+            aria-label={t('game.social.panel_title')}
+          >
+            <Users size={16} />
+            <span className={`game-dock-live-dot ${cloudStatus}`} />
           </button>
         )}
 
@@ -342,6 +361,20 @@ function GameHUD({ isTouchDevice = false }) {
               <X size={14} />
             </button>
           </div>
+
+          {activeSpace === 'room' && isCompactDock && (
+            <button
+              type="button"
+              className="game-tool-row"
+              onClick={() => {
+                setToolsOpen(false)
+                openJournal('codex')
+              }}
+            >
+              <BookMarked size={15} />
+              <span className="game-tool-label">{t('game.hud.open_journal')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -465,8 +498,8 @@ function GameHUD({ isTouchDevice = false }) {
 
       {/* Active Balcony Banner with 1-Click Return */}
       {activeSpace === 'balcony' && (
-        <div className="game-balcony-banner">
-          <Telescope size={14} color="#38bdf8" />
+        <div className={`game-balcony-banner ${isDark ? 'dark' : ''}`}>
+          <Telescope size={14} className="game-balcony-icon" />
           <span>{t('game.balcony.banner_label')}</span>
           <button
             type="button"
@@ -481,7 +514,7 @@ function GameHUD({ isTouchDevice = false }) {
 
       {/* Fleeting Poetic Story Whisper */}
       {storyWhisper && (
-        <div className="game-story-whisper">
+        <div className={`game-story-whisper ${isDark ? 'dark' : ''}`}>
           <span>{storyWhisper.emoji}</span>
           <span>{t(storyWhisper.key)}</span>
         </div>

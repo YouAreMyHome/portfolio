@@ -12,9 +12,32 @@ const MAX_REQ_PER_WINDOW = 15
 const rateBuckets = new Map<string, number[]>()
 
 interface ActionPill {
-  type: 'quickcv' | 'panel' | 'customizer' | 'laser'
+  type:
+    | 'quickcv'
+    | 'panel'
+    | 'customizer'
+    | 'laser'
+    | 'lighting'
+    | 'balcony'
+    | 'music'
+    | 'tour_express'
+    | 'guestbook'
+    | 'photo'
+    | 'os'
+    | 'journal'
+    | 'walk'
   target?: string
   labelKey: string
+}
+
+interface RoomEffect {
+  type: 'lighting' | 'balcony' | 'music' | 'tour_express' | 'walk' | 'laser'
+  target?: string
+}
+
+interface HistoryItem {
+  role: 'user' | 'assistant'
+  text: string
 }
 
 function getClientIp(req: Request): string {
@@ -35,44 +58,146 @@ function checkRateLimit(ip: string): boolean {
   return true
 }
 
-function inferActions(message: string): ActionPill[] {
+function inferRoomEffect(message: string): RoomEffect | null {
   const q = message.toLowerCase()
-  if (/(cv|resume|tuyển|tuyen|hire|recruit|about|giới thiệu|gioi thieu|huflit)/.test(q)) {
+  const hasActionVerb =
+    /(bật|bat|chuyển|chuyen|đổi|doi|mở|mo|ra|bước|buoc|đi|di|dẫn|dan|chạy|chay|bắt đầu|bat dau|nghe|switch|turn|set|change|enable|open|go|step|visit|walk|play|start|run)/.test(
+      q
+    )
+
+  if (!hasActionVerb) return null
+
+  if (/(đi tới|di toi|dẫn tới|dan toi|walk to|go to)/.test(q)) {
+    if (/(pc|máy tính|may tinh|desk)/.test(q)) return { type: 'walk', target: 'pc' }
+    if (/(tv|game|arcade|console)/.test(q)) return { type: 'walk', target: 'tv' }
+    if (/(mèo|meo|cat)/.test(q)) return { type: 'walk', target: 'cat' }
+    if (/(sách|sach|book)/.test(q)) return { type: 'walk', target: 'books' }
+    if (/(đĩa than|dia than|nhạc|record|vinyl)/.test(q)) return { type: 'walk', target: 'recordplayer' }
+    if (/(giường|giuong|bed)/.test(q)) return { type: 'walk', target: 'bed' }
+    if (/(lưu bút|luu but|guestbook)/.test(q)) return { type: 'walk', target: 'guestbook' }
+  }
+
+  if (/(ban đêm|ban dem|chế độ đêm|che do dem|night mode|\bnight\b)/.test(q)) {
+    return { type: 'lighting', target: 'night' }
+  }
+  if (/(hoàng hôn|hoang hon|\bsunset\b)/.test(q)) return { type: 'lighting', target: 'sunset' }
+  if (/(trời mưa|troi mua|\brainy\b)/.test(q)) return { type: 'lighting', target: 'rainy' }
+  if (/(trời sáng|troi sang|ban ngày|ban ngay|\bmorning\b)/.test(q)) {
+    return { type: 'lighting', target: 'morning' }
+  }
+  if (/(ban công|ban cong|balcony)/.test(q)) return { type: 'balcony' }
+  if (/(nhạc|nhac|lo-?fi|music|đĩa than|vinyl)/.test(q)) return { type: 'music' }
+  if (/(tour 3d|tour 60s|60s tour|express tour)/.test(q)) return { type: 'tour_express' }
+
+  return null
+}
+
+function inferActions(message: string, effect: RoomEffect | null): ActionPill[] {
+  const q = message.toLowerCase()
+  if (effect?.type === 'lighting' && effect.target) {
+    return [
+      { type: 'lighting', target: effect.target, labelKey: `game.ai.action_lighting_${effect.target}` },
+      { type: 'customizer', labelKey: 'game.ai.action_open_customizer' },
+    ]
+  }
+  if (effect?.type === 'walk' && effect.target) {
+    return [{ type: 'walk', target: effect.target, labelKey: `game.ai.action_walk_${effect.target}` }]
+  }
+  if (effect?.type === 'balcony') {
+    return [
+      { type: 'balcony', labelKey: 'game.ai.action_balcony' },
+      { type: 'guestbook', labelKey: 'game.ai.action_guestbook' },
+    ]
+  }
+  if (effect?.type === 'music') {
+    return [{ type: 'music', labelKey: 'game.ai.action_music' }]
+  }
+  if (effect?.type === 'tour_express') {
+    return [
+      { type: 'tour_express', labelKey: 'game.ai.action_express_tour' },
+      { type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' },
+    ]
+  }
+  if (/(lưu bút|luu but|guestbook)/.test(q)) {
+    return [{ type: 'guestbook', labelKey: 'game.ai.action_guestbook' }]
+  }
+  if (/(chụp ảnh|chup anh|photo mode|polaroid)/.test(q)) {
+    return [{ type: 'photo', labelKey: 'game.ai.action_photo' }]
+  }
+  if (/(widow|portfolio ?os|\bos\b|terminal)/.test(q)) {
+    return [{ type: 'os', labelKey: 'game.ai.action_os' }]
+  }
+  if (/(nhật ký|nhat ky|journal|tiến độ|progress)/.test(q)) {
+    return [{ type: 'journal', labelKey: 'game.ai.action_journal' }]
+  }
+  if (/(cv|resume|tuyển|tuyen|hire|recruit|about|giới thiệu|gioi thieu|huflit|kinh nghiệm|chứng chỉ|datacamp)/.test(q)) {
     return [
       { type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' },
       { type: 'panel', target: 'contact', labelKey: 'game.ai.action_open_contact' },
     ]
   }
   if (/(project|dự án|du an|shn|hotel|portfolio|workstation|code)/.test(q)) {
-    return [{ type: 'panel', target: 'projects', labelKey: 'game.ai.action_open_projects' }]
+    return [
+      { type: 'panel', target: 'projects', labelKey: 'game.ai.action_open_projects' },
+      { type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' },
+    ]
   }
   if (/(skill|kỹ năng|ky nang|stack|react|node|three|sql|python)/.test(q)) {
     return [{ type: 'panel', target: 'skills', labelKey: 'game.ai.action_open_skills' }]
   }
   if (/(secret|bí mật|bi mat|nova|act ?2|cipher|mèo|cat|laser|game|tv)/.test(q)) {
-    return [{ type: 'laser', labelKey: 'game.hud.cat_laser' }]
+    return [
+      { type: 'laser', labelKey: 'game.hud.cat_laser' },
+      { type: 'os', labelKey: 'game.ai.action_os' },
+    ]
   }
   if (/(studio|season|mùa|mua|theme|tường|tuong|led|flannel)/.test(q)) {
     return [{ type: 'customizer', labelKey: 'game.ai.action_open_customizer' }]
   }
-  return [{ type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' }]
+  return [
+    { type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' },
+    { type: 'panel', target: 'projects', labelKey: 'game.ai.action_open_projects' },
+  ]
+}
+
+function inferFollowUps(message: string, lang: 'vi' | 'en'): string[] {
+  const q = message.toLowerCase()
+  const isEn = lang === 'en'
+  if (/(project|dự án|du an|shn|hotel)/.test(q)) {
+    return isEn
+      ? ['Details on SHN Gear', 'Details on Hotel Booking', 'Tech Stack']
+      : ['Chi tiết SHN Gear', 'Chi tiết Hotel Booking', 'Tech Stack']
+  }
+  if (/(skill|kỹ năng|stack)/.test(q)) {
+    return isEn
+      ? ['Experience & Certifications', 'Top Projects', 'Open Quick-CV 2D']
+      : ['Kinh nghiệm & Chứng chỉ', 'Dự án nổi bật', 'Mở Quick-CV 2D']
+  }
+  if (/(secret|bí mật|nova|act ?2)/.test(q)) {
+    return isEn
+      ? ['Switch to Night Mode', 'Open Widow 11 OS', 'Open Lo-Fi Player']
+      : ['Bật chế độ đêm', 'Mở Widow 11 Pro Max', 'Mở nhạc Lo-Fi']
+  }
+  return isEn
+    ? ['Top Projects', 'Tech Stack', 'Act II Secrets', 'Night Mode']
+    : ['Dự án nổi bật', 'Tech Stack', 'Bí mật Act II', 'Bật chế độ đêm']
 }
 
 function buildFallbackReply(message: string, lang: 'vi' | 'en'): string {
   const q = message.toLowerCase()
-  if (/(cv|resume|hire|tuyển|recruit|about|giới thiệu)/.test(q)) {
+  if (/(cv|resume|hire|tuyển|recruit|about|giới thiệu|kinh nghiệm|chứng chỉ)/.test(q)) {
     return lang === 'en'
-      ? "Le Trong Nghia is an IT student at HUFLIT (GPA 3.22) specializing in Full-stack Web Development (React, TypeScript, Three.js, Node.js, PostgreSQL). Click 'Open Quick-CV 2D' below for a printable A4 summary!"
-      : 'Lê Trọng Nghĩa là sinh viên CNTT tại HUFLIT (GPA 3.22), chuyên phát triển Web Full-stack (React, TypeScript, Three.js, Node.js, PostgreSQL). Bạn có thể bấm "Mở Quick-CV 2D" bên dưới để xem & xuất PDF chuẩn A4!'
+      ? "Le Trong Nghia is an IT student at HUFLIT (GPA 3.22) and Freelance Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) with 3 DataCamp SQL certifications. Click 'Open Quick-CV 2D' below for a printable A4 summary!"
+      : 'Lê Trọng Nghĩa là sinh viên CNTT tại HUFLIT (GPA 3.22), Freelance Full-stack Developer (React, TypeScript, Three.js, Node.js, PostgreSQL) với 3 chứng chỉ SQL từ DataCamp. Bấm "Mở Quick-CV 2D" bên dưới để xem & xuất PDF chuẩn A4!'
   }
   if (/(project|dự án|du an)/.test(q)) {
     return lang === 'en'
-      ? 'Featured projects include SHN Gear (E-commerce with Stripe), Hotel Booking System (MERN + Cloudinary), and this Interactive 3D Pixel Portfolio Room with Quick-CV and mini-games.'
-      : 'Các dự án nổi bật gồm SHN Gear (E-commerce tích hợp Stripe), Hotel Booking System (Node.js/React/MongoDB) và Phòng Portfolio 3D Tương tác này.'
+      ? 'Featured projects include **SHN Gear** (E-commerce with Stripe), **Hotel Booking Management System** (MERN + Cloudinary), **Personal Portfolio Website**, and this **3D Portfolio Room** with Widow 11 OS and 5 retro TV games.'
+      : 'Các dự án nổi bật gồm **SHN Gear** (E-commerce tích hợp Stripe), **Hotel Booking Management System** (Node.js/React/MongoDB), **Personal Portfolio Website** và **3D Portfolio Room**.'
   }
   return lang === 'en'
-    ? "I'm Nghia's Pixel Room Companion. Ask me about projects, tech skills, Quick-CV PDF, contact links, or room secrets (NOVA42 & Act II)!"
-    : 'Mình là Trợ lý Căn phòng 3D của Nghĩa. Hãy hỏi về dự án, kỹ năng, Quick-CV, liên hệ hoặc bí mật phòng (NOVA42 & Act II)!'
+    ? "I'm Nghia's **Pixel Room Companion**. Ask me about projects, tech stack, certifications, Quick-CV PDF, room secrets (NOVA42 & Act II) — or tell me to switch lighting, open Lo-Fi music, or step out to the Balcony!"
+    : 'Mình là **Trợ lý Phòng 3D của Nghĩa**. Hãy hỏi về dự án, kỹ năng, chứng chỉ, Quick-CV, bí mật phòng (NOVA42 & Act II) — hoặc ra lệnh bật chế độ đêm, mở nhạc Lo-Fi hay bước ra ban công!'
 }
 
 Deno.serve(async (req: Request) => {
@@ -100,6 +225,7 @@ Deno.serve(async (req: Request) => {
     const message = String(body?.message || '').trim().slice(0, 300)
     const lang: 'vi' | 'en' = body?.lang === 'en' ? 'en' : 'vi'
     const snapshot = body?.context?.storeSnapshot || {}
+    const rawHistory: HistoryItem[] = Array.isArray(body?.history) ? body.history : []
 
     if (!message) {
       return new Response(JSON.stringify({ error: 'Missing prompt message' }), {
@@ -108,7 +234,9 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    const actions = inferActions(message)
+    const effect = inferRoomEffect(message)
+    const actions = inferActions(message, effect)
+    const followUps = inferFollowUps(message, lang)
     const apiKey = Deno.env.get('GEMINI_API_KEY')
     const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash'
 
@@ -118,6 +246,8 @@ Deno.serve(async (req: Request) => {
           reply: buildFallbackReply(message, lang),
           mode: 'edge-fallback',
           actions,
+          followUps,
+          effect,
         }),
         { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       )
@@ -125,16 +255,35 @@ Deno.serve(async (req: Request) => {
 
     const systemPrompt = [
       'You are the concise, helpful AI Companion inside "The Dev\'s Pixel Room" — the 3D portfolio of Le Trong Nghia (Lê Trọng Nghĩa).',
-      `Reply in ${lang === 'en' ? 'English' : 'Vietnamese'}, friendly and concise (under 110 words).`,
+      `Reply in ${lang === 'en' ? 'English' : 'Vietnamese'}, friendly and concise (under 130 words). You may use **bold** and \`inline code\`.`,
       'Grounded portfolio facts:',
-      '- Name: Le Trong Nghia, IT student at HUFLIT (Ho Chi Minh City, 2022-2026, GPA 3.22).',
+      '- Name: Le Trong Nghia, IT student at HUFLIT (Ho Chi Minh City, 2022-2026, GPA 3.22), Freelance Full-stack Developer (2023-Present).',
+      '- Certifications (DataCamp 2025): Intermediate SQL Server, Joining Data in SQL, Intermediate SQL.',
       '- Stack: Frontend (React 90%, TypeScript 85%, Three.js 75%, Tailwind CSS 90%, Next.js 80%); Backend (Node.js 85%, Python 80%, .NET 80%, PostgreSQL 75%, MongoDB 70%); Tools (Git 90%, Docker 50%, VS Code 95%).',
-      '- Projects: (1) SHN Gear E-commerce Platform (React, Node.js, MongoDB, Stripe), (2) Hotel Booking Management System (Node.js, React, MongoDB, Cloudinary), (3) Personal Portfolio Website (React, Tailwind, Framer Motion), (4) 3D Portfolio Room (R3F, Three.js, Zustand, Supabase, 5 retro TV games).',
-      '- Quick-CV: Recruiters can click "CV" top-right or open ?cv=1 to print an A4 PDF.',
+      '- Projects: (1) SHN Gear E-commerce Platform (React, Node.js, MongoDB, Stripe, 3 members, 4 months), (2) Hotel Booking Management System (Node.js, React, MongoDB, Ant Design, Cloudinary, 2 members HUFLIT, 3 months), (3) Personal Portfolio Website (React, Tailwind, Framer Motion), (4) 3D Portfolio Room (R3F, Three.js, Zustand, Supabase, Widow 11 OS, 5 retro TV games, 3D Balcony).',
+      '- Interactive Features: Quick-CV (?cv=1 A4 PDF), 60s Recruiter Express Tour, Lo-Fi Vinyl Music Player with Sync Radio, Guestbook Pinboard, Polaroid Photo Mode, Style Studio & Seasons.',
       '- Room secrets: Act I NOVA42 cipher (clues on Pinboard, Top Cabinet Drawer, Floor Runes [Q] -> Terminal "unlock NOVA42"); Act II Midnight Build (NOVA42 + Night/Rainy + 1 TV Trophy -> Terminal "build" for Golden Dev Rig); Cat Laser Toy toggles red dot chase.',
       `Visitor progress: ${snapshot.discoveredCount ?? 0}/16 spots, ${snapshot.relicsCount ?? 0}/8 relics, ${snapshot.shardsCount ?? 0}/4 sparks.`,
-      'Do not fabricate work history or links.',
+      'Do not fabricate work history, metrics, or URLs.',
     ].join('\n')
+
+    const historyContents = rawHistory
+      .filter((h) => h && (h.role === 'user' || h.role === 'assistant') && typeof h.text === 'string' && h.text.trim())
+      .slice(-8)
+      .map((h) => ({
+        role: h.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: h.text.trim().slice(0, 280) }],
+      }))
+
+    const contents = [...historyContents, { role: 'user', parts: [{ text: message }] }]
+
+    const generationConfig: Record<string, unknown> = {
+      temperature: 0.55,
+      maxOutputTokens: 512,
+    }
+    if (model.includes('2.5')) {
+      generationConfig.thinkingConfig = { thinkingBudget: 0 }
+    }
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
     const res = await fetch(endpoint, {
@@ -145,20 +294,20 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: 'user', parts: [{ text: message }] }],
-        generationConfig: {
-          temperature: 0.55,
-          maxOutputTokens: 280,
-        },
+        contents,
+        generationConfig,
       }),
     })
 
     if (!res.ok) {
+      console.error('Gemini API error:', res.status, (await res.text().catch(() => '')).slice(0, 300))
       return new Response(
         JSON.stringify({
           reply: buildFallbackReply(message, lang),
           mode: 'edge-fallback',
           actions,
+          followUps,
+          effect,
         }),
         { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       )
@@ -173,15 +322,20 @@ Deno.serve(async (req: Request) => {
         mode: reply ? 'edge' : 'edge-fallback',
         model,
         actions,
+        followUps,
+        effect,
       }),
       { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     )
-  } catch {
+  } catch (err) {
+    console.error('ai-companion error:', err)
     return new Response(
       JSON.stringify({
         reply: buildFallbackReply('', 'vi'),
         mode: 'edge-fallback',
         actions: [{ type: 'quickcv', labelKey: 'game.ai.action_open_quickcv' }],
+        followUps: ['Dự án nổi bật', 'Tech Stack', 'Bí mật Act II'],
+        effect: null,
       }),
       { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     )

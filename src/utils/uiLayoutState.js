@@ -3,6 +3,16 @@
  * across desktop viewports and compact mobile screens.
  */
 
+export function getIsStudioDark(isNightMode, lightingPreset) {
+  const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
+  return Boolean(
+    isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+  )
+}
+
+export const selectIsStudioDark = (state) =>
+  getIsStudioDark(state.isNightMode, state.lightingPreset)
+
 export function isFullscreenOverlayOpen(state) {
   if (!state) return false
   return Boolean(

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import playerState, { triggerRadarPulse } from '../../utils/playerState'
 import { eventBus, APP_EVENTS, emitRadarPulse, emitSound, emitVfxBurst } from '../../utils/eventBus'
-import { shouldHideMobileControls } from '../../utils/uiLayoutState'
+import { shouldHideMobileControls, selectIsStudioDark } from '../../utils/uiLayoutState'
+import './MobileGameControls.css'
 
 const vibrate = (ms) => {
   try {
@@ -15,6 +16,7 @@ const vibrate = (ms) => {
 function MobileGameControls({ isTouchDevice = false }) {
   const { t } = useTranslation()
   const hideMobileControls = useStore(shouldHideMobileControls)
+  const isDark = useStore(selectIsStudioDark)
   const nearestLandmarkId = useStore((state) => state.nearestLandmarkId)
 
   const baseRef = useRef(null)
@@ -25,11 +27,10 @@ function MobileGameControls({ isTouchDevice = false }) {
     return null
   }
 
-  const maxRadius = 30
-
   const updateStick = (clientX, clientY) => {
     if (!baseRef.current) return
     const rect = baseRef.current.getBoundingClientRect()
+    const maxRadius = Math.max(22, rect.width * 0.36)
     const cx = rect.left + rect.width / 2
     const cy = rect.top + rect.height / 2
     let dx = clientX - cx
@@ -89,77 +90,38 @@ function MobileGameControls({ isTouchDevice = false }) {
       {/* Left Multi-Touch Virtual Joystick */}
       <div
         ref={baseRef}
+        className={`mgc-joystick-base ${isDark ? 'dark' : ''}`}
         onTouchStart={handleStickStart}
         onTouchMove={handleStickMove}
         onTouchEnd={handleStickEnd}
         onTouchCancel={handleStickEnd}
-        style={{
-          position: 'fixed',
-          left: 'max(16px, env(safe-area-inset-left, 16px))',
-          bottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
-          width: 84,
-          height: 84,
-          borderRadius: '50%',
-          background: 'rgba(15, 23, 42, 0.72)',
-          border: '2px solid rgba(255, 255, 255, 0.24)',
-          zIndex: 54,
-          touchAction: 'none',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
       >
+        <div className="mgc-joystick-ring" />
         <div
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: '50%',
-            background: 'rgba(56, 189, 248, 0.85)',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
-            transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)`,
-          }}
+          className="mgc-joystick-knob"
+          style={{ transform: `translate(${knobOffset.x}px, ${knobOffset.y}px)` }}
         />
       </div>
 
       {/* Right Touch Action Buttons */}
-      <div
-        style={{
-          fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif",
-          position: 'fixed',
-          right: 'max(14px, env(safe-area-inset-right, 14px))',
-          bottom: 'max(20px, env(safe-area-inset-bottom, 20px))',
-          zIndex: 54,
-          display: 'flex',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
+      <div className={`mgc-actions ${isDark ? 'dark' : ''}`}>
         <button
           type="button"
+          className="mgc-circle-btn"
           onClick={() => {
             vibrate(18)
             triggerRadarPulse()
             emitRadarPulse()
             emitSound('radarPing')
           }}
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: '50%',
-            border: '1px solid rgba(255,255,255,0.2)',
-            background: 'rgba(15, 23, 42, 0.85)',
-            color: '#e2e8f0',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
           aria-label={t('game.hud.radar_hint')}
         >
-          <Radar size={19} />
+          <Radar size={18} />
         </button>
 
         <button
           type="button"
+          className="mgc-circle-btn jump"
           onClick={() => {
             if (!playerState.isJumping) {
               vibrate(14)
@@ -168,51 +130,27 @@ function MobileGameControls({ isTouchDevice = false }) {
               emitSound('jump')
               emitVfxBurst({
                 position: [playerState.position.x, 0.05, playerState.position.z],
-                color: '#e2e8f0',
+                color: isDark ? '#f59e0b' : '#b4532a',
                 type: 'jump',
                 count: 6,
               })
             }
           }}
-          style={{
-            width: 46,
-            height: 46,
-            borderRadius: '50%',
-            border: '1px solid rgba(255,255,255,0.2)',
-            background: 'rgba(15, 23, 42, 0.85)',
-            color: '#38bdf8',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
           aria-label={t('game.hud.ctrl_jump')}
         >
-          <ArrowUp size={20} />
+          <ArrowUp size={19} />
         </button>
 
         {nearestLandmarkId && (
           <button
             type="button"
+            className="mgc-interact-btn"
             onClick={() => {
               vibrate(12)
               eventBus.emit(APP_EVENTS.GAME_INTERACT_NEAREST)
             }}
-            style={{
-              height: 48,
-              padding: '0 15px',
-              borderRadius: 999,
-              border: 'none',
-              background: '#f59e0b',
-              color: '#0f172a',
-              fontWeight: 800,
-              fontSize: 13,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              boxShadow: '0 8px 24px rgba(245, 158, 11, 0.4)',
-            }}
           >
-            <Hand size={16} />
+            <Hand size={15} />
             <span>{t('game.hud.ctrl_interact')}</span>
           </button>
         )}

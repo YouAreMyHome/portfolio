@@ -10,13 +10,20 @@
   gap: 10px;
   padding: 7px 14px;
   border-radius: 999px;
-  background: var(--studio-surface-dark);
-  color: var(--studio-ink-dark);
-  border: 1px solid rgba(245, 158, 11, 0.55);
-  box-shadow: var(--studio-shadow-dark);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   font-size: 12.5px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.social-speedrun-bar.dark {
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: rgba(245, 158, 11, 0.55);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .social-speedrun-cancel {
@@ -165,6 +172,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.social-popover-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: var(--studio-surface-subtle);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.social-popover.dark .social-popover-close {
+  background: var(--studio-surface-dark-subtle);
 }
 
 .social-popover-title {
@@ -450,23 +474,35 @@
   gap: 10px;
   padding: 5px 7px 5px 13px;
   border-radius: 999px;
-  background: var(--studio-surface-dark);
-  color: var(--studio-ink-dark);
-  border: 1px solid var(--studio-border-dark);
-  box-shadow: var(--studio-shadow-dark);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
   font-size: 12px;
   font-weight: 700;
+}
+
+.social-visit-banner.dark {
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .social-visit-exit {
   padding: 4px 10px;
   border-radius: 999px;
   border: none;
-  background: var(--studio-accent-dark);
-  color: #11141e;
+  background: var(--studio-accent);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.social-visit-banner.dark .social-visit-exit {
+  background: var(--studio-accent-dark);
+  color: #11141e;
 }
 
 .social-popover-emotes {
@@ -482,13 +518,6 @@
 
 @media (max-width: 768px) {
   .social-dock-bar {
-    left: 10px;
-    bottom: auto;
-    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 100px);
-    padding: 3px 5px;
-  }
-
-  .social-dock-bar.dock-hidden-compact {
     display: none;
   }
 
@@ -497,26 +526,13 @@
     left: 10px;
     right: 10px;
     top: auto;
-    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    bottom: var(--hud-safe-bottom);
     width: auto;
     max-width: none;
-    max-height: 68vh;
-    max-height: 68dvh;
+    max-height: 70vh;
+    max-height: 70dvh;
     overflow-y: auto;
     z-index: 66;
-  }
-
-  .social-visit-banner,
-  .social-speedrun-bar {
-    top: calc(max(10px, env(safe-area-inset-top, 10px)) + 98px);
-    max-width: calc(100vw - 140px);
-    font-size: 11px;
-  }
-}
-
-@media (max-width: 640px) {
-  .social-emote-row {
-    display: none;
   }
 
   .social-popover-emotes {
@@ -525,5 +541,46 @@
     justify-content: space-around;
     gap: 6px;
     padding-top: 4px;
+  }
+
+  .social-visit-banner,
+  .social-speedrun-bar {
+    top: calc(var(--hud-safe-top) + 90px);
+    max-width: calc(100vw - 24px);
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .social-dock-bar {
+    display: none;
+  }
+
+  .social-popover,
+  .social-visitor-card {
+    top: 48px;
+    bottom: 10px;
+    right: var(--hud-safe-right);
+    left: auto;
+    width: min(330px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 58px);
+    overflow-y: auto;
+    z-index: 66;
+  }
+
+  .social-popover-emotes {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .social-visit-banner,
+  .social-speedrun-bar {
+    top: calc(max(8px, env(safe-area-inset-top, 8px)) + 44px);
+    max-width: calc(100vw - 180px);
+    font-size: 11px;
   }
 }

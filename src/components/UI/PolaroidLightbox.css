@@ -863,3 +863,22 @@
     transform: translateY(0);
   }
 }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .polaroid-topbar {
+    padding: 8px 16px;
+  }
+
+  .polaroid-photo-img {
+    max-height: 46dvh;
+  }
+
+  .polaroid-filmstrip-bar {
+    padding: 4px 16px 10px;
+  }
+
+  .thumb-img {
+    width: 36px;
+    height: 36px;
+  }
+}

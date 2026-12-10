@@ -8,11 +8,14 @@ export function useMobile() {
   const [isMobile, setIsMobile] = useState(false)
   const [isTablet, setIsTablet] = useState(false)
   const [isTouchDevice, setIsTouchDevice] = useState(false)
+  const [isLandscapeMobile, setIsLandscapeMobile] = useState(false)
+  const [isCompactViewport, setIsCompactViewport] = useState(false)
   const [screenSize, setScreenSize] = useState('desktop')
 
   useEffect(() => {
     const checkDevice = () => {
       const width = window.innerWidth
+      const height = window.innerHeight
 
       // Touch detection
       const hasTouch = 'ontouchstart' in window ||
@@ -22,10 +25,16 @@ export function useMobile() {
       // Screen size categories
       const mobile = width <= 480
       const tablet = width > 480 && width <= 1024
+      const landscapeMobile = Boolean(
+        width > height && ((hasTouch && height <= 520) || (height <= 500 && width <= 960))
+      )
+      const compactViewport = Boolean(width <= 768 || (height <= 520 && width > height))
 
       setIsMobile(mobile)
       setIsTablet(tablet)
       setIsTouchDevice(hasTouch)
+      setIsLandscapeMobile(landscapeMobile)
+      setIsCompactViewport(compactViewport)
 
       if (mobile) {
         setScreenSize('mobile')
@@ -50,6 +59,8 @@ export function useMobile() {
     isMobile,
     isTablet,
     isTouchDevice,
+    isLandscapeMobile,
+    isCompactViewport,
     screenSize,
     isSmallScreen: isMobile || isTablet
   }

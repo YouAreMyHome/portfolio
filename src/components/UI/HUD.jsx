@@ -19,7 +19,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { useSounds, useSoundStore, resumeAudioContext } from '../../utils/useSounds'
-import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
+import { shouldHideRoomChrome, shouldHideBottomHints, getIsStudioDark } from '../../utils/uiLayoutState'
 import './HUD.css'
 
 /**
@@ -165,7 +165,7 @@ function HUD({ isTouchDevice = false }) {
 
   const hoverText = getHoverText()
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
-  const isDark = isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+  const isDark = getIsStudioDark(isNightMode, lightingPreset)
 
   const presetList = [
     { id: 'morning', label: t('hud.preset.morning', 'Morning'), emoji: '☀️', icon: Sun },

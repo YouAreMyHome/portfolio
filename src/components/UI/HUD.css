@@ -343,8 +343,14 @@
 
 @media (max-width: 768px) {
   .hud-controls {
-    top: max(10px, env(safe-area-inset-top, 10px));
-    right: 10px;
+    top: var(--hud-safe-top);
+    right: var(--hud-safe-right);
+  }
+
+  .hud-pill-group {
+    padding: 3px;
+    gap: 1px;
+    height: 38px;
   }
 
   .hud-desktop-only,
@@ -355,15 +361,82 @@
   .hud-btn {
     height: 30px;
     min-width: 30px;
-    padding: 0 6px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+
+  .hud-cv-btn {
+    padding: 0 9px;
+  }
+
+  .hud-sound {
+    width: 30px;
+    padding: 0;
+  }
+
+  .hud-divider {
+    height: 15px;
+    margin: 0 1px;
   }
 
   .hud-tooltip {
-    bottom: max(116px, calc(env(safe-area-inset-bottom, 16px) + 100px));
+    bottom: max(108px, calc(var(--hud-safe-bottom) + 92px));
     font-size: 12px;
     padding: 7px 14px;
     max-width: 88vw;
     white-space: normal;
     text-align: center;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-controls {
+    top: max(8px, env(safe-area-inset-top, 8px));
+    right: var(--hud-safe-right);
+  }
+
+  .hud-pill-group {
+    padding: 3px;
+    gap: 1px;
+    height: 34px;
+  }
+
+  .hud-desktop-only,
+  .hud-divider.hud-desktop-only,
+  .hud-kbd,
+  .hud-hints {
+    display: none;
+  }
+
+  .hud-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .hud-cv-btn {
+    padding: 0 8px;
+  }
+
+  .hud-sound {
+    width: 26px;
+    padding: 0;
+  }
+
+  .hud-divider {
+    height: 13px;
+    margin: 0 1px;
+  }
+
+  .hud-preset-dropdown {
+    max-height: calc(100dvh - 56px);
+    overflow-y: auto;
+  }
+
+  .hud-tooltip {
+    bottom: max(64px, calc(var(--hud-safe-bottom) + 52px));
+    font-size: 11.5px;
+    padding: 6px 12px;
   }
 }

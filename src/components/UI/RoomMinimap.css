@@ -55,7 +55,7 @@
   color: var(--studio-muted-dark);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 520px) and (orientation: landscape) {
   .room-minimap-wrap {
     display: none;
   }

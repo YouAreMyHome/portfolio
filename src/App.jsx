@@ -31,7 +31,7 @@ import { preloadImages } from './utils/preloadImages'
 import { clearLoadingMarks, mark, measure } from './utils/loadingMetrics'
 import { eventBus, APP_EVENTS } from './utils/eventBus'
 import { setCameraInteracting, updateCameraInteractionTime } from './utils/cameraState'
-import { shouldHideBottomHints } from './utils/uiLayoutState'
+import { shouldHideBottomHints, selectIsStudioDark } from './utils/uiLayoutState'
 
 // Lazy load UI overlay components
 const PanelOverlay = lazy(() => import('./components/UI/PanelOverlay'))
@@ -335,7 +335,7 @@ function AppContent() {
   const setLoadingMetrics = useStore((state) => state.setLoadingMetrics)
   const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const graphicsMode = useStore((state) => state.graphicsMode)
-  const { isMobile, isTablet, isTouchDevice } = useMobile()
+  const { isMobile, isTablet, isTouchDevice, isCompactViewport } = useMobile()
   const graphics = getGraphicsSettings(isMobile, isTablet, graphicsMode)
 
   // Smart idle: dừng render loop khi tab trình duyệt bị ẩn
@@ -604,7 +604,7 @@ function AppContent() {
       <ConstructionHUD />
 
       {/* Game HUD, Minimap, RPG Dialogue, Toasts & Mobile Controls */}
-      <GameHUD isTouchDevice={isTouchDevice} />
+      <GameHUD isTouchDevice={isTouchDevice} isCompactViewport={isCompactViewport} />
       <RoomMinimap />
       <DialogueBox />
       <DiscoveryToast />
@@ -639,20 +639,26 @@ function AppContent() {
 }
 
 function OverlayFallback() {
+  const isDark = useStore(selectIsStudioDark)
   return (
-    <div style={{
-      position: 'fixed',
-      right: 12,
-      bottom: 12,
-      zIndex: 80,
-      fontSize: 12,
-      color: '#94a3b8',
-      background: 'rgba(2, 6, 23, 0.65)',
-      border: '1px solid rgba(148, 163, 184, 0.3)',
-      padding: '6px 10px',
-      borderRadius: 8,
-      pointerEvents: 'none',
-    }}>
+    <div
+      style={{
+        fontFamily: 'var(--studio-font)',
+        position: 'fixed',
+        right: 14,
+        bottom: 14,
+        zIndex: 80,
+        fontSize: 12,
+        fontWeight: 600,
+        color: isDark ? 'var(--studio-muted-dark)' : 'var(--studio-muted)',
+        background: isDark ? 'var(--studio-surface-dark)' : 'var(--studio-surface)',
+        border: `1px solid ${isDark ? 'var(--studio-border-dark)' : 'var(--studio-border)'}`,
+        boxShadow: isDark ? 'var(--studio-shadow-dark)' : 'var(--studio-shadow)',
+        padding: '6px 12px',
+        borderRadius: 999,
+        pointerEvents: 'none',
+      }}
+    >
       Loading UI...
     </div>
   )
@@ -667,6 +673,7 @@ function MobileTouchHint() {
   const showWelcome = useStore((state) => state.showWelcome)
   const gameMode = useStore((state) => state.gameMode)
   const hideBottomHints = useStore(shouldHideBottomHints)
+  const isDark = useStore(selectIsStudioDark)
   const { t } = useTranslation()
 
   useEffect(() => {
@@ -679,10 +686,10 @@ function MobileTouchHint() {
 
   return (
     <div className="mobile-touch-hint">
-      <div className="touch-hint-content">
-        <span className="touch-icon"><Hand size={20} /></span>
+      <div className={`touch-hint-content ${isDark ? 'dark' : ''}`}>
+        <span className="touch-icon"><Hand size={17} /></span>
         <span>{t('app.touch_interact')}</span>
-        <span className="touch-icon rotate"><RotateCw size={20} /></span>
+        <span className="touch-icon rotate"><RotateCw size={17} /></span>
         <span>{t('app.swipe_rotate')}</span>
       </div>
     </div>

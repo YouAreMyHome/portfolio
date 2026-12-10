@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { getDevPresence } from '../../services/githubService'
-import { shouldHideRoomChrome } from '../../utils/uiLayoutState'
+import { shouldHideRoomChrome, selectIsStudioDark } from '../../utils/uiLayoutState'
 import './ClockTime.css'
 
 function ClockTimeDisplay() {
   const showClockTime = useStore((state) => state.showClockTime)
   const hideRoomChrome = useStore(shouldHideRoomChrome)
+  const isDark = useStore(selectIsStudioDark)
   const speedrunActive = useStore((state) => state.speedrunActive)
   const visitingRoom = useStore((state) => state.visitingRoom)
   const [time, setTime] = useState(new Date())
@@ -38,7 +39,7 @@ function ClockTimeDisplay() {
   const presence = getDevPresence(time)
 
   return (
-    <aside className="clock-time-overlay" role="status" aria-live="polite">
+    <aside className={`clock-time-overlay ${isDark ? 'dark' : ''}`} role="status" aria-live="polite">
       <div className="clock-time-badge">
         <span className="clock-time-icon">🕒</span>
         <div className="clock-time-digits">

@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { X, Sparkles, Coffee, Bug, Rocket, Code, Gamepad2, Heart, CheckCircle, Clock, Target, GripVertical, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
+import { selectIsStudioDark } from '../../utils/uiLayoutState'
 import './KanbanOverlay.css'
 
 /**
@@ -157,6 +158,7 @@ function KanbanColumn({ column, tasks, onDragStart, onDragEnd, onDragOver, onDro
 function KanbanOverlay() {
   const showKanbanBoard = useStore((state) => state.showKanbanBoard)
   const closeKanbanBoard = useStore((state) => state.closeKanbanBoard)
+  const isDark = useStore(selectIsStudioDark)
   const { t } = useTranslation()
   
   const [tasks, setTasks] = useState(() => loadPersistedTasks(INITIAL_TASKS))
@@ -263,8 +265,8 @@ function KanbanOverlay() {
   if (!showKanbanBoard) return null
   
   return (
-    <div className="kanban-overlay" onClick={closeKanbanBoard}>
-      <div className="kanban-container" onClick={(e) => e.stopPropagation()}>
+    <div className={`kanban-overlay ${isDark ? 'dark' : ''}`} onClick={closeKanbanBoard}>
+      <div className={`kanban-container ${isDark ? 'dark' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="kanban-header">
           <div className="kanban-title">

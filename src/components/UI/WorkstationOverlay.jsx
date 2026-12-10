@@ -16,6 +16,7 @@ import useStore from '../../store/useStore'
 import dataService from '../../services/dataService'
 import { projects as defaultProjects } from '../../data/portfolio'
 import { emitSound } from '../../utils/eventBus'
+import { selectIsStudioDark } from '../../utils/uiLayoutState'
 import './WorkstationOverlay.css'
 
 /**
@@ -38,6 +39,7 @@ function WorkstationOverlay() {
   const isMonitorFocused = useStore((state) => state.isMonitorFocused)
   const toggleMonitorFocus = useStore((state) => state.toggleMonitorFocus)
   const setShowPortfolioOS = useStore((state) => state.setShowPortfolioOS)
+  const isDark = useStore(selectIsStudioDark)
 
   const [projectList, setProjectList] = useState(defaultProjects)
   const [showQuickCard, setShowQuickCard] = useState(false)
@@ -102,7 +104,7 @@ function WorkstationOverlay() {
 
   return (
     <>
-      <div className="workstation-overlay">
+      <div className={`workstation-overlay ${isDark ? 'dark' : ''}`}>
         {/* 1. Thanh điều hướng đỉnh */}
         <div className="workstation-top-nav">
           <button
@@ -162,8 +164,8 @@ function WorkstationOverlay() {
         {/* 2. Chỉ dẫn tương tác màn hình 3D & Thẻ dự án tùy chọn */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none' }}>
           <div className="workstation-hint-pill">
-            <MousePointer size={14} color="#38bdf8" />
-            <span>{t('workstation.interactive_hint', 'Nhấn màn hình hoặc nút bên để mở Widow 11 Pro Max')}</span>
+            <MousePointer size={14} className="workstation-hint-icon" />
+            <span className="workstation-hint-text">{t('workstation.interactive_hint', 'Nhấn màn hình hoặc nút bên để mở Widow 11 Pro Max')}</span>
             <button
               className="workstation-hint-toggle"
               onClick={() => {

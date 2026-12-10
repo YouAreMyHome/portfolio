@@ -1,39 +1,47 @@
-/* TV Game HUD - Minimal overlay for game controls */
+/* TV Game HUD — Warm Architectural Studio Console Controls */
 
-/* HUD Container - positioned at bottom */
 .tv-game-hud {
+  font-family: var(--studio-font);
   position: fixed;
   bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 12px 22px;
-  background: rgba(12, 15, 22, 0.92);
-  border: 1px solid rgba(74, 222, 128, 0.3);
-  border-radius: 12px;
+  gap: 18px;
+  padding: 10px 18px;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
+  border-radius: 999px;
   z-index: 1000;
-  animation: slideUp 0.3s ease-out;
+  animation: tvSlideUp 0.3s ease-out;
 }
 
 .tv-game-hud.dark {
-  background: rgba(0, 0, 0, 0.9);
-  border-color: rgba(74, 222, 128, 0.4);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
-@keyframes slideUp {
+@keyframes tvSlideUp {
   from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0);    }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
 
 .tv-game-controls {
   display: flex;
-  gap: 16px;
-  font-family: 'Courier New', monospace;
+  gap: 14px;
   font-size: 12px;
-  color: #888;
+  font-weight: 600;
+  color: var(--studio-muted);
   align-items: center;
+}
+
+.tv-game-hud.dark .tv-game-controls {
+  color: var(--studio-muted-dark);
 }
 
 .control-hint {
@@ -43,13 +51,20 @@
 }
 
 .control-hint .key {
-  background: rgba(74, 222, 128, 0.15);
-  color: #4ade80;
+  font-family: var(--studio-mono);
+  background: var(--studio-accent-soft);
+  color: var(--studio-accent);
   padding: 2px 7px;
-  border-radius: 4px;
-  font-weight: bold;
-  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 6px;
+  font-weight: 700;
+  border: 1px solid rgba(180, 83, 42, 0.25);
   font-size: 11px;
+}
+
+.tv-game-hud.dark .control-hint .key {
+  background: var(--studio-accent-dark-soft);
+  color: var(--studio-accent-dark);
+  border-color: rgba(245, 158, 11, 0.3);
 }
 
 .tv-exit-btn {
@@ -57,110 +72,142 @@
   align-items: center;
   gap: 6px;
   padding: 7px 14px;
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 6px;
-  color: #ef4444;
-  font-family: 'Courier New', monospace;
+  background: var(--studio-danger-soft);
+  border: 1px solid rgba(220, 38, 38, 0.32);
+  border-radius: 999px;
+  color: var(--studio-danger);
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
+
 .tv-exit-btn:hover {
-  background: rgba(239, 68, 68, 0.35);
+  background: var(--studio-danger);
+  color: #ffffff;
 }
 
 /* ════════════════════════════════════════════════
-   MOBILE GAME UI — D-pad + Action buttons
-════════════════════════════════════════════════ */
+   MOBILE GAME UI — Studio D-pad + Action buttons
+   ════════════════════════════════════════════════ */
 
 .mobile-game-ui {
+  font-family: var(--studio-font);
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 1001;
 }
 
-/* Exit button */
 .touch-exit-btn {
   position: fixed;
-  top: max(18px, env(safe-area-inset-top, 18px));
-  right: 18px;
-  width: 48px;
-  height: 48px;
+  top: max(16px, env(safe-area-inset-top, 16px));
+  right: max(16px, env(safe-area-inset-right, 16px));
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(239, 68, 68, 0.28);
-  border: 1.5px solid rgba(239, 68, 68, 0.55);
-  color: #ef4444;
-  font-size: 20px;
+  background: var(--studio-surface);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  box-shadow: var(--studio-shadow);
+  color: var(--studio-danger);
+  font-size: 18px;
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   pointer-events: all;
-  background: rgba(15, 18, 28, 0.88);
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s;
+  transition: background-color 0.15s ease, transform 0.15s ease;
   touch-action: manipulation;
 }
+
+.mobile-game-ui.dark .touch-exit-btn {
+  background: var(--studio-surface-dark);
+  box-shadow: var(--studio-shadow-dark);
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
 .touch-exit-btn:active {
-  background: rgba(239, 68, 68, 0.55);
+  background: var(--studio-danger);
+  color: #ffffff;
   transform: scale(0.93);
 }
 
-/* ── D-pad ──────────────────────────────────────── */
+/* ── D-pad ── */
 .dpad-wrapper {
   position: fixed;
-  bottom: max(28px, env(safe-area-inset-bottom, 28px));
-  left: 22px;
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  left: max(18px, env(safe-area-inset-left, 18px));
   width: 132px;
   height: 132px;
   pointer-events: all;
   touch-action: none;
   display: grid;
   grid-template-columns: 44px 44px 44px;
-  grid-template-rows:    44px 44px 44px;
+  grid-template-rows: 44px 44px 44px;
 }
 
 .dpad-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  color: rgba(255, 255, 255, 0.85);
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  color: var(--studio-ink);
   font-size: 18px;
   font-weight: 700;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
   user-select: none;
-  background: rgba(15, 18, 28, 0.82);
-  transition: background 0.1s;
+  box-shadow: var(--studio-shadow);
+  transition: background-color 0.1s ease, color 0.1s ease;
 }
+
+.mobile-game-ui.dark .dpad-btn {
+  background: var(--studio-surface-dark);
+  border-color: var(--studio-border-dark);
+  color: var(--studio-ink-dark);
+  box-shadow: var(--studio-shadow-dark);
+}
+
 .dpad-btn:active,
 .dpad-btn:focus-visible {
-  background: rgba(74, 222, 128, 0.35);
-  border-color: rgba(74, 222, 128, 0.7);
-  color: #4ade80;
+  background: var(--studio-accent);
+  border-color: transparent;
+  color: #ffffff;
   outline: none;
 }
 
-/* Grid placement */
-.dpad-up    { grid-column: 2; grid-row: 1; border-radius: 8px 8px 0 0; }
-.dpad-left  { grid-column: 1; grid-row: 2; border-radius: 8px 0 0 8px; }
-.dpad-center{ grid-column: 2; grid-row: 2; background: rgba(0,0,0,0.4); border: 1.5px solid rgba(255,255,255,0.08); }
-.dpad-right { grid-column: 3; grid-row: 2; border-radius: 0 8px 8px 0; }
-.dpad-down  { grid-column: 2; grid-row: 3; border-radius: 0 0 8px 8px; }
+.mobile-game-ui.dark .dpad-btn:active,
+.mobile-game-ui.dark .dpad-btn:focus-visible {
+  background: var(--studio-accent-dark);
+  color: #11141e;
+}
 
-/* ── Action buttons ─────────────────────────────── */
+.dpad-up     { grid-column: 2; grid-row: 1; border-radius: 12px 12px 0 0; }
+.dpad-left   { grid-column: 1; grid-row: 2; border-radius: 12px 0 0 12px; }
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  background: var(--studio-surface-subtle);
+  border: 1px solid var(--studio-border);
+}
+.mobile-game-ui.dark .dpad-center {
+  background: var(--studio-surface-dark-subtle);
+  border-color: var(--studio-border-dark);
+}
+.dpad-right  { grid-column: 3; grid-row: 2; border-radius: 0 12px 12px 0; }
+.dpad-down   { grid-column: 2; grid-row: 3; border-radius: 0 0 12px 12px; }
+
+/* ── Action buttons ── */
 .action-wrapper {
   position: fixed;
-  bottom: max(28px, env(safe-area-inset-bottom, 28px));
-  right: 22px;
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  right: max(18px, env(safe-area-inset-right, 18px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -175,48 +222,52 @@
   justify-content: center;
   border-radius: 50%;
   font-weight: 800;
-  font-family: 'Courier New', monospace;
+  font-family: var(--studio-mono);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: none;
   user-select: none;
-  background: rgba(15, 18, 28, 0.84);
-  transition: background 0.1s, transform 0.1s;
-  border: 2px solid;
+  transition: background-color 0.1s ease, transform 0.1s ease;
 }
+
 .action-btn:active {
-  transform: scale(0.88);
+  transform: scale(0.9);
 }
 
-/* A — primary action (Space: start / jump / hard-drop) */
 .action-a {
-  width: 62px;
-  height: 62px;
-  font-size: 14px;
-  background: rgba(74, 222, 128, 0.28);
-  border-color: rgba(74, 222, 128, 0.7);
-  color: #4ade80;
-  box-shadow: 0 0 16px rgba(74, 222, 128, 0.25);
-}
-.action-a:active {
-  background: rgba(74, 222, 128, 0.55);
+  width: 60px;
+  height: 60px;
+  font-size: 15px;
+  border: none;
+  background: var(--studio-accent);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(180, 83, 42, 0.35);
 }
 
-/* B — pause */
+.mobile-game-ui.dark .action-a {
+  background: var(--studio-accent-dark);
+  color: #11141e;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
+}
+
 .action-pause {
   width: 44px;
   height: 44px;
   font-size: 12px;
-  background: rgba(148, 163, 184, 0.18);
-  border-color: rgba(148, 163, 184, 0.4);
-  color: #94a3b8;
-}
-.action-pause:active {
-  background: rgba(148, 163, 184, 0.4);
+  background: var(--studio-surface);
+  border: 1px solid var(--studio-border);
+  color: var(--studio-ink);
+  box-shadow: var(--studio-shadow);
 }
 
-/* Landscape phones */
-@media (max-height: 500px) and (orientation: landscape) {
+.mobile-game-ui.dark .action-pause {
+  background: var(--studio-surface-dark);
+  border-color: var(--studio-border-dark);
+  color: var(--studio-ink-dark);
+  box-shadow: var(--studio-shadow-dark);
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
   .dpad-wrapper {
     bottom: max(12px, env(safe-area-inset-bottom, 12px));
     left: max(12px, env(safe-area-inset-left, 12px));
@@ -225,15 +276,16 @@
     grid-template-columns: 38px 38px 38px;
     grid-template-rows: 38px 38px 38px;
   }
+
   .action-wrapper {
     bottom: max(12px, env(safe-area-inset-bottom, 12px));
     right: max(12px, env(safe-area-inset-right, 12px));
   }
-  .action-a    { width: 54px; height: 54px; }
-  .action-pause{ width: 38px; height: 38px; }
+
+  .action-a { width: 52px; height: 52px; }
+  .action-pause { width: 38px; height: 38px; }
 }
 
-/* Hide D-pad on desktop (pointer: fine) */
 @media (hover: hover) and (pointer: fine) {
   .mobile-game-ui { display: none; }
 }

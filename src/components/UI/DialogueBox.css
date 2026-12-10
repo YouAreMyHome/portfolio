@@ -178,10 +178,21 @@
 @media (max-width: 768px) {
   .dialogue-box-container {
     width: calc(100vw - 20px);
-    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    bottom: var(--hud-safe-bottom);
     padding: 13px 14px;
     max-height: 52vh;
     max-height: 52dvh;
+    overflow-y: auto;
+    z-index: 64;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .dialogue-box-container {
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    max-height: calc(100dvh - 60px);
+    width: min(520px, calc(100vw - 24px));
+    padding: 12px 14px;
     overflow-y: auto;
     z-index: 64;
   }

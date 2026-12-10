@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { playlist } from '../../data/playlist'
 import { eventBus, APP_EVENTS } from '../../utils/eventBus'
-import { isFullscreenOverlayOpen } from '../../utils/uiLayoutState'
+import { isFullscreenOverlayOpen, selectIsStudioDark } from '../../utils/uiLayoutState'
 import './MusicPlayer.css'
 
 /**
@@ -40,6 +40,7 @@ function MusicPlayer() {
   const setShowMusicPlayer = useStore((state) => state.setShowMusicPlayer)
   const setRecordPlaying = useStore((state) => state.setRecordPlaying)
   const fullscreenOverlayOpen = useStore(isFullscreenOverlayOpen)
+  const isDark = useStore(selectIsStudioDark)
   const showKanbanBoard = useStore((state) => state.showKanbanBoard)
   const radioSyncEnabled = useStore((state) => state.radioSyncEnabled)
   const toggleRadioSync = useStore((state) => state.toggleRadioSync)
@@ -421,7 +422,7 @@ if (isMinimized) {
         onPause={() => setIsPlaying(false)}
       />
       <div
-        className={`lofi-pill-container ${isPlaying ? 'playing' : ''}`}
+        className={`lofi-pill-container ${isDark ? 'dark' : ''} ${isPlaying ? 'playing' : ''}`}
         style={{ '--theme-glow': themeColor }}
       >
         {/* Mini Vinyl Spinner */}
@@ -485,7 +486,7 @@ return (
     />
 
     <div
-      className={`lofi-player-card ${showPlaylist ? 'expanded' : ''}`}
+      className={`lofi-player-card ${isDark ? 'dark' : ''} ${showPlaylist ? 'expanded' : ''}`}
       style={{ '--theme-glow': themeColor }}
     >
       {/* Ambient Top Glow Light */}
@@ -749,7 +750,7 @@ return (
         <div className="playlist-drawer">
           <div className="playlist-drawer-header">
             <span>{t('music.queue')}</span>
-            <span className="text-white/40 text-xs">{t('music.tracks', { n: playlist.length })}</span>
+            <span className="playlist-tracks-count">{t('music.tracks', { n: playlist.length })}</span>
           </div>
           <div className="playlist-scroll-list">
             {playlist.map((item, idx) => {
@@ -772,7 +773,7 @@ return (
                     )}
                   </div>
                   <div className="row-info">
-                    <div className="row-title" style={{ color: isCurrent ? themeColor : '#fff' }}>
+                    <div className="row-title" style={isCurrent ? { color: themeColor } : undefined}>
                       {item.title}
                     </div>
                     <div className="row-artist">{item.artist}</div>

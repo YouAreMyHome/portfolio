@@ -33,6 +33,22 @@
   --studio-accent-dark: #f59e0b;
   --studio-accent-dark-soft: rgba(245, 158, 11, 0.16);
   --studio-shadow-dark: 0 14px 36px rgba(0, 0, 0, 0.45);
+
+  /* Studio v5 Semantic Tokens & Safe Area Anchors */
+  --studio-font: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --studio-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --studio-backdrop: rgba(28, 22, 16, 0.58);
+  --studio-backdrop-dark: rgba(6, 8, 14, 0.78);
+  --studio-card: rgba(255, 253, 249, 0.97);
+  --studio-card-dark: rgba(22, 26, 39, 0.96);
+  --studio-danger: #dc2626;
+  --studio-danger-soft: rgba(220, 38, 38, 0.12);
+  --studio-success: #15803d;
+  --studio-success-dark: #34d399;
+  --hud-safe-top: max(10px, env(safe-area-inset-top, 10px));
+  --hud-safe-bottom: max(12px, env(safe-area-inset-bottom, 12px));
+  --hud-safe-left: max(10px, env(safe-area-inset-left, 10px));
+  --hud-safe-right: max(10px, env(safe-area-inset-right, 10px));
 }
 
 * {
@@ -430,13 +446,7 @@ canvas:active {
     opacity: 0;
     animation: none;
   }
-  
-  /* Larger tap targets */
-  button, a, [role="button"] {
-    min-height: 44px;
-    min-width: 44px;
-  }
-  
+
   /* Disable image rendering optimization on mobile for performance */
   body {
     image-rendering: auto;
@@ -474,18 +484,8 @@ body {
   }
 }
 
-/* Portrait orientation hint */
-@media (max-width: 480px) and (orientation: portrait) {
-  /* Mobile portrait specific */
-  html, body, #root {
-    height: 100vh;
-    height: 100dvh; /* Dynamic viewport height for mobile browsers */
-  }
-}
-
-/* Landscape orientation */
-@media (max-height: 480px) and (orientation: landscape) {
-  /* Compact UI in landscape */
+/* Dynamic viewport height for mobile & landscape mobile */
+@media (max-width: 960px), (max-height: 520px) {
   html, body, #root {
     height: 100vh;
     height: 100dvh;
@@ -494,11 +494,12 @@ body {
 
 /* ==================== MOBILE TOUCH HINT ==================== */
 .mobile-touch-hint {
+  font-family: var(--studio-font);
   position: fixed;
-  bottom: 100px;
+  bottom: max(84px, calc(var(--hud-safe-bottom) + 72px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 1000;
+  z-index: 62;
   animation: fadeInOut 4s ease forwards;
   pointer-events: none;
 }
@@ -506,20 +507,34 @@ body {
 .touch-hint-content {
   display: flex;
   align-items: center;
-  gap: 12px;
-  background: rgba(15, 18, 28, 0.94);
-  color: white;
-  padding: 14px 24px;
-  border-radius: 16px;
-  font-size: 14px;
-  font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  gap: 10px;
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
+  white-space: nowrap;
+}
+
+.touch-hint-content.dark {
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
 }
 
 .touch-icon {
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--studio-accent);
   animation: bounce 1s ease infinite;
+}
+
+.touch-hint-content.dark .touch-icon {
+  color: var(--studio-accent-dark);
 }
 
 .touch-icon.rotate {
@@ -535,7 +550,7 @@ body {
 
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-4px); }
 }
 
 @keyframes spin {
@@ -543,186 +558,24 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* ==================== MOBILE PANEL OPTIMIZATION ==================== */
-@media (max-width: 480px) {
-  .panel-container {
-    width: 100% !important;
-    max-width: 100% !important;
-    height: 85vh !important;
-    max-height: 85vh !important;
-    border-radius: 20px 20px 0 0 !important;
-    margin: 0 !important;
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    animation: slideUpMobile 0.3s ease-out !important;
-  }
-  
-  @keyframes slideUpMobile {
-    from {
-      transform: translateY(100%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-  
-  .panel-close {
-    position: sticky !important;
-    top: 0;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    padding: 12px;
-    background: inherit;
-    z-index: 10;
-  }
-  
-  .panel-close::before {
-    content: '';
-    width: 40px;
-    height: 5px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
-  }
-  
-  /* Larger touch targets */
-  .project-card,
-  .skill-item,
-  .contact-item {
-    padding: 16px !important;
-    margin-bottom: 12px !important;
-  }
-  
-  /* Better spacing */
-  .panel-content {
-    padding: 0 16px 32px !important;
-  }
-}
-
-/* ==================== TABLET OPTIMIZATION ==================== */
-@media (min-width: 481px) and (max-width: 1024px) {
-  .panel-container {
-    width: 90% !important;
-    max-width: 700px !important;
-  }
-}
-
-/* ==================== ENHANCED MOBILE UI ==================== */
-
-/* Mobile HUD improvements */
-@media (max-width: 480px) {
-  .hud-corner {
-    top: env(safe-area-inset-top, 12px);
-    left: 12px;
-  }
-  
-  .hud-title {
-    font-size: 18px !important;
-    font-weight: 600;
-  }
-  
-  .hud-subtitle {
-    font-size: 12px;
-  }
-  
-  /* Remove old broken style - handled properly in HUD.css */
-}
-
-/* Touch-optimized buttons */
+/* Touch-optimized tap feedback */
 @media (hover: none) and (pointer: coarse) {
-  button, 
+  button,
   .clickable,
   [role="button"] {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
-  
-  /* Active state feedback */
+
   button:active,
   .clickable:active {
     transform: scale(0.97);
-    opacity: 0.9;
+    opacity: 0.92;
   }
-  
-  /* Prevent text selection on interactive elements */
-  .panel-container,
-  .hud-corner,
-  .spotify-player {
+
+  .panel-container {
     -webkit-user-select: none;
     user-select: none;
-  }
-}
-
-/* Mobile panel content improvements */
-@media (max-width: 480px) {
-  /* Panel header */
-  .panel-content h2 {
-    font-size: 22px !important;
-    margin-bottom: 16px !important;
-  }
-  
-  /* Project cards mobile */
-  .project-card {
-    border-radius: 12px !important;
-  }
-  
-  .project-card h3 {
-    font-size: 16px !important;
-  }
-  
-  .project-card p {
-    font-size: 13px !important;
-    line-height: 1.5 !important;
-  }
-  
-  .tech-tags {
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-  }
-  
-  .tech-tags span {
-    font-size: 11px !important;
-    padding: 4px 8px !important;
-  }
-  
-  /* Skills mobile */
-  .skill-group {
-    margin-bottom: 20px !important;
-  }
-  
-  .skill-group h3 {
-    font-size: 15px !important;
-  }
-  
-  .skill-name {
-    font-size: 13px !important;
-  }
-  
-  /* Contact mobile */
-  .contact-grid {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-  
-  .contact-item {
-    padding: 14px !important;
-    border-radius: 12px !important;
-  }
-  
-  .contact-item .icon {
-    font-size: 24px !important;
-  }
-  
-  /* About mobile */
-  .about-header {
-    flex-direction: column !important;
-    text-align: center !important;
-  }
-  
-  .about-avatar {
-    margin-bottom: 16px !important;
   }
 }
 
@@ -733,7 +586,6 @@ body {
   overscroll-behavior: contain;
 }
 
-/* Hide scrollbar on mobile but keep functionality */
 @media (max-width: 768px) {
   .panel-container::-webkit-scrollbar {
     width: 0;
@@ -741,34 +593,9 @@ body {
   }
 }
 
-/* Bottom safe area for panels */
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  @media (max-width: 480px) {
-    .panel-container {
-      padding-bottom: calc(32px + env(safe-area-inset-bottom)) !important;
-    }
-  }
-}
-
-/* Landscape mobile adjustments */
-@media (max-height: 500px) and (orientation: landscape) {
-  .panel-container {
-    height: 100vh !important;
-    max-height: 100vh !important;
-    border-radius: 0 !important;
-  }
-  
-  .hud-corner {
-    top: 8px !important;
-    left: 8px !important;
-  }
-  
-  .hud-title {
-    font-size: 14px !important;
-  }
-  
+@media (max-height: 520px) and (orientation: landscape) {
   .mobile-touch-hint {
-    bottom: 60px;
+    bottom: max(54px, calc(var(--hud-safe-bottom) + 42px));
   }
 }
 

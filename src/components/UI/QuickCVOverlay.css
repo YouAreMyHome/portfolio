@@ -1030,6 +1030,20 @@
   }
 }
 
+@media (max-height: 520px) and (orientation: landscape) {
+  .quick-cv-backdrop {
+    padding: 10px 14px 28px;
+  }
+
+  .quick-cv-toolbar {
+    padding: 7px 12px;
+  }
+
+  .quick-cv-sheet {
+    padding: 20px 22px;
+  }
+}
+
 /* ========================================================
    PRINT / A4 PDF EXPORT
    ======================================================== */

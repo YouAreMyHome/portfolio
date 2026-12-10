@@ -285,3 +285,51 @@
 .journal-modal.dark .trophy-sticker-icon {
   background: rgba(255, 255, 255, 0.08);
 }
+
+@media (max-width: 768px) {
+  .journal-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .journal-modal {
+    width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 22px 22px 0 0;
+  }
+
+  .journal-header {
+    padding: 14px 16px;
+  }
+
+  .journal-tabs {
+    padding: 8px 14px;
+  }
+
+  .journal-body {
+    padding: 14px 16px;
+  }
+
+  .journal-footer {
+    padding: 11px 16px max(14px, env(safe-area-inset-bottom, 14px));
+  }
+}
+
+@media (max-width: 480px) {
+  .journal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .journal-backdrop {
+    padding: 8px;
+    align-items: center;
+  }
+
+  .journal-modal {
+    max-height: calc(100dvh - 16px);
+    border-radius: 18px;
+  }
+}

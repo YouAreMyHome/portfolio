@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
+import { selectIsStudioDark } from '../../utils/uiLayoutState'
 import './TVGame.css'
 
 function isTouchDevice() {
@@ -81,7 +82,7 @@ function ActionButton({ label, keyCode, simulateKey, className }) {
 function TVGameOverlay() {
   const activePanel = useStore((state) => state.activePanel)
   const closePanel  = useStore((state) => state.closePanel)
-  const isNightMode = useStore((state) => state.isNightMode)
+  const isDark = useStore(selectIsStudioDark)
   const [showTouch, setShowTouch] = useState(false)
 
   const isVisible = activePanel === 'playground'
@@ -113,7 +114,7 @@ function TVGameOverlay() {
     <>
       {/* ── Desktop: keyboard hint bar ── */}
       {!showTouch && (
-        <div className={`tv-game-hud ${isNightMode ? 'dark' : ''}`}>
+        <div className={`tv-game-hud ${isDark ? 'dark' : ''}`}>
           <div className="tv-game-controls">
             <div className="control-hint">
               <span className="key">↑↓←→</span> / <span className="key">WASD</span>
@@ -134,7 +135,7 @@ function TVGameOverlay() {
 
       {/* ── Mobile: D-pad + action buttons ── */}
       {showTouch && (
-        <div className="mobile-game-ui">
+        <div className={`mobile-game-ui ${isDark ? 'dark' : ''}`}>
           {/* Exit */}
           <button className="touch-exit-btn" onClick={closePanel} aria-label={t('tv.exit_label')}>✕</button>
 

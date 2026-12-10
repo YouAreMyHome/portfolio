@@ -5,7 +5,7 @@ import useStore from '../../store/useStore'
 import { HIDDEN_COLLECTIBLES, getExplorerRank } from '../../data/explorationData'
 import playerState from '../../utils/playerState'
 import { eventBus, APP_EVENTS, emitSound, emitGameWalkTo } from '../../utils/eventBus'
-import { shouldHideRoomChrome, shouldHideBottomHints } from '../../utils/uiLayoutState'
+import { shouldHideRoomChrome, shouldHideBottomHints, getIsStudioDark } from '../../utils/uiLayoutState'
 import './SocialDock.css'
 
 const EMOTES = ['👋', '❤️', '✨', '🐱']
@@ -252,9 +252,7 @@ function SocialDock() {
     return null
   }
 
-  const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
-  const isDark =
-    isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+  const isDark = getIsStudioDark(isNightMode, lightingPreset)
 
   const handleEmote = (emoji) => {
     emitSound('charHappy')
@@ -348,7 +346,7 @@ function SocialDock() {
   return (
     <>
       {visitingRoom && (
-        <div className="social-visit-banner">
+        <div className={`social-visit-banner ${isDark ? 'dark' : ''}`}>
           <span>🏠 {t('game.social.visiting_banner', { name: visitingRoom.displayName })}</span>
           <button
             type="button"
@@ -361,10 +359,10 @@ function SocialDock() {
       )}
 
       {speedrunActive && (
-        <div className="social-speedrun-bar">
-          <Timer size={15} color="#fbbf24" />
+        <div className={`social-speedrun-bar ${isDark ? 'dark' : ''}`}>
+          <Timer size={15} color={isDark ? '#fbbf24' : '#b4532a'} />
           <span>{formatDuration(elapsedMs)}</span>
-          <span style={{ color: '#38bdf8' }}>
+          <span style={{ color: isDark ? '#38bdf8' : '#0284c7' }}>
             💎 {collectedIds.length}/{HIDDEN_COLLECTIBLES.length}
           </span>
           <button
@@ -454,10 +452,20 @@ function SocialDock() {
         <div className={`social-popover ${isDark ? 'dark' : ''}`}>
           <div className="social-popover-head">
             <span className="social-popover-title">{t('game.social.panel_title')}</span>
-            <span className={`social-badge ${cloudEnabled ? 'live' : ''}`}>
-              {cloudEnabled ? <Cloud size={12} /> : <CloudOff size={12} />}
-              <span>{cloudEnabled ? t('game.social.cloud_connected') : t('game.social.cloud_offline')}</span>
-            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+              <span className={`social-badge ${cloudEnabled ? 'live' : ''}`}>
+                {cloudEnabled ? <Cloud size={12} /> : <CloudOff size={12} />}
+                <span>{cloudEnabled ? t('game.social.cloud_connected') : t('game.social.cloud_offline')}</span>
+              </span>
+              <button
+                type="button"
+                className="social-popover-close"
+                onClick={closeSocialPanel}
+                aria-label="Close"
+              >
+                <X size={13} />
+              </button>
+            </div>
           </div>
 
           {!cloudEnabled && (

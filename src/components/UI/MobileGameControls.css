@@ -1,0 +1,150 @@
+.mgc-joystick-base {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left, 16px));
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--studio-surface);
+  border: 1.5px solid var(--studio-border);
+  box-shadow: var(--studio-shadow);
+  z-index: 54;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.mgc-joystick-base.dark {
+  background: var(--studio-surface-dark);
+  border-color: var(--studio-border-dark);
+  box-shadow: var(--studio-shadow-dark);
+}
+
+.mgc-joystick-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(120, 98, 76, 0.25);
+  pointer-events: none;
+}
+
+.mgc-joystick-base.dark .mgc-joystick-ring {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.mgc-joystick-knob {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--studio-accent);
+  box-shadow: 0 4px 14px rgba(180, 83, 42, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  pointer-events: none;
+}
+
+.mgc-joystick-base.dark .mgc-joystick-knob {
+  background: var(--studio-accent-dark);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.38);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.mgc-actions {
+  font-family: var(--studio-font);
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 14px));
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  z-index: 54;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mgc-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--studio-border);
+  background: var(--studio-surface);
+  color: var(--studio-ink);
+  box-shadow: var(--studio-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.mgc-actions.dark .mgc-circle-btn {
+  border-color: var(--studio-border-dark);
+  background: var(--studio-surface-dark);
+  color: var(--studio-ink-dark);
+  box-shadow: var(--studio-shadow-dark);
+}
+
+.mgc-circle-btn.jump {
+  color: var(--studio-accent);
+}
+
+.mgc-actions.dark .mgc-circle-btn.jump {
+  color: var(--studio-accent-dark);
+}
+
+.mgc-circle-btn:active,
+.mgc-interact-btn:active {
+  transform: scale(0.94);
+}
+
+.mgc-interact-btn {
+  height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: none;
+  background: var(--studio-accent);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 8px 22px rgba(180, 83, 42, 0.35);
+  cursor: pointer;
+}
+
+.mgc-actions.dark .mgc-interact-btn {
+  background: var(--studio-accent-dark);
+  color: #11141e;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38);
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .mgc-joystick-base {
+    left: max(12px, env(safe-area-inset-left, 12px));
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    width: 72px;
+    height: 72px;
+  }
+
+  .mgc-joystick-knob {
+    width: 30px;
+    height: 30px;
+  }
+
+  .mgc-actions {
+    right: max(12px, env(safe-area-inset-right, 12px));
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    gap: 7px;
+  }
+
+  .mgc-circle-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mgc-interact-btn {
+    height: 40px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+}

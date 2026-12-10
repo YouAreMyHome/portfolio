@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Download, X, Sparkles, RefreshCw, Upload, Check } from 'lucide-react'
+import { Download, X, Sparkles, RefreshCw, Upload, Check, Camera } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { useSounds } from '../../utils/useSounds'
@@ -11,6 +11,8 @@ import {
   getExplorerRank,
 } from '../../data/explorationData'
 import { eventBus, APP_EVENTS } from '../../utils/eventBus'
+import { selectIsStudioDark } from '../../utils/uiLayoutState'
+import './PhotoMode.css'
 
 const PHOTO_FILTERS = [
   { id: 'original', css: 'none', swatch: '#94a3b8' },
@@ -28,6 +30,7 @@ export default function PhotoMode() {
   const closePhotoMode = useStore((state) => state.closePhotoMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
   const isNightMode = useStore((state) => state.isNightMode)
+  const isDark = useStore(selectIsStudioDark)
   const discoveredIds = useStore((state) => state.discoveredIds)
   const collectedIds = useStore((state) => state.collectedIds)
   const collectedShards = useStore((state) => state.collectedShards)
@@ -127,10 +130,10 @@ export default function PhotoMode() {
       const ctx = canvas.getContext('2d')
       ctx.scale(scale, scale)
 
-      ctx.fillStyle = '#f8fafc'
+      ctx.fillStyle = '#fcf9f4'
       ctx.fillRect(0, 0, 900, 1080)
 
-      ctx.strokeStyle = '#e2e8f0'
+      ctx.strokeStyle = '#e5ddd0'
       ctx.lineWidth = 4
       ctx.strokeRect(2, 2, 896, 1076)
 
@@ -140,11 +143,11 @@ export default function PhotoMode() {
       ctx.restore()
       ctx.filter = 'none'
 
-      ctx.fillStyle = '#0f172a'
+      ctx.fillStyle = '#26201a'
       ctx.font = 'bold 34px "Be Vietnam Pro", system-ui, sans-serif'
       ctx.fillText("Nghia's Pixel Room", 50, 926)
 
-      ctx.fillStyle = '#64748b'
+      ctx.fillStyle = '#786a5c'
       ctx.font = '20px "Be Vietnam Pro", system-ui, sans-serif'
       const timeStr = new Date().toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
         year: 'numeric',
@@ -155,7 +158,7 @@ export default function PhotoMode() {
       const filterLabel = t(`game.photo.filters.${activeFilter.id}`)
       ctx.fillText(`${timeStr} • ${mood.toUpperCase()} • ${filterLabel}`, 50, 968)
 
-      ctx.fillStyle = '#4f46e5'
+      ctx.fillStyle = '#b4532a'
       ctx.font = 'bold 19px "Be Vietnam Pro", system-ui, sans-serif'
       ctx.fillText(
         `${rank.badge} ${t(`game.ranks.${rank.id}`)} • ${discoveredIds.length}/${ROOM_LANDMARKS.length} • 💎 ${collectedIds.length}/${HIDDEN_COLLECTIBLES.length} • ✦ ${collectedShards.length}/${STORY_CHAPTERS.length}`,
@@ -228,160 +231,157 @@ export default function PhotoMode() {
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 overflow-y-auto"
-        style={{ fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, sans-serif" }}
+        className={`photo-backdrop ${isDark ? 'dark' : ''}`}
+        onClick={() => {
+          playClick()
+          closePhotoMode()
+        }}
       >
         <motion.div
-          initial={{ scale: 0.94, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.94, opacity: 0 }}
-          className="relative max-w-md w-full flex flex-col items-center my-auto"
+          initial={{ scale: 0.94, opacity: 0, y: 14 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
+          exit={{ scale: 0.94, opacity: 0, y: 14 }}
+          className={`photo-modal-card ${isDark ? 'dark' : ''}`}
+          onClick={(e) => e.stopPropagation()}
         >
-          <button
-            type="button"
-            onClick={() => {
-              playClick()
-              closePhotoMode()
-            }}
-            className="absolute -top-11 right-0 p-2 text-white/85 hover:text-white bg-slate-800 rounded-full transition"
-            aria-label="Close"
-          >
-            <X size={19} />
-          </button>
-
-          {/* Polaroid Preview Card */}
-          <div className="w-full bg-slate-50 p-4 pb-6 rounded-2xl shadow-2xl border-4 border-white">
-            <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-slate-900 border border-slate-200">
-              {snapshotUrl ? (
-                <img
-                  src={snapshotUrl}
-                  alt="Room Snapshot"
-                  className="w-full h-full object-cover transition-all duration-200"
-                  style={{ filter: activeFilter.css }}
-                />
-              ) : (
-                <div className="flex items-center justify-center h-full text-slate-400 text-sm">
-                  {t('game.photo.capturing')}
-                </div>
-              )}
-
-              {capturing && (
-                <div className="absolute inset-0 bg-white/75" />
-              )}
-            </div>
-
-            <div className="mt-3 px-1 flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                  Nghia&apos;s Pixel Room
-                  <Sparkles size={14} className="text-amber-500" />
-                </h3>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  {rank.badge} {t(`game.ranks.${rank.id}`)} • {discoveredIds.length}/{ROOM_LANDMARKS.length} • ✦ {collectedShards.length}/{STORY_CHAPTERS.length}
-                </p>
-              </div>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200">
-                {t(`game.photo.filters.${activeFilter.id}`)}
+          <div className="photo-header">
+            <div className="photo-header-title">
+              <span className="photo-header-icon">
+                <Camera size={16} />
               </span>
+              <span>{t('game.hud.photo_mode')}</span>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                playClick()
+                closePhotoMode()
+              }}
+              className="photo-close-btn"
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
           </div>
 
-          {/* Studio Filters Strip */}
-          <div className="w-full mt-3.5 bg-slate-900/95 border border-slate-700/70 rounded-2xl p-3 flex flex-col gap-2.5">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                {t('game.photo.filters_label')}
-              </span>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {PHOTO_FILTERS.map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      playClick()
-                      setActiveFilterId(f.id)
-                    }}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 transition ${
-                      activeFilterId === f.id
-                        ? 'bg-indigo-600 text-white shadow'
-                        : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                    }`}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full inline-block"
-                      style={{ backgroundColor: f.swatch }}
+          <div className="photo-body">
+            {/* Polaroid Preview Column */}
+            <div className="photo-polaroid-col">
+              <div className="photo-polaroid-frame">
+                <div className="photo-preview-box">
+                  {snapshotUrl ? (
+                    <img
+                      src={snapshotUrl}
+                      alt="Room Snapshot"
+                      className="photo-preview-img"
+                      style={{ filter: activeFilter.css }}
                     />
-                    <span>{t(`game.photo.filters.${f.id}`)}</span>
-                  </button>
-                ))}
+                  ) : (
+                    <div className="photo-capturing">{t('game.photo.capturing')}</div>
+                  )}
+
+                  {capturing && <div className="photo-flash" />}
+                </div>
+
+                <div className="photo-polaroid-meta">
+                  <div>
+                    <h3 className="photo-polaroid-title">
+                      <span>Nghia&apos;s Pixel Room</span>
+                      <Sparkles size={13} color="#b4532a" />
+                    </h3>
+                    <p className="photo-polaroid-stats">
+                      {rank.badge} {t(`game.ranks.${rank.id}`)} • {discoveredIds.length}/{ROOM_LANDMARKS.length} • ✦ {collectedShards.length}/{STORY_CHAPTERS.length}
+                    </p>
+                  </div>
+                  <span className="photo-filter-badge">
+                    {t(`game.photo.filters.${activeFilter.id}`)}
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* Quick Pose Selector in Explore Mode */}
-            {gameMode === 'explore' && (
-              <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-slate-800">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  {t('game.photo.poses_label')}
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {PHOTO_POSES.map((pId) => (
-                    <button
-                      key={pId}
-                      type="button"
-                      onClick={() => handleSelectPose(pId)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
-                        explorePose === pId
-                          ? 'bg-amber-500 text-slate-950'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                      }`}
-                    >
-                      {t(`game.photo.poses.${pId}`)}
-                    </button>
-                  ))}
+            {/* Filters, Poses & Actions Column */}
+            <div className="photo-controls-col">
+              <div className="photo-strip-box">
+                <div className="photo-strip-row">
+                  <span className="photo-strip-label">{t('game.photo.filters_label')}</span>
+                  <div className="photo-chip-list">
+                    {PHOTO_FILTERS.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          playClick()
+                          setActiveFilterId(f.id)
+                        }}
+                        className={`photo-chip-btn ${activeFilterId === f.id ? 'active' : ''}`}
+                      >
+                        <span className="photo-swatch" style={{ backgroundColor: f.swatch }} />
+                        <span>{t(`game.photo.filters.${f.id}`)}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
+                {gameMode === 'explore' && (
+                  <div className="photo-strip-row">
+                    <span className="photo-strip-label">{t('game.photo.poses_label')}</span>
+                    <div className="photo-chip-list">
+                      {PHOTO_POSES.map((pId) => (
+                        <button
+                          key={pId}
+                          type="button"
+                          onClick={() => handleSelectPose(pId)}
+                          className={`photo-chip-btn ${explorePose === pId ? 'active' : ''}`}
+                        >
+                          {t(`game.photo.poses.${pId}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap justify-center gap-2.5 mt-4">
-            <button
-              type="button"
-              onClick={capturePhoto}
-              disabled={capturing}
-              className="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 border border-slate-700 shadow-lg transition"
-            >
-              <RefreshCw size={15} className={capturing ? 'animate-spin' : ''} />
-              <span>{t('game.photo.retake')}</span>
-            </button>
+              <div className="photo-actions">
+                <button
+                  type="button"
+                  onClick={capturePhoto}
+                  disabled={capturing}
+                  className="photo-action-btn"
+                >
+                  <RefreshCw size={14} className={capturing ? 'animate-spin' : ''} />
+                  <span>{t('game.photo.retake')}</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={publishPhoto}
-              disabled={!snapshotUrl || capturing || publishing}
-              className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition disabled:opacity-50"
-            >
-              {publishStatus ? <Check size={15} /> : <Upload size={15} />}
-              <span>
-                {publishing
-                  ? t('game.photo.publishing')
-                  : publishStatus === 'cloud'
-                  ? t('game.photo.published_cloud')
-                  : publishStatus === 'local'
-                  ? t('game.photo.published_local')
-                  : t('game.photo.publish_wall')}
-              </span>
-            </button>
+                <button
+                  type="button"
+                  onClick={publishPhoto}
+                  disabled={!snapshotUrl || capturing || publishing}
+                  className="photo-action-btn"
+                >
+                  {publishStatus ? <Check size={14} /> : <Upload size={14} />}
+                  <span>
+                    {publishing
+                      ? t('game.photo.publishing')
+                      : publishStatus === 'cloud'
+                        ? t('game.photo.published_cloud')
+                        : publishStatus === 'local'
+                          ? t('game.photo.published_local')
+                          : t('game.photo.publish_wall')}
+                  </span>
+                </button>
 
-            <button
-              type="button"
-              onClick={downloadPhoto}
-              disabled={!snapshotUrl || capturing}
-              className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-2 shadow-lg transition"
-            >
-              <Download size={15} />
-              <span>{t('game.photo.download')}</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={downloadPhoto}
+                  disabled={!snapshotUrl || capturing}
+                  className="photo-action-btn primary"
+                >
+                  <Download size={14} />
+                  <span>{t('game.photo.download')}</span>
+                </button>
+              </div>
+            </div>
           </div>
         </motion.div>
       </div>
