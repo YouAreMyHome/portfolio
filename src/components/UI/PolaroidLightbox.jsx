@@ -239,8 +239,9 @@ function PolaroidLightbox() {
     if (!isOpen) return
 
     const onKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
       // Nếu đang focus trong input thì bỏ qua
-      if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target?.tagName)) return
 
       switch (e.key) {
         case 'ArrowLeft':

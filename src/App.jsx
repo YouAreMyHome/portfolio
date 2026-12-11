@@ -505,7 +505,7 @@ function AppContent() {
 
       if (e.key !== 'Escape') return
       const s = useStore.getState()
-      if (s.showPortfolioOS) return
+      if (s.showPortfolioOS || s.showAdmin) return
       let handled = false
 
       if (s.showCommandPalette) {
@@ -513,6 +513,9 @@ function AppContent() {
         handled = true
       } else if (s.showQuickCV) {
         s.closeQuickCV()
+        handled = true
+      } else if (s.showKanbanBoard) {
+        s.closeKanbanBoard()
         handled = true
       } else if (s.showCustomizer) {
         s.closeCustomizer()

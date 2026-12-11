@@ -84,6 +84,14 @@ function WorkstationOverlay() {
     if (!isVisible) return
 
     const handleKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const tag = document.activeElement?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) {
+        return
+      }
+      const st = useStore.getState()
+      if (st.showCommandPalette || st.showAICompanion || st.showCustomizer) return
+
       if (e.key === 'Escape') {
         e.preventDefault()
         handleExit()

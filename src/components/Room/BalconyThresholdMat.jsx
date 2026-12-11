@@ -7,7 +7,7 @@ import InteractiveObject from './InteractiveObject'
 import useStore from '../../store/useStore'
 import playerState from '../../utils/playerState'
 import { texturePool } from './pools/TexturePool'
-import { isFullscreenOverlayOpen } from '../../utils/uiLayoutState'
+import { isFullscreenOverlayOpen, isFloatingSheetOpen } from '../../utils/uiLayoutState'
 
 const MAT_POS = [3.42, 0.004, 0.55]
 const PROXIMITY_RADIUS_SQ = 1.32 // ~1.15m
@@ -79,6 +79,7 @@ function BalconyThresholdMat() {
   const activeDialogue = useStore((state) => state.activeDialogue)
   const showJournal = useStore((state) => state.showJournal)
   const fullscreenOverlayOpen = useStore(isFullscreenOverlayOpen)
+  const floatingSheetOpen = useStore(isFloatingSheetOpen)
 
   const [isPlayerNear, setIsPlayerNear] = useState(false)
   const nearRef = useRef(false)
@@ -118,15 +119,26 @@ function BalconyThresholdMat() {
     activePanel === null &&
     activeDialogue === null &&
     !showJournal &&
-    !fullscreenOverlayOpen
+    !fullscreenOverlayOpen &&
+    !floatingSheetOpen
 
   // Allow pressing E / Enter while standing on or near the Balcony Threshold Mat
   useEffect(() => {
     if (!showPrompt) return
     const handleKey = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
       if (e.code !== 'KeyE' && e.code !== 'Enter') return
-      const tag = document.activeElement?.tagName
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable) {
+      const activeEl = document.activeElement
+      const tag = activeEl?.tagName
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        tag === 'BUTTON' ||
+        tag === 'A' ||
+        activeEl?.getAttribute?.('role') === 'button' ||
+        activeEl?.isContentEditable
+      ) {
         return
       }
       e.preventDefault()

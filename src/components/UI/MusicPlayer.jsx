@@ -33,7 +33,7 @@ import './MusicPlayer.css'
  * - Interactive seek timeline with scrubbing & precision tooltip
  * - Inline horizontal volume control with percentage readout
  * - Floating Lo-Fi Pill capsule (Dynamic Island style) when minimized
- * - Keyboard shortcuts (Space: Play/Pause, M: Mute, Arrows: Seek/Track)
+ * - Keyboard shortcuts (Alt+P: Play/Pause, Alt+M: Mute, Alt+Arrows: Track / +Shift Seek)
  */
 function MusicPlayer() {
   const showMusicPlayer = useStore((state) => state.showMusicPlayer)
@@ -356,18 +356,20 @@ function MusicPlayer() {
       }
 }, [fullscreenOverlayOpen, showKanbanBoard, showMusicPlayer, isPlaying, setShowMusicPlayer])
 
-// Phím tắt bàn phím (Keyboard Shortcuts)
+// Phím tắt bàn phím không xung đột phím Space/WASD/M của Room & Arcade (Alt+P / Alt+M / Alt+Mũi tên)
 useEffect(() => {
   if (!showMusicPlayer) return
 
   const handleKeyDown = (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey) return
+
     // Không bắt phím khi đang nhập form
     const tag = document.activeElement?.tagName?.toLowerCase()
     if (tag === 'input' || tag === 'textarea' || document.activeElement?.isContentEditable) {
       return
     }
 
-    if (e.code === 'Space') {
+    if (e.code === 'KeyP') {
       e.preventDefault()
       togglePlay()
     } else if (e.code === 'KeyM') {
@@ -375,17 +377,17 @@ useEffect(() => {
       toggleMute()
     } else if (e.code === 'ArrowRight') {
       e.preventDefault()
-      if (e.shiftKey) {
-        nextTrack()
-      } else if (audioRef.current) {
+      if (e.shiftKey && audioRef.current) {
         audioRef.current.currentTime = Math.min(duration, audioRef.current.currentTime + 5)
+      } else {
+        nextTrack()
       }
     } else if (e.code === 'ArrowLeft') {
       e.preventDefault()
-      if (e.shiftKey) {
-        prevTrack()
-      } else if (audioRef.current) {
+      if (e.shiftKey && audioRef.current) {
         audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime - 5)
+      } else {
+        prevTrack()
       }
     }
   }
@@ -680,14 +682,14 @@ return (
 
         {/* Center: Main Navigation Buttons */}
         <div className="ctrl-group center">
-          <button className="ctrl-btn-nav" onClick={prevTrack} title="Previous (←)">
+          <button className="ctrl-btn-nav" onClick={prevTrack} title="Previous (Alt+←)">
             <SkipBack size={18} />
           </button>
 
           <button
             className="ctrl-btn-play-hero"
             onClick={togglePlay}
-            title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+            title={isPlaying ? 'Pause (Alt+P)' : 'Play (Alt+P)'}
             style={{
               boxShadow: isPlaying ? `0 0 24px ${themeColor}60` : '0 4px 16px rgba(0,0,0,0.4)',
               background: `linear-gradient(135deg, ${themeColor}, #f59e0b)`,
@@ -696,7 +698,7 @@ return (
             {isPlaying ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" className="ml-0.5" />}
           </button>
 
-          <button className="ctrl-btn-nav" onClick={nextTrack} title="Next (→)">
+          <button className="ctrl-btn-nav" onClick={nextTrack} title="Next (Alt+→)">
             <SkipForward size={18} />
           </button>
         </div>
@@ -708,7 +710,7 @@ return (
             <button
               className="ctrl-btn"
               onClick={toggleMute}
-              title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
+              title={isMuted ? 'Unmute (Alt+M)' : 'Mute (Alt+M)'}
             >
               {isMuted || volume === 0 ? (
                 <VolumeX size={16} className="text-red-400" />

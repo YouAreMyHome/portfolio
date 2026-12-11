@@ -306,14 +306,23 @@ function TVScreen({ isActive }) {
     if (!isActive) return
 
     const handleKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
       const key = e.key
 
-      // Prevent default for game keys
+      // On game selection hub, let Escape bubble cleanly so TVGameOverlay closes the TV panel
+      if (key === 'Escape' && currentScreen === 'select') {
+        return
+      }
+
+      // Prevent default & stop bubbling/sibling handlers for active game keys
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
         'w', 'a', 's', 'd', 'W', 'A', 'S', 'D',
         ' ', 'Escape', 'Enter', 'p', 'P'].includes(key)) {
         e.preventDefault()
         e.stopPropagation()
+        if (key === 'Escape' && typeof e.stopImmediatePropagation === 'function') {
+          e.stopImmediatePropagation()
+        }
       }
 
       // ===== GAME SELECT =====
@@ -539,10 +548,10 @@ function TVScreen({ isActive }) {
       }
     }
 
-    window.addEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown, true)
     window.addEventListener('keyup', handleKeyUp)
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
+      window.removeEventListener('keydown', handleKeyDown, true)
       window.removeEventListener('keyup', handleKeyUp)
     }
   }, [isActive, currentScreen, gameState, selectedGame, gameList, startGame, restartGame])

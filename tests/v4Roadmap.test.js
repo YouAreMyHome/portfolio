@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { shouldPause3DCanvas } from '../src/utils/uiLayoutState.js'
+import { shouldBlockPlayerKeyboard } from '../src/components/Room/PixelPerson/usePlayerController.js'
 import { parseRoomUrlParams, buildRoomShareUrl } from '../src/utils/roomUrlParams.js'
 import {
   detectMultiRoomIntents,
@@ -148,5 +149,48 @@ describe('v4.2 -> v4.6 Roadmap Features & Regressions', () => {
     assert.match(swSrc, /CACHE_NAME\s*=\s*'pixel-room-v5\.2'/)
     assert.match(swSrc, /url\.pathname\.startsWith\('\/assets\/'\)/)
     assert.match(swSrc, /if\s*\(cached\)\s*return\s*cached/)
+  })
+
+  it('prevents keyboard shortcut conflicts across MusicPlayer, TVScreen, PlayerController, Lightbox & App', () => {
+    // 1. MusicPlayer must use Alt chords rather than bare Space / bare KeyM
+    const musicSrc = fs.readFileSync(path.resolve('src/components/UI/MusicPlayer.jsx'), 'utf8')
+    assert.equal(/e\.code\s*===\s*['"]Space['"]/.test(musicSrc), false)
+    assert.match(musicSrc, /!e\.altKey\s*\|\|\s*e\.ctrlKey\s*\|\|\s*e\.metaKey/)
+    assert.match(musicSrc, /Alt\+P/)
+
+    // 2. TVScreen handles Escape in capture phase + stopImmediatePropagation inside games
+    const tvSrc = fs.readFileSync(path.resolve('src/components/Room/TVScreen.jsx'), 'utf8')
+    assert.match(tvSrc, /window\.addEventListener\(['"]keydown['"],\s*handleKeyDown,\s*true\)/)
+    assert.match(tvSrc, /e\.stopImmediatePropagation\(\)/)
+
+    // 3. Player keyboard controller blocks when pre-entry, director, polaroid, balcony, or active inputs exist
+    assert.equal(
+      shouldBlockPlayerKeyboard({
+        hasEnteredRoom: true,
+        showWelcome: false,
+        directorMode: false,
+        activeSpace: 'room',
+        polaroidImages: [],
+        activePanel: null,
+      }),
+      false
+    )
+    assert.equal(shouldBlockPlayerKeyboard({ hasEnteredRoom: false }), true)
+    assert.equal(shouldBlockPlayerKeyboard({ hasEnteredRoom: true, showWelcome: true }), true)
+    assert.equal(shouldBlockPlayerKeyboard({ hasEnteredRoom: true, directorMode: true }), true)
+    assert.equal(shouldBlockPlayerKeyboard({ hasEnteredRoom: true, activeSpace: 'balcony' }), true)
+    assert.equal(
+      shouldBlockPlayerKeyboard({ hasEnteredRoom: true, polaroidImages: ['a.png'] }),
+      true
+    )
+
+    // 4. PolaroidLightbox ignores modifier chords (Ctrl+R, Ctrl+F, etc.)
+    const lightboxSrc = fs.readFileSync(path.resolve('src/components/UI/PolaroidLightbox.jsx'), 'utf8')
+    assert.match(lightboxSrc, /e\.ctrlKey\s*\|\|\s*e\.metaKey\s*\|\|\s*e\.altKey/)
+
+    // 5. App.jsx respects showAdmin on Escape and closes showKanbanBoard
+    const appSrc = fs.readFileSync(path.resolve('src/App.jsx'), 'utf8')
+    assert.match(appSrc, /s\.showPortfolioOS\s*\|\|\s*s\.showAdmin/)
+    assert.match(appSrc, /s\.closeKanbanBoard\(\)/)
   })
 })

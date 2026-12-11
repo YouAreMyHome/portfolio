@@ -29,9 +29,14 @@ const RUN_SPEED = 3.25
 const JUMP_IMPULSE = 5.4
 const GRAVITY = 17.5
 
-function isOverlayBlockingInput() {
-  const s = useStore.getState()
+export function shouldBlockPlayerKeyboard(s, activeEl = null) {
+  if (!s) return true
   if (
+    !s.hasEnteredRoom ||
+    s.showWelcome ||
+    s.directorMode ||
+    (s.activeSpace && s.activeSpace !== 'room') ||
+    (Array.isArray(s.polaroidImages) && s.polaroidImages.length > 0) ||
     s.activePanel !== null ||
     s.showGuestbook ||
     s.showPortfolioOS ||
@@ -48,18 +53,25 @@ function isOverlayBlockingInput() {
   ) {
     return true
   }
-  if (typeof document !== 'undefined' && document.activeElement) {
-    const tag = document.activeElement.tagName
-    if (
-      tag === 'INPUT' ||
-      tag === 'TEXTAREA' ||
-      tag === 'SELECT' ||
-      document.activeElement.isContentEditable
-    ) {
+  if (activeEl) {
+    const tag = activeEl.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || activeEl.isContentEditable) {
       return true
     }
   }
   return false
+}
+
+function isOverlayBlockingInput() {
+  const activeEl = typeof document !== 'undefined' ? document.activeElement : null
+  return shouldBlockPlayerKeyboard(useStore.getState(), activeEl)
+}
+
+function isInteractiveElementFocused() {
+  if (typeof document === 'undefined' || !document.activeElement) return false
+  const el = document.activeElement
+  const tag = el.tagName
+  return tag === 'BUTTON' || tag === 'A' || el.getAttribute?.('role') === 'button'
 }
 
 function releaseExplorePose(state, groupRef) {
@@ -111,8 +123,11 @@ export function usePlayerController() {
         return
       }
 
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+
       const state = useStore.getState()
       const code = e.code
+      const interactiveFocused = isInteractiveElementFocused()
 
       if (code === 'KeyJ') {
         e.preventDefault()
@@ -137,6 +152,7 @@ export function usePlayerController() {
         return
       }
       if ((code === 'KeyE' || code === 'Enter') && state.gameMode === 'explore') {
+        if (code === 'Enter' && interactiveFocused) return
         e.preventDefault()
         handleInteractNearest()
         return
@@ -151,6 +167,7 @@ export function usePlayerController() {
       if (code === 'ShiftLeft' || code === 'ShiftRight') keysRef.current.shift = true
 
       if (code === 'Space') {
+        if (interactiveFocused) return
         e.preventDefault()
         if (!playerState.isJumping) {
           playerState.isJumping = true
