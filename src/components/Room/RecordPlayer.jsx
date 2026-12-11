@@ -3,6 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import useStore from '../../store/useStore'
+import { geometryPool } from './pools/GeometryPool'
+import { materialPool } from './pools/MaterialPool'
 
 /**
  * RecordPlayer - Hi-Fi Walnut & Brass Turntable Console (Japandi / Mid-Century Modern)
@@ -19,6 +21,12 @@ import useStore from '../../store/useStore'
 const _rpDummy = new THREE.Object3D()
 const _rpParent = new THREE.Object3D()
 const _rpColor = new THREE.Color()
+
+const cornerTrimGeo = geometryPool.getCylinder(0.012, 0.012, 0.03, 12)
+const hingePinGeo = geometryPool.getCylinder(0.006, 0.006, 0.024, 12)
+const lidSidePaneGeo = geometryPool.getBox(0.004, 0.07, 0.356)
+const vuBarGeo = geometryPool.getBox(0.0045, 0.002, 0.015)
+const rpBrassMat = materialPool.getStandard({ color: '#d4af37', metalness: 0.85, roughness: 0.25 })
 
 const VINYL_ALBUMS = [
   { color: '#c0392b', title: '#f1c40f', offset: 0 },
@@ -256,10 +264,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
           [-0.24, 0.18],
           [0.24, 0.18],
         ].map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.015, z]}>
-            <cylinderGeometry args={[0.012, 0.012, 0.03, 12]} />
-            <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
-          </mesh>
+          <mesh key={i} position={[x, 0.015, z]} geometry={cornerTrimGeo} material={rpBrassMat} />
         ))}
 
         {/* Turntable Platter - Heavy die-cast metal */}
@@ -431,8 +436,8 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
                 vuRefs.current[i] = el
               }}
               position={[vx, 0.0035, 0]}
+              geometry={vuBarGeo}
             >
-              <boxGeometry args={[0.0045, 0.002, 0.015]} />
               <meshBasicMaterial
                 color={isPlaying ? '#fbbf24' : '#64748b'}
                 toneMapped={false}
@@ -447,10 +452,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
         <group position={[0, 0.03, -0.17]}>
           {/* Dual Brass Hinges at the back */}
           {[-0.16, 0.16].map((hx, idx) => (
-            <mesh key={idx} position={[hx, 0.01, 0]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.006, 0.006, 0.024, 12]} />
-              <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
-            </mesh>
+            <mesh key={idx} position={[hx, 0.01, 0]} rotation={[0, 0, Math.PI / 2]} geometry={hingePinGeo} material={rpBrassMat} />
           ))}
 
           {/* Pivoting lid assembly */}
@@ -464,13 +466,9 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
               <boxGeometry args={[0.49, 0.07, 0.004]} />
             </mesh>
             {/* Left vertical pane */}
-            <mesh position={[-0.243, 0.035, 0.18]} material={acrylicLidMat}>
-              <boxGeometry args={[0.004, 0.07, 0.356]} />
-            </mesh>
+            <mesh position={[-0.243, 0.035, 0.18]} geometry={lidSidePaneGeo} material={acrylicLidMat} />
             {/* Right vertical pane */}
-            <mesh position={[0.243, 0.035, 0.18]} material={acrylicLidMat}>
-              <boxGeometry args={[0.004, 0.07, 0.356]} />
-            </mesh>
+            <mesh position={[0.243, 0.035, 0.18]} geometry={lidSidePaneGeo} material={acrylicLidMat} />
           </group>
         </group>
       </group>

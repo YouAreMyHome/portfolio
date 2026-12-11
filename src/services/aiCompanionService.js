@@ -101,6 +101,103 @@ export function detectRoomIntent(rawMessage) {
   return null
 }
 
+export function detectMultiRoomIntents(rawMessage) {
+  const q = String(rawMessage || '').toLowerCase().trim()
+  if (!q || !ACTION_VERB_RE.test(q)) return []
+
+  const effects = []
+  const seen = new Set()
+  const addEffect = (eff) => {
+    const key = `${eff.type}:${eff.target || ''}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      effects.push(eff)
+    }
+  }
+
+  if (/(ban đêm|ban dem|chế độ đêm|che do dem|buổi tối|buoi toi|night mode|\bnight\b)/.test(q)) {
+    addEffect({ type: 'lighting', target: 'night' })
+  } else if (/(hoàng hôn|hoang hon|\bsunset\b)/.test(q)) {
+    addEffect({ type: 'lighting', target: 'sunset' })
+  } else if (/(trời mưa|troi mua|\brainy\b)/.test(q)) {
+    addEffect({ type: 'lighting', target: 'rainy' })
+  } else if (/(trời sáng|troi sang|ban ngày|ban ngay|\bmorning\b|day mode)/.test(q)) {
+    addEffect({ type: 'lighting', target: 'morning' })
+  }
+
+  if (/(ban công|ban cong|balcony)/.test(q)) {
+    addEffect({ type: 'balcony' })
+  }
+  if (/(nghe nhạc|nghe nhac|mở nhạc|mo nhac|bật nhạc|bat nhac|lo-?fi|đĩa than|dia than|vinyl|turntable|music)/.test(q)) {
+    addEffect({ type: 'music' })
+  }
+  if (/(tour 3d|tour 60s|60s tour|guided tour|express tour)/.test(q)) {
+    addEffect({ type: 'tour_express' })
+  }
+
+  const single = detectRoomIntent(rawMessage)
+  if (single?.category === 'walk' && single.target) {
+    addEffect({ type: 'walk', target: single.target })
+  } else if (effects.length === 0 && single?.autoExecute) {
+    if (single.category === 'lighting' && single.target) {
+      addEffect({ type: 'lighting', target: single.target })
+    } else if (['balcony', 'music', 'tour_express'].includes(single.category)) {
+      addEffect({ type: single.category })
+    }
+  }
+
+  return effects
+}
+
+export const AI_FEEDBACK_STORAGE_KEY = 'nghia_ai_feedback_v1'
+
+export function recordAIFeedback({ messageId, prompt = '', replyPreview = '', rating, mode = 'local' }) {
+  if (!messageId || (rating !== 'up' && rating !== 'down')) return null
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(AI_FEEDBACK_STORAGE_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    const safeList = Array.isArray(list) ? list : []
+    const entry = {
+      messageId: String(messageId),
+      prompt: String(prompt).slice(0, 140),
+      replyPreview: String(replyPreview).slice(0, 140),
+      rating,
+      mode: String(mode || 'local'),
+      createdAt: Date.now(),
+    }
+    const next = [entry, ...safeList.filter((item) => item?.messageId !== entry.messageId)].slice(0, 50)
+    localStorage.setItem(AI_FEEDBACK_STORAGE_KEY, JSON.stringify(next))
+    return entry
+  } catch {
+    return null
+  }
+}
+
+export function getAIFeedbackSummary() {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return { total: 0, upCount: 0, downCount: 0, helpfulRate: 0, recent: [] }
+    }
+    const raw = localStorage.getItem(AI_FEEDBACK_STORAGE_KEY)
+    const list = raw ? JSON.parse(raw) : []
+    const safeList = Array.isArray(list) ? list : []
+    const upCount = safeList.filter((item) => item?.rating === 'up').length
+    const downCount = safeList.filter((item) => item?.rating === 'down').length
+    const total = upCount + downCount
+    const helpfulRate = total > 0 ? Math.round((upCount / total) * 100) : 0
+    return {
+      total,
+      upCount,
+      downCount,
+      helpfulRate,
+      recent: safeList.slice(0, 8),
+    }
+  } catch {
+    return { total: 0, upCount: 0, downCount: 0, helpfulRate: 0, recent: [] }
+  }
+}
+
 function findMatchingProject(q) {
   if (/(shn|gear|gaming|e-?commerce|stripe)/.test(q)) return projects[0]
   if (/(hotel|khách sạn|khach san|đặt phòng|dat phong|booking|cloudinary)/.test(q)) return projects[1]
@@ -561,10 +658,12 @@ export async function askPortfolioCompanion({
   isQuickChip = false,
   forceRefresh = false,
   skipLocalFastPath = false,
+  onDelta,
   endpointOverride,
   fetchImpl,
 }) {
   const cleanHistory = sanitizeHistory(history)
+  const compoundEffects = detectMultiRoomIntents(message)
   const endpoint =
     endpointOverride !== undefined
       ? endpointOverride
@@ -575,8 +674,12 @@ export async function askPortfolioCompanion({
   // Hybrid Fast-Path: handle deterministic room commands, chips, and concise FAQs locally (0 token)
   const bypassLocal = Boolean(skipLocalFastPath && endpoint && fetcher)
   if (!endpoint || !fetcher || (!bypassLocal && shouldHandleLocally(message, cleanHistory, { isQuickChip }))) {
+    const localRes = buildLocalReply(message, lang, storeSnapshot, cleanHistory)
+    const effects = compoundEffects.length > 0 ? compoundEffects : localRes.effect ? [localRes.effect] : []
     return {
-      ...buildLocalReply(message, lang, storeSnapshot, cleanHistory),
+      ...localRes,
+      effect: effects[0] || localRes.effect || null,
+      effects,
       routedBy: endpoint ? 'hybrid-local' : 'local-only',
     }
   }
@@ -590,6 +693,7 @@ export async function askPortfolioCompanion({
       headers.apikey = anonKey
       headers.Authorization = `Bearer ${anonKey}`
     }
+    const wantsStream = typeof onDelta === 'function'
     const payload = {
       message,
       lang,
@@ -604,6 +708,9 @@ export async function askPortfolioCompanion({
     if (forceRefresh) {
       payload.forceRefresh = true
     }
+    if (wantsStream) {
+      payload.stream = true
+    }
 
     const res = await fetcher(endpoint, {
       method: 'POST',
@@ -613,16 +720,96 @@ export async function askPortfolioCompanion({
     })
     clearTimeout(timer)
     if (res.ok) {
+      const contentType = res.headers?.get?.('content-type') || ''
+      if (wantsStream && contentType.includes('text/event-stream') && res.body?.getReader) {
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let sseBuffer = ''
+        let currentEvent = 'message'
+        let fullReply = ''
+        let meta = {}
+
+        while (true) {
+          const { value, done } = await reader.read()
+          if (done) break
+          sseBuffer += decoder.decode(value, { stream: true })
+          const lines = sseBuffer.split(/\r?\n/)
+          sseBuffer = lines.pop() || ''
+
+          for (const rawLine of lines) {
+            const line = rawLine.trimEnd()
+            if (!line) {
+              currentEvent = 'message'
+              continue
+            }
+            if (line.startsWith('event:')) {
+              currentEvent = line.slice(6).trim()
+              continue
+            }
+            if (line.startsWith('data:')) {
+              const rawJson = line.slice(5).trim()
+              if (!rawJson) continue
+              try {
+                const parsed = JSON.parse(rawJson)
+                if (currentEvent === 'meta') {
+                  meta = parsed || {}
+                } else if (currentEvent === 'delta' && typeof parsed?.text === 'string') {
+                  fullReply += parsed.text
+                  onDelta(fullReply, meta)
+                }
+              } catch {
+                // Ignore partial SSE payload
+              }
+            }
+          }
+        }
+
+        if (fullReply.trim()) {
+          const effects =
+            Array.isArray(meta.effects) && meta.effects.length > 0
+              ? meta.effects
+              : compoundEffects.length > 0
+                ? compoundEffects
+                : meta.effect
+                  ? [meta.effect]
+                  : []
+          return {
+            reply: fullReply.trim(),
+            mode: meta.mode || 'edge',
+            model: meta.model,
+            memoryLoaded: Boolean(meta.memoryLoaded),
+            actions: Array.isArray(meta.actions) ? meta.actions : [],
+            followUps: Array.isArray(meta.followUps) ? meta.followUps : [],
+            effect: meta.effect || effects[0] || null,
+            effects,
+            routedBy: 'edge',
+          }
+        }
+      }
+
       const data = await res.json()
       if (data?.reply) {
+        const replyText = String(data.reply)
+        if (wantsStream) {
+          onDelta(replyText, data)
+        }
+        const effects =
+          Array.isArray(data.effects) && data.effects.length > 0
+            ? data.effects
+            : compoundEffects.length > 0
+              ? compoundEffects
+              : data.effect
+                ? [data.effect]
+                : []
         return {
-          reply: String(data.reply),
+          reply: replyText,
           mode: data.mode || 'edge',
           model: data.model,
           memoryLoaded: Boolean(data.memoryLoaded),
           actions: Array.isArray(data.actions) ? data.actions : [],
           followUps: Array.isArray(data.followUps) ? data.followUps : [],
-          effect: data.effect || null,
+          effect: data.effect || effects[0] || null,
+          effects,
           routedBy: 'edge',
         }
       }
@@ -636,8 +823,12 @@ export async function askPortfolioCompanion({
     }
   }
 
+  const fallback = buildLocalReply(message, lang, storeSnapshot, cleanHistory)
+  const fallbackEffects = compoundEffects.length > 0 ? compoundEffects : fallback.effect ? [fallback.effect] : []
   return {
-    ...buildLocalReply(message, lang, storeSnapshot, cleanHistory),
+    ...fallback,
+    effect: fallbackEffects[0] || fallback.effect || null,
+    effects: fallbackEffects,
     routedBy: 'edge-fallback',
   }
 }

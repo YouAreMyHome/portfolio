@@ -91,7 +91,10 @@
     "contact_or": "or reach me via",
     "playground_desc": "Fun experiments and mini-games",
     "code": "Code",
-    "demo": "Demo"
+    "demo": "Demo",
+    "case_study_problem": "Problem",
+    "case_study_arch": "Architecture",
+    "case_study_impact": "Outcome"
   },
   "music": {
     "open": "Open Music Player",
@@ -663,7 +666,9 @@
       "slot_empty": "Empty",
       "slot_save": "Save",
       "slot_apply": "Apply",
-      "slot_clear": "Clear"
+      "slot_clear": "Clear",
+      "copy_mood_link": "Copy Room Mood Link",
+      "mood_copied": "Mood Link Copied!"
     },
     "tactile": {
       "keepsake_whisper": "Found a Golden Retro Cassette tucked in the top drawer (+30 XP)!",
@@ -798,7 +803,9 @@
       "action_walk_books": "Walk to Bookshelf",
       "action_walk_recordplayer": "Walk to Turntable",
       "action_walk_bed": "Walk to Bed",
-      "action_walk_guestbook": "Walk to Guestbook"
+      "action_walk_guestbook": "Walk to Guestbook",
+      "feedback_helpful": "Helpful",
+      "feedback_unhelpful": "Not helpful"
     },
     "quickcv": {
       "title": "Quick-CV 2D View",

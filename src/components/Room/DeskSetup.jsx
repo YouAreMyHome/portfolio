@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useMemo, memo } from 'react'
+import { useRef, useEffect, useLayoutEffect, useState, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
@@ -6,12 +6,47 @@ import { COLORS } from './colors'
 import useStore from '../../store/useStore'
 import { projects as defaultProjects } from '../../data/portfolio'
 import { texturePool } from './pools/TexturePool'
+import { geometryPool } from './pools/GeometryPool'
+import { materialPool } from './pools/MaterialPool'
 import { useMonitorTexture } from './desk/monitorCanvas'
 import {
   getGitHubActivity,
   buildFallbackGitHubActivity,
   getDevPresence,
 } from '../../services/githubService'
+
+// Flyweight Geometries & Materials cho Monitor & Phụ kiện Bàn làm việc
+const monitorScreenGeo = geometryPool.getPlane(0.67, 0.39)
+const monitorLedGeo = geometryPool.getCircle(0.0035, 16)
+const monitorStandArmGeo = geometryPool.getBox(0.05, 0.12, 0.03)
+const monitorStandBaseGeo = geometryPool.getBox(0.18, 0.008, 0.12)
+const monitorStandMat = materialPool.getStandard({ color: '#0a0a0a', roughness: 0.3, metalness: 0.7 })
+const monitorGlassMat = new THREE.MeshStandardMaterial({
+  transparent: true,
+  opacity: 0.06,
+  roughness: 0.1,
+  metalness: 0.1,
+  color: '#ffffff',
+  depthWrite: false,
+})
+
+const pcVentGeo = geometryPool.getBox(0.18, 0.003, 0.014)
+const pcVentMat = materialPool.getStandard({ color: '#1a1a22', roughness: 0.5 })
+const pcFootGeo = geometryPool.getCylinder(0.011, 0.013, 0.013, 8)
+const pcFootMat = materialPool.getStandard({ color: '#0a0a0e', roughness: 0.6 })
+const vesaArmGeo = geometryPool.getCylinder(0.008, 0.008, 0.48, 8)
+const vesaDropGeo = geometryPool.getCylinder(0.006, 0.006, 0.14, 8)
+const vesaArmMat = materialPool.getStandard({ color: '#1e293b', metalness: 0.8, roughness: 0.2 })
+
+const spkTweeterGeo = geometryPool.getCircle(0.014, 16)
+const spkDomeGeo = geometryPool.getCircle(0.006, 12)
+const spkRingGeo = new THREE.RingGeometry(0.022, 0.034, 22)
+const spkWooferGeo = geometryPool.getCircle(0.022, 22)
+const spkBadgeGeo = geometryPool.getBox(0.038, 0.007, 0.001)
+const spkFaceMat = materialPool.getStandard({ color: '#1a1a1e', roughness: 0.5 })
+const spkDomeMat = materialPool.getStandard({ color: '#0d0d10', roughness: 0.5 })
+const spkWooferMat = materialPool.getStandard({ color: '#1e1e24', roughness: 0.5 })
+const spkBadgeMat = materialPool.getStandard({ color: '#fbbf24', roughness: 0.4 })
 
 /**
  * Monitor Component - Micro-bezel 3D Display with High-DPI screen
@@ -37,14 +72,12 @@ const Monitor = ({
       </RoundedBox>
 
       {/* Screen panel with High-DPI texture */}
-      <mesh position={[0, 0, 0.011]}>
-        <planeGeometry args={[0.67, 0.39]} />
+      <mesh position={[0, 0, 0.011]} geometry={monitorScreenGeo}>
         <meshBasicMaterial map={screenTexture} toneMapped={false} />
       </mesh>
 
       {/* Screen emissive bloom layer */}
-      <mesh position={[0, 0, 0.012]}>
-        <planeGeometry args={[0.67, 0.39]} />
+      <mesh position={[0, 0, 0.012]} geometry={monitorScreenGeo}>
         <meshStandardMaterial
           transparent
           opacity={0.12}
@@ -56,35 +89,24 @@ const Monitor = ({
       </mesh>
 
       {/* Glass reflection layer */}
-      <mesh position={[0, 0, 0.013]}>
-        <planeGeometry args={[0.67, 0.39]} />
-        <meshStandardMaterial
-          transparent
-          opacity={0.06}
-          roughness={0.1}
-          metalness={0.1}
-          color="#ffffff"
-          depthWrite={false}
-        />
-      </mesh>
+      <mesh position={[0, 0, 0.013]} geometry={monitorScreenGeo} material={monitorGlassMat} />
 
       {/* Power LED Indicator */}
-      <mesh position={[0.31, -0.19, 0.012]}>
-        <circleGeometry args={[0.0035, 16]} />
+      <mesh position={[0.31, -0.19, 0.012]} geometry={monitorLedGeo}>
         <meshBasicMaterial color={type === 'profile' ? '#38bdf8' : '#4ade80'} toneMapped={false} />
       </mesh>
 
       {/* Monitor stand — ẩn khi arm-mounted */}
       {!noStand && (
         <group position={[0, -0.27, -0.02]}>
-          <mesh castShadow>
-            <boxGeometry args={[0.05, 0.12, 0.03]} />
-            <meshStandardMaterial color="#0a0a0a" roughness={0.3} metalness={0.7} />
-          </mesh>
-          <mesh position={[0, -0.07, 0.04]} rotation={[-0.1, 0, 0]} castShadow>
-            <boxGeometry args={[0.18, 0.008, 0.12]} />
-            <meshStandardMaterial color="#0a0a0a" roughness={0.3} metalness={0.7} />
-          </mesh>
+          <mesh castShadow geometry={monitorStandArmGeo} material={monitorStandMat} />
+          <mesh
+            position={[0, -0.07, 0.04]}
+            rotation={[-0.1, 0, 0]}
+            castShadow
+            geometry={monitorStandBaseGeo}
+            material={monitorStandMat}
+          />
         </group>
       )}
     </group>
@@ -92,13 +114,52 @@ const Monitor = ({
 }
 
 
-// ── Flyweight Assets cho Keyboard (Tránh tạo 52 geometries & materials lặp lại) ──
-const sharedKeyGeo = new THREE.BoxGeometry(0.024, 0.012, 0.022)
-const sharedSpacebarGeo = new THREE.BoxGeometry(0.16, 0.012, 0.022)
-const keyMatRow0 = new THREE.MeshStandardMaterial({ color: '#374151', roughness: 0.6 })
-const keyMatEven = new THREE.MeshStandardMaterial({ color: '#1e2a3a', roughness: 0.6 })
-const keyMatOdd = new THREE.MeshStandardMaterial({ color: '#263244', roughness: 0.6 })
-const spacebarMat = new THREE.MeshStandardMaterial({ color: '#1e2a3a', roughness: 0.6 })
+// ── Instanced & Flyweight Assets cho Keyboard (Gộp 52 keycaps -> 1 Draw Call) ──
+const KEYBOARD_ROWS = [
+  { z: -0.055, count: 13, color: '#374151' },
+  { z: -0.022, count: 14, color: '#1e2a3a' },
+  { z: 0.011, count: 13, color: '#263244' },
+  { z: 0.044, count: 12, color: '#1e2a3a' },
+]
+const KEYBOARD_KEY_COUNT = 52
+const sharedKeyGeo = geometryPool.getBox(0.024, 0.012, 0.022)
+const sharedSpacebarGeo = geometryPool.getBox(0.16, 0.012, 0.022)
+const keyInstancedMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 })
+const spacebarMat = materialPool.getStandard({ color: '#1e2a3a', roughness: 0.6 })
+const _kbDummy = new THREE.Object3D()
+const _kbColor = new THREE.Color()
+
+function KeyboardKeysInstanced() {
+  const meshRef = useRef()
+
+  useLayoutEffect(() => {
+    const mesh = meshRef.current
+    if (!mesh) return
+    let idx = 0
+    for (const row of KEYBOARD_ROWS) {
+      _kbColor.set(row.color)
+      for (let ki = 0; ki < row.count; ki += 1) {
+        _kbDummy.position.set(-0.188 + ki * 0.03, 0.02, row.z)
+        _kbDummy.rotation.set(0, 0, 0)
+        _kbDummy.scale.set(1, 1, 1)
+        _kbDummy.updateMatrix()
+        mesh.setMatrixAt(idx, _kbDummy.matrix)
+        mesh.setColorAt(idx, _kbColor)
+        idx += 1
+      }
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+  }, [])
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[sharedKeyGeo, keyInstancedMat, KEYBOARD_KEY_COUNT]}
+      frustumCulled={false}
+    />
+  )
+}
 
 // ── Flyweight Assets cho Chân bàn Hairpin ──
 const hairpinLegGeo = new THREE.CylinderGeometry(0.009, 0.007, 0.74, 8)
@@ -300,10 +361,7 @@ function DeskSetup({ onProjectClick }) {
   return (
     <group position={[-2.8, 0, -2.5]} rotation={[0, Math.PI / 4, 0]}>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          PC TOWER — sÃ n nhÃ  bÃªn pháº£i bÃ n
-          Chiá»u cao 0.54, Ä‘áº·t ngay cáº¡nh chÃ¢n bÃ n pháº£i
-          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* PC TOWER — Đặt trên sàn bên phải bàn (Cao 0.54m) */}
       <group position={[1.08, 0, 0.08]}>
         {/* Thân case ATX */}
         <RoundedBox args={[0.23, 0.52, 0.48]} radius={0.014} smoothness={2} castShadow position={[0, 0.26, 0]}>
@@ -330,10 +388,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* Ventilation slots top */}
         {[-0.14, -0.05, 0.04, 0.13].map((z, i) => (
-          <mesh key={i} position={[0, 0.525, z]}>
-            <boxGeometry args={[0.18, 0.003, 0.014]} />
-            <meshStandardMaterial color="#1a1a22" />
-          </mesh>
+          <mesh key={i} position={[0, 0.525, z]} geometry={pcVentGeo} material={pcVentMat} />
         ))}
 
         {/* Power button + LED ring */}
@@ -357,10 +412,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* Rubber feet */}
         {[[-0.09, -0.13], [0.09, -0.13], [-0.09, 0.13], [0.09, 0.13]].map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.007, z]}>
-            <cylinderGeometry args={[0.011, 0.013, 0.013, 8]} />
-            <meshStandardMaterial color="#0a0a0e" />
-          </mesh>
+          <mesh key={i} position={[x, 0.007, z]} geometry={pcFootGeo} material={pcFootMat} />
         ))}
 
         {/* Golden Architect Core Emblem (Act II Reward) */}
@@ -385,10 +437,7 @@ function DeskSetup({ onProjectClick }) {
         )}
       </group>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          Máº¶T BÃ€N + Äá»’ Váº¬T
-          Má»i thá»© bÃªn trong tá»± nÃ¢ng theo DESK_H
-          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* MẶT BÀN + ĐỒ VẬT — Tự nâng theo DESK_H */}
       <group position={[0, DESK_H, 0]}>
 
         {/* Mặt bàn dark walnut */}
@@ -444,7 +493,7 @@ function DeskSetup({ onProjectClick }) {
           <boxGeometry args={[1.55, 0.005, 0.66]} />
           <meshStandardMaterial color="#141418" roughness={0.95} />
         </mesh>
-        {/* Logo nhá» gÃ³c mat */}
+        {/* Logo nhỏ góc mat */}
         <mesh position={[0.66, 0.0295, 0.42]}>
           <planeGeometry args={[0.05, 0.011]} />
           <meshBasicMaterial color="#6366f1" transparent opacity={0.6} />
@@ -452,7 +501,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── MONITOR ARM (VESA dual) ──────────────── */}
         <group position={[0.06, 0.027, -0.43]}>
-          {/* Clamp bÃ n */}
+          {/* Clamp bàn */}
           <mesh position={[0, 0.02, 0]}>
             <boxGeometry args={[0.052, 0.04, 0.052]} />
             <meshStandardMaterial color="#0f172a" metalness={0.75} roughness={0.3} />
@@ -469,26 +518,14 @@ function DeskSetup({ onProjectClick }) {
           </mesh>
           {/* Cánh tay trái */}
           <group position={[-0.24, 0.59, 0]}>
-            <mesh rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.008, 0.008, 0.48, 8]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
-            </mesh>
+            <mesh rotation={[0, 0, Math.PI / 2]} geometry={vesaArmGeo} material={vesaArmMat} />
             {/* Drop-down VESA trái */}
-            <mesh position={[-0.16, -0.07, 0.06]}>
-              <cylinderGeometry args={[0.006, 0.006, 0.14, 8]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
-            </mesh>
+            <mesh position={[-0.16, -0.07, 0.06]} geometry={vesaDropGeo} material={vesaArmMat} />
           </group>
           {/* Cánh tay phải */}
           <group position={[0.24, 0.59, 0]}>
-            <mesh rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry args={[0.008, 0.008, 0.48, 8]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
-            </mesh>
-            <mesh position={[0.16, -0.07, 0.06]}>
-              <cylinderGeometry args={[0.006, 0.006, 0.14, 8]} />
-              <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
-            </mesh>
+            <mesh rotation={[0, 0, Math.PI / 2]} geometry={vesaArmGeo} material={vesaArmMat} />
+            <mesh position={[0.16, -0.07, 0.06]} geometry={vesaDropGeo} material={vesaArmMat} />
           </group>
         </group>
 
@@ -513,27 +550,12 @@ function DeskSetup({ onProjectClick }) {
           onClick={() => useStore.getState().setShowPortfolioOS(true)}
         />
 
-        {/* ── KEYBOARD (mechanical, per-key RGB) ── */}
+        {/* ── KEYBOARD (mechanical, 52 keys consolidated into 1 InstancedMesh) ── */}
         <group position={[0, 0.036, 0.25]}>
           <RoundedBox args={[0.46, 0.022, 0.165]} radius={0.012} smoothness={2}>
             <meshStandardMaterial color="#0f172a" metalness={0.1} roughness={0.72} />
           </RoundedBox>
-          {[
-            { z: -0.055, count: 13 },
-            { z: -0.022, count: 14 },
-            { z: 0.011, count: 13 },
-            { z: 0.044, count: 12 },
-          ].flatMap(({ z, count }, ri) => {
-            const mat = ri === 0 ? keyMatRow0 : ri % 2 === 0 ? keyMatEven : keyMatOdd
-            return Array.from({ length: count }, (_, ki) => (
-              <mesh
-                key={`r${ri}k${ki}`}
-                position={[-0.188 + ki * 0.03, 0.02, z]}
-                geometry={sharedKeyGeo}
-                material={mat}
-              />
-            ))
-          })}
+          <KeyboardKeysInstanced />
           {/* Spacebar */}
           <mesh position={[0, 0.02, 0.064]} geometry={sharedSpacebarGeo} material={spacebarMat} />
         </group>
@@ -565,34 +587,19 @@ function DeskSetup({ onProjectClick }) {
           </mesh>
         </group>
 
-        {/* ── LOA TRÃI (Studio monitor, hÆ°á»›ng ra phÃ­a trÆ°á»›c) ── */}
+        {/* ── LOA TRÁI (Studio monitor, hướng ra phía trước) ── */}
         <group position={[-0.88, 0.125, -0.18]}>
           <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} smoothness={2} castShadow>
             <meshStandardMaterial color="#0a0a0c" roughness={0.62} metalness={0.1} />
           </RoundedBox>
           {/* Front face tweeter */}
-          <mesh position={[0, 0.064, 0.061]}>
-            <circleGeometry args={[0.014, 16]} />
-            <meshStandardMaterial color="#1a1a1e" />
-          </mesh>
-          <mesh position={[0, 0.064, 0.062]}>
-            <circleGeometry args={[0.006, 12]} />
-            <meshStandardMaterial color="#0d0d10" />
-          </mesh>
+          <mesh position={[0, 0.064, 0.061]} geometry={spkTweeterGeo} material={spkFaceMat} />
+          <mesh position={[0, 0.064, 0.062]} geometry={spkDomeGeo} material={spkDomeMat} />
           {/* Woofer surround */}
-          <mesh position={[0, -0.026, 0.061]}>
-            <ringGeometry args={[0.022, 0.034, 22]} />
-            <meshStandardMaterial color="#1a1a1e" />
-          </mesh>
-          <mesh ref={leftWooferRef} position={[0, -0.026, 0.062]}>
-            <circleGeometry args={[0.022, 22]} />
-            <meshStandardMaterial color="#1e1e24" />
-          </mesh>
-          {/* Badge vÃ ng */}
-          <mesh position={[0, 0.088, 0.062]}>
-            <boxGeometry args={[0.038, 0.007, 0.001]} />
-            <meshStandardMaterial color="#fbbf24" roughness={0.4} />
-          </mesh>
+          <mesh position={[0, -0.026, 0.061]} geometry={spkRingGeo} material={spkFaceMat} />
+          <mesh ref={leftWooferRef} position={[0, -0.026, 0.062]} geometry={spkWooferGeo} material={spkWooferMat} />
+          {/* Badge vàng */}
+          <mesh position={[0, 0.088, 0.062]} geometry={spkBadgeGeo} material={spkBadgeMat} />
           {/* Power LED */}
           <mesh position={[0.027, 0.088, 0.062]}>
             <circleGeometry args={[0.003, 8]} />
@@ -605,32 +612,17 @@ function DeskSetup({ onProjectClick }) {
           <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} smoothness={2} castShadow>
             <meshStandardMaterial color="#0a0a0c" roughness={0.62} metalness={0.1} />
           </RoundedBox>
-          <mesh position={[0, 0.064, 0.061]}>
-            <circleGeometry args={[0.014, 16]} />
-            <meshStandardMaterial color="#1a1a1e" />
-          </mesh>
-          <mesh position={[0, 0.064, 0.062]}>
-            <circleGeometry args={[0.006, 12]} />
-            <meshStandardMaterial color="#0d0d10" />
-          </mesh>
-          <mesh position={[0, -0.026, 0.061]}>
-            <ringGeometry args={[0.022, 0.034, 22]} />
-            <meshStandardMaterial color="#1a1a1e" />
-          </mesh>
-          <mesh ref={rightWooferRef} position={[0, -0.026, 0.062]}>
-            <circleGeometry args={[0.022, 22]} />
-            <meshStandardMaterial color="#1e1e24" />
-          </mesh>
+          <mesh position={[0, 0.064, 0.061]} geometry={spkTweeterGeo} material={spkFaceMat} />
+          <mesh position={[0, 0.064, 0.062]} geometry={spkDomeGeo} material={spkDomeMat} />
+          <mesh position={[0, -0.026, 0.061]} geometry={spkRingGeo} material={spkFaceMat} />
+          <mesh ref={rightWooferRef} position={[0, -0.026, 0.062]} geometry={spkWooferGeo} material={spkWooferMat} />
           <SpeakerWooferPulse isPlaying={isRecordPlaying} leftRef={leftWooferRef} rightRef={rightWooferRef} />
-          <mesh position={[0, 0.088, 0.062]}>
-            <boxGeometry args={[0.038, 0.007, 0.001]} />
-            <meshStandardMaterial color="#fbbf24" roughness={0.4} />
-          </mesh>
+          <mesh position={[0, 0.088, 0.062]} geometry={spkBadgeGeo} material={spkBadgeMat} />
         </group>
 
-        {/* ── ÄÃˆN BÃ€N LED BAR ── */}
+        {/* ── ĐÈN BÀN LED BAR ── */}
         <group position={[-0.08, 0.025, -0.40]}>
-          {/* Äáº¿ trÃ²n */}
+          {/* Đế tròn */}
           <mesh position={[0, 0.012, 0]}>
             <cylinderGeometry args={[0.036, 0.043, 0.022, 14]} />
             <meshStandardMaterial color="#0f172a" metalness={0.76} roughness={0.28} />
@@ -675,7 +667,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── LY CÀ PHÊ ── */}
         <group position={[0.82, 0.024, 0.34]}>
-          {/* ÄÄ©a lÃ³t */}
+          {/* Đĩa lót */}
           <mesh position={[0, 0.007, 0]}>
             <cylinderGeometry args={[0.038, 0.042, 0.012, 18]} />
             <meshStandardMaterial color="#f1f5f9" roughness={0.22} />
@@ -685,7 +677,7 @@ function DeskSetup({ onProjectClick }) {
             <cylinderGeometry args={[0.019, 0.016, 0.062, 16]} />
             <meshStandardMaterial color="#f1f5f9" roughness={0.22} />
           </mesh>
-          {/* CÃ  phÃª */}
+          {/* Cà phê */}
           <mesh position={[0, 0.083, 0]}>
             <cylinderGeometry args={[0.017, 0.017, 0.003, 14]} />
             <meshStandardMaterial color="#1a0800" roughness={0.78} />
@@ -726,9 +718,7 @@ function DeskSetup({ onProjectClick }) {
 
       </group>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-          CHÃ‚N BÃ€N — Hairpin legs (2 thanh má»—i chÃ¢n)
-          â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* CHÂN BÀN — Hairpin legs (2 thanh mỗi chân) */}
       {[[-1.02, -0.42], [-1.02, 0.42], [1.02, -0.42], [1.02, 0.42]].map(([x, z], i) => (
         <group key={i} position={[x, 0, z]}>
           <mesh position={[0, LEG_H / 2, 0.026]} rotation={[0.05, 0, 0]} castShadow geometry={hairpinLegGeo} material={hairpinMat} />

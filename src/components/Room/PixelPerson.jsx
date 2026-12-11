@@ -1,11 +1,18 @@
-import { useRef, useState, useCallback, useEffect, memo } from 'react'
+import { useRef, useState, useCallback, useEffect, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useSounds } from '../../utils/useSounds'
 import useStore from '../../store/useStore'
 import playerState from '../../utils/playerState'
 import { usePlayerController } from './PixelPerson/usePlayerController'
-import { texturePool } from './pools/TexturePool'
+import {
+  _blobShadowGeo,
+  _blobShadowMat,
+  ensureBlobShadowTexture,
+  _qSitBed,
+  _qSleep,
+  _qTemp,
+} from './PixelPerson/characterConstants'
 import {
   FLANNEL_PALETTES,
   SCENARIOS,
@@ -30,21 +37,9 @@ import {
   FloatingGreeting,
 } from './PixelPerson/AvatarProps'
 
-const _blobShadowGeo = new THREE.PlaneGeometry(0.44, 0.44)
-const _blobShadowMat = new THREE.MeshBasicMaterial({
-  map: texturePool.getBlobShadowTexture(),
-  transparent: true,
-  opacity: 0.9,
-  depthWrite: false,
-})
-
-// ─── Pre-computed Quaternions for Seamless Bed Transitions (No Gimbal Lock) ──
-const _qSitBed = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0, 'XYZ'))
-const _qSleep = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2, 'XYZ'))
-const _qTemp = new THREE.Quaternion()
-
 // ─── Main PixelPerson Component (Systematized Locomotion & Bed State Machine) ──
 function PixelPerson({ scale = 1, ...props }) {
+  useMemo(() => ensureBlobShadowTexture(), [])
   const groupRef = useRef()
   const upperBodyRef = useRef()
   const chestRef = useRef()

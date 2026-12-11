@@ -48,6 +48,7 @@ import { LANDMARK_MAP } from '../../data/explorationData'
 import { emitGameWalkTo, emitRadarPulse, emitSound, requestOSApp } from '../../utils/eventBus'
 import { triggerRadarPulse } from '../../utils/playerState'
 import { useSoundStore } from '../../utils/useSounds'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 import './CommandPalette.css'
 
 function normalizeSearch(str) {
@@ -80,6 +81,8 @@ export default function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef(null)
   const itemRefs = useRef([])
+  const dialogRef = useRef(null)
+  useFocusTrap(dialogRef, showCommandPalette)
 
   useEffect(() => {
     if (!showCommandPalette) return
@@ -650,6 +653,7 @@ export default function CommandPalette() {
 
   return (
     <div
+      ref={dialogRef}
       className={`cmd-backdrop ${activeIsDark ? 'dark' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeCommandPalette()

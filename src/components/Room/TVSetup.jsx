@@ -1,10 +1,13 @@
-import { useRef, useMemo, memo } from 'react'
+import { useRef, useMemo, Suspense, lazy, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
-import TVScreen from './TVScreen'
 import useStore from '../../store/useStore'
 import { texturePool } from './pools/TexturePool'
+import { geometryPool } from './pools/GeometryPool'
+import { materialPool } from './pools/MaterialPool'
+
+const TVScreen = lazy(() => import('./TVScreen'))
 
 /**
  * TVSetup - Entertainment Console & Smart TV (Japandi / Modern Hi-Fi Media Bench)
@@ -17,12 +20,26 @@ import { texturePool } from './pools/TexturePool'
 // Singleton / Object Pool cho frame loop (Zero-Allocation Pattern)
 const _currentColor = new THREE.Color()
 
+// Flyweight Geometries & Materials cho TVSetup
+const tvFootCapGeo = geometryPool.getCylinder(0.018, 0.015, 0.03, 10)
+const tvFootLegGeo = geometryPool.getCylinder(0.024, 0.018, 0.09, 10)
+const tvDoorPanelGeo = geometryPool.getPlane(0.54, 0.26)
+const tvHandleGeo = geometryPool.getCylinder(0.008, 0.008, 0.06, 8)
+const ps5WingGeo = geometryPool.getBox(0.007, 0.3, 0.23)
+const tvStandbyScreenGeo = geometryPool.getPlane(1.16, 0.66)
+
+const brassMat = materialPool.getStandard({ color: '#d4af37', metalness: 0.9, roughness: 0.25 })
+const oakDarkMat = materialPool.getStandard({ color: '#8a623c', roughness: 0.7 })
+const ps5WingMat = materialPool.getStandard({ color: '#f8fafc', roughness: 0.3 })
+const tvStandbyMat = materialPool.getStandard({ color: '#050811', roughness: 0.2, metalness: 0.3 })
+
 function TVSetup(props) {
   const haloRef = useRef()
   const tvWoodMaps = useMemo(() => texturePool.getFurnitureWoodMaps(), [])
 
-  // Check if game is active - subscribe to boolean only
+  // Check if game is active / user has entered room - subscribe to booleans only
   const isGameActive = useStore((state) => state.activePanel === 'playground')
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
 
   const lightingPreset = useStore((state) => state.lightingPreset)
   const isNightMode = useStore((state) => state.isNightMode)
@@ -54,7 +71,6 @@ function TVSetup(props) {
 
   const oakWood = '#b8895b'
   const oakDark = '#8a623c'
-  const brassColor = '#d4af37'
   const titaniumBlack = '#1a1d20'
 
   return (
@@ -70,15 +86,9 @@ function TVSetup(props) {
         ].map(([x, z], i) => (
           <group key={i} position={[x, 0, z]}>
             {/* Chụp đế đồng thau chạm sàn (y: 0 đến 0.03) */}
-            <mesh position={[0, 0.015, 0]}>
-              <cylinderGeometry args={[0.018, 0.015, 0.03, 10]} />
-              <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.25} />
-            </mesh>
+            <mesh position={[0, 0.015, 0]} geometry={tvFootCapGeo} material={brassMat} />
             {/* Thân chân gỗ sồi vuốt thon (y: 0.03 đến 0.12) */}
-            <mesh position={[0, 0.075, 0]} castShadow>
-              <cylinderGeometry args={[0.024, 0.018, 0.09, 10]} />
-              <meshStandardMaterial color={oakDark} roughness={0.7} />
-            </mesh>
+            <mesh position={[0, 0.075, 0]} castShadow geometry={tvFootLegGeo} material={oakDarkMat} />
           </group>
         ))}
 
@@ -107,14 +117,8 @@ function TVSetup(props) {
         </RoundedBox>
 
         {/* Cánh cửa tủ kiểu Nan Sọc (Fluted Tambour Accents) */}
-        <mesh position={[-0.42, 0.28, 0.202]}>
-          <planeGeometry args={[0.54, 0.26]} />
-          <meshStandardMaterial color={oakDark} roughness={0.7} />
-        </mesh>
-        <mesh position={[0.42, 0.28, 0.202]}>
-          <planeGeometry args={[0.54, 0.26]} />
-          <meshStandardMaterial color={oakDark} roughness={0.7} />
-        </mesh>
+        <mesh position={[-0.42, 0.28, 0.202]} geometry={tvDoorPanelGeo} material={oakDarkMat} />
+        <mesh position={[0.42, 0.28, 0.202]} geometry={tvDoorPanelGeo} material={oakDarkMat} />
 
         {/* Hộc mở trung tâm cho Media Player */}
         <mesh position={[0, 0.28, 0.02]}>
@@ -124,10 +128,7 @@ function TVSetup(props) {
 
         {/* Tay nắm kim loại đồng thau cao cấp */}
         {[-0.38, 0.38].map((x, i) => (
-          <mesh key={i} position={[x, 0.32, 0.21]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.008, 0.008, 0.06, 8]} />
-            <meshStandardMaterial color={brassColor} metalness={0.88} roughness={0.25} />
-          </mesh>
+          <mesh key={i} position={[x, 0.32, 0.21]} rotation={[0, 0, Math.PI / 2]} geometry={tvHandleGeo} material={brassMat} />
         ))}
       </group>
 
@@ -173,14 +174,8 @@ function TVSetup(props) {
           <meshStandardMaterial color="#09090b" roughness={0.15} metalness={0.4} />
         </RoundedBox>
         {/* Cánh ốp trắng khí động học */}
-        <mesh position={[-0.022, 0, 0]} rotation={[0, 0, 0.05]}>
-          <boxGeometry args={[0.007, 0.3, 0.23]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
-        </mesh>
-        <mesh position={[0.022, 0, 0]} rotation={[0, 0, -0.05]}>
-          <boxGeometry args={[0.007, 0.3, 0.23]} />
-          <meshStandardMaterial color="#f8fafc" roughness={0.3} />
-        </mesh>
+        <mesh position={[-0.022, 0, 0]} rotation={[0, 0, 0.05]} geometry={ps5WingGeo} material={ps5WingMat} />
+        <mesh position={[0.022, 0, 0]} rotation={[0, 0, -0.05]} geometry={ps5WingGeo} material={ps5WingMat} />
         {/* Đế đỡ tròn màu đen */}
         <mesh position={[0, -0.15, 0]}>
           <cylinderGeometry args={[0.065, 0.065, 0.012, 16]} />
@@ -228,9 +223,12 @@ function TVSetup(props) {
           <meshStandardMaterial color="#94a3b8" metalness={0.9} roughness={0.2} />
         </mesh>
 
-        {/* Screen - TVScreen component */}
+        {/* Screen - Standby OLED panel + Lazy TVScreen arcade engine */}
         <group position={[0, 0, 0.02]}>
-          <TVScreen isActive={isGameActive} />
+          <mesh position={[0, 0, -0.001]} geometry={tvStandbyScreenGeo} material={tvStandbyMat} />
+          <Suspense fallback={null}>
+            {(hasEnteredRoom || isGameActive) && <TVScreen isActive={isGameActive} />}
+          </Suspense>
         </group>
       </group>
     </group>

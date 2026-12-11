@@ -29,7 +29,8 @@ import { preloadImages } from './utils/preloadImages'
 import { clearLoadingMarks, mark, measure } from './utils/loadingMetrics'
 import { eventBus, APP_EVENTS } from './utils/eventBus'
 import { setCameraInteracting, updateCameraInteractionTime } from './utils/cameraState'
-import { shouldHideBottomHints, selectIsStudioDark } from './utils/uiLayoutState'
+import { shouldHideBottomHints, shouldPause3DCanvas, selectIsStudioDark } from './utils/uiLayoutState'
+import { parseRoomUrlParams } from './utils/roomUrlParams'
 
 // Lazy load heavy 3D sub-systems (only mounted when needed)
 const BalconyDiorama = lazy(() => import('./components/Room/BalconyDiorama'))
@@ -349,7 +350,9 @@ function AppContent() {
   const graphics = getGraphicsSettings(isMobile, isTablet, graphicsMode)
   const [initialDpr] = useState(() => Math.min(graphics.pixelRatio || 1, 1.0))
 
-  // Smart idle: dừng render loop khi tab trình duyệt bị ẩn
+  const pause3DCanvas = useStore(shouldPause3DCanvas)
+
+  // Smart idle: dừng render loop khi tab bị ẩn hoặc overlay toàn màn hình che kín 3D Canvas
   const [isTabHidden, setIsTabHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
 
   useEffect(() => {
@@ -449,20 +452,46 @@ function AppContent() {
     return () => clearTimeout(timer)
   }, [hasEnteredRoom])
 
-  // Direct ?cv=1 / /admin entry + Global Ctrl+K Command Palette & prioritized Escape handler
+  // Direct ?cv=1 / /admin / ?recruiter=1 / ?preset=... URL entry + Ctrl+K & Escape handler
   useEffect(() => {
+    let recruiterTourTimer = null
     try {
-      const params = new URLSearchParams(window.location.search)
-      const cvFlag = params.get('cv') || params.get('mode')
-      if (cvFlag === '1' || cvFlag === 'cv' || cvFlag === 'true') {
-        useStore.getState().openQuickCV()
+      const { openCV, openAdmin, startRecruiterTour, moodOverrides } = parseRoomUrlParams(
+        window.location.search,
+        window.location.pathname
+      )
+      const st = useStore.getState()
+
+      if (moodOverrides.lightingPreset) {
+        st.setLightingPreset?.(moodOverrides.lightingPreset)
       }
-      const isAdminEntry =
-        window.location.pathname.startsWith('/admin') ||
-        params.get('admin') === '1' ||
-        params.get('mode') === 'admin'
-      if (isAdminEntry) {
-        useStore.getState().openAdmin()
+      if (moodOverrides.wallTheme) {
+        st.setWallTheme?.(moodOverrides.wallTheme)
+      }
+      if (moodOverrides.rugTheme) {
+        st.setRugTheme?.(moodOverrides.rugTheme)
+      }
+      if (moodOverrides.deskLedTheme) {
+        st.setDeskLedTheme?.(moodOverrides.deskLedTheme)
+      }
+      if (moodOverrides.catTheme) {
+        st.setCatTheme?.(moodOverrides.catTheme)
+      }
+      if (moodOverrides.activeSpace) {
+        st.setActiveSpace?.(moodOverrides.activeSpace, { silent: true })
+      }
+      if (openCV) {
+        st.openQuickCV()
+      }
+      if (openAdmin) {
+        st.openAdmin()
+      }
+      if (startRecruiterTour && !openCV && !openAdmin) {
+        st.enterRoom?.()
+        st.completeWelcomeExit?.()
+        recruiterTourTimer = setTimeout(() => {
+          useStore.getState().startExpressTour?.()
+        }, 900)
       }
     } catch { }
 
@@ -515,7 +544,10 @@ function AppContent() {
     }
 
     window.addEventListener('keydown', onGlobalKeyDown, true)
-    return () => window.removeEventListener('keydown', onGlobalKeyDown, true)
+    return () => {
+      if (recruiterTourTimer) clearTimeout(recruiterTourTimer)
+      window.removeEventListener('keydown', onGlobalKeyDown, true)
+    }
   }, [])
 
   const activePreset = isNightMode ? 'night' : (lightingPreset || 'morning')
@@ -530,7 +562,7 @@ function AppContent() {
       <SoundSystem />
       <WebGLErrorBoundary>
         <Canvas
-          frameloop={isTabHidden ? 'never' : 'always'}
+          frameloop={isTabHidden || pause3DCanvas ? 'never' : 'always'}
           orthographic
           camera={{
             position: [10, 10, 10],

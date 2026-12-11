@@ -63,3 +63,8 @@ export function shouldHideBottomHints(state) {
     shouldHideRoomChrome(state) || isFloatingSheetOpen(state) || state.activeDialogue
   )
 }
+
+export function shouldPause3DCanvas(state) {
+  if (!state) return false
+  return Boolean(state.showQuickCV || state.showPortfolioOS || state.showAdmin)
+}

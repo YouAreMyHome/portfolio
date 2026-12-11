@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useRef, useState } from 'react'
 import {
   X,
   Palette,
@@ -17,6 +17,8 @@ import {
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
 import { emitSound } from '../../utils/eventBus'
+import { buildRoomShareUrl } from '../../utils/roomUrlParams'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 import './CustomizerModal.css'
 
 const FLANNEL_OPTIONS = [
@@ -105,12 +107,29 @@ function CustomizerModal() {
   const clearRoomMoodSlot = useStore((state) => state.clearRoomMoodSlot)
 
   const [shareCopied, setShareCopied] = useState(false)
+  const [moodCopied, setMoodCopied] = useState(false)
+  const dialogRef = useRef(null)
+  useFocusTrap(dialogRef, showCustomizer)
 
   if (!showCustomizer) return null
 
   const activePreset = isNightMode ? 'night' : lightingPreset || 'morning'
   const isDark =
     isNightMode || activePreset === 'rainy' || activePreset === 'sunset' || activePreset === 'aurora'
+
+  const handleCopyMoodLink = async () => {
+    emitSound('click')
+    try {
+      const shareUrl = buildRoomShareUrl(
+        window.location.origin,
+        window.location.pathname,
+        useStore.getState()
+      )
+      await navigator.clipboard?.writeText(shareUrl)
+      setMoodCopied(true)
+      setTimeout(() => setMoodCopied(false), 2000)
+    } catch {}
+  }
 
   const handleShareRoom = async () => {
     emitSound('click')
@@ -134,7 +153,13 @@ function CustomizerModal() {
   }
 
   return (
-    <div className={`customizer-panel ${isDark ? 'dark' : ''}`}>
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('game.customizer.title')}
+      className={`customizer-panel ${isDark ? 'dark' : ''}`}
+    >
       <div className="customizer-header">
         <div className="customizer-title">
           <Palette size={16} />
@@ -377,7 +402,14 @@ function CustomizerModal() {
         </div>
       </div>
 
-      {/* Shareable Room Link */}
+      {/* Shareable Room Mood Link & Visitor Room Link */}
+      <button type="button" className="customizer-share-btn" onClick={handleCopyMoodLink}>
+        {moodCopied ? <Check size={14} /> : <Share2 size={14} />}
+        <span>
+          {moodCopied ? t('game.customizer.mood_copied') : t('game.customizer.copy_mood_link')}
+        </span>
+      </button>
+
       <button type="button" className="customizer-share-btn" onClick={handleShareRoom}>
         {shareCopied ? <Check size={14} /> : <Share2 size={14} />}
         <span>{shareCopied ? t('game.customizer.share_copied') : t('game.customizer.share_room')}</span>

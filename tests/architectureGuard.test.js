@@ -186,5 +186,16 @@ describe('GEMINI.md 3D performance & architecture invariants', () => {
       castShadowCount <= 130,
       `Expected Room castShadow count <= 130 to limit shadow map passes, got ${castShadowCount}`
     )
+
+    const roomSrc = fs.readFileSync(path.resolve('src/components/Room/Room.jsx'), 'utf8')
+    assert.match(roomSrc, /lazy\(\(\)\s*=>\s*import\(['"]\.\/AtmosphericParticles['"]\)\)/)
+    assert.match(roomSrc, /lazy\(\(\)\s*=>\s*import\(['"]\.\/HiddenCollectibles['"]\)\)/)
+
+    const tvSetupSrc = fs.readFileSync(path.resolve('src/components/Room/TVSetup.jsx'), 'utf8')
+    assert.match(tvSetupSrc, /lazy\(\(\)\s*=>\s*import\(['"]\.\/TVScreen['"]\)\)/)
+
+    const deskSrc = fs.readFileSync(path.resolve('src/components/Room/DeskSetup.jsx'), 'utf8')
+    assert.match(deskSrc, /function\s+KeyboardKeysInstanced/)
+    assert.match(deskSrc, /KEYBOARD_KEY_COUNT/)
   })
 })

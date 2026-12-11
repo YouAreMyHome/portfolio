@@ -10,13 +10,20 @@ import {
   Maximize2,
   Minimize2,
   Wand2,
+  ThumbsUp,
+  ThumbsDown,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import useStore from '../../store/useStore'
-import { askPortfolioCompanion, isEdgeAIConfigured } from '../../services/aiCompanionService'
+import {
+  askPortfolioCompanion,
+  isEdgeAIConfigured,
+  recordAIFeedback,
+} from '../../services/aiCompanionService'
 import { LANDMARK_MAP } from '../../data/explorationData'
 import { emitSound, emitGameWalkTo } from '../../utils/eventBus'
 import { selectIsStudioDark } from '../../utils/uiLayoutState'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 import './AICompanionModal.css'
 
 const SESSION_KEY = 'pixel_room_ai_chat_v2'
@@ -140,10 +147,14 @@ function AICompanionModal() {
   const [thinking, setThinking] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
   const [copiedId, setCopiedId] = useState(null)
+  const [feedbackMap, setFeedbackMap] = useState({})
+  const effectTimersRef = useRef([])
 
   const listRef = useRef(null)
   const inputRef = useRef(null)
+  const dialogRef = useRef(null)
   const edgeConnected = isEdgeAIConfigured()
+  useFocusTrap(dialogRef, showAICompanion)
 
   // Sync welcome text cleanly when user switches VI <-> EN before asking questions
   useEffect(() => {
@@ -270,6 +281,13 @@ function AICompanionModal() {
     ]
   )
 
+  useEffect(() => {
+    const timers = effectTimersRef.current
+    return () => {
+      timers.forEach(clearTimeout)
+    }
+  }, [])
+
   if (!showAICompanion) return null
 
   const sendPrompt = async (rawText, { isQuickChip = false } = {}) => {
@@ -284,6 +302,7 @@ function AICompanionModal() {
       text: clean,
       createdAt: Date.now(),
     }
+    const streamId = `a_${Date.now() + 1}`
 
     const historySnapshot = messages
       .filter((m) => m.id !== 'ai_welcome')
@@ -292,11 +311,38 @@ function AICompanionModal() {
     setMessages((prev) => [...prev, userMsg])
     setThinking(true)
 
+    let hasStreamedBubble = false
     const res = await askPortfolioCompanion({
       message: clean,
       lang: i18n.language === 'en' ? 'en' : 'vi',
       history: historySnapshot,
       isQuickChip,
+      onDelta: (partialText, meta = {}) => {
+        if (!partialText) return
+        setMessages((prev) => {
+          const exists = prev.some((m) => m.id === streamId)
+          if (exists) {
+            return prev.map((m) =>
+              m.id === streamId ? { ...m, text: partialText, isStreaming: true } : m
+            )
+          }
+          hasStreamedBubble = true
+          return [
+            ...prev,
+            {
+              id: streamId,
+              role: 'assistant',
+              text: partialText,
+              mode: meta?.mode || 'edge',
+              model: meta?.model || null,
+              createdAt: Date.now(),
+              actions: meta?.actions || [],
+              followUps: meta?.followUps || [],
+              isStreaming: true,
+            },
+          ]
+        })
+      },
       storeSnapshot: {
         discoveredCount: discoveredIds.length,
         relicsCount: collectedIds.length,
@@ -304,23 +350,60 @@ function AICompanionModal() {
       },
     })
 
-    const effectApplied = res.effect ? executeRoomCommand(res.effect, { fromActionButton: false }) : false
+    const effectsList =
+      Array.isArray(res.effects) && res.effects.length > 0
+        ? res.effects
+        : res.effect
+          ? [res.effect]
+          : []
+    let effectApplied = false
+    if (effectsList.length > 0) {
+      effectsList.forEach((eff, idx) => {
+        if (idx === 0) {
+          effectApplied = executeRoomCommand(eff, { fromActionButton: false }) || effectApplied
+        } else {
+          const timer = setTimeout(() => {
+            executeRoomCommand(eff, { fromActionButton: false })
+          }, idx * 220)
+          effectTimersRef.current.push(timer)
+          effectApplied = true
+        }
+      })
+    }
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `a_${Date.now()}`,
-        role: 'assistant',
-        text: res.reply,
-        mode: res.mode || 'local',
-        model: res.model || null,
-        createdAt: Date.now(),
-        actions: res.actions || [],
-        followUps: res.followUps || [],
-        effectApplied,
-      },
-    ])
+    const finalMsg = {
+      id: streamId,
+      role: 'assistant',
+      text: res.reply,
+      promptText: clean,
+      mode: res.mode || 'local',
+      model: res.model || null,
+      createdAt: Date.now(),
+      actions: res.actions || [],
+      followUps: res.followUps || [],
+      effectApplied,
+      isStreaming: false,
+    }
+
+    setMessages((prev) => {
+      if (hasStreamedBubble || prev.some((m) => m.id === streamId)) {
+        return prev.map((m) => (m.id === streamId ? finalMsg : m))
+      }
+      return [...prev, finalMsg]
+    })
     setThinking(false)
+  }
+
+  const handleFeedback = (msg, rating) => {
+    emitSound('click')
+    setFeedbackMap((prev) => ({ ...prev, [msg.id]: rating }))
+    recordAIFeedback({
+      messageId: msg.id,
+      prompt: msg.promptText || '',
+      replyPreview: msg.text,
+      rating,
+      mode: msg.mode || 'local',
+    })
   }
 
   const handleAction = (act) => {
@@ -359,7 +442,13 @@ function AICompanionModal() {
         ]
 
   return (
-    <div className={`ai-companion-panel ${isDark ? 'dark' : ''} ${isExpanded ? 'expanded' : ''}`}>
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('game.ai.title')}
+      className={`ai-companion-panel ${isDark ? 'dark' : ''} ${isExpanded ? 'expanded' : ''}`}
+    >
       <div className="ai-companion-header">
         <div className="ai-companion-title-wrap">
           <div className="ai-companion-avatar">
@@ -413,7 +502,10 @@ function AICompanionModal() {
       <div className="ai-companion-messages" ref={listRef}>
         {messages.map((msg) => (
           <div key={msg.id} className={`ai-msg ${msg.role}`}>
-            <div className="ai-msg-bubble">{renderFormattedText(msg.text)}</div>
+            <div className={`ai-msg-bubble ${msg.isStreaming ? 'streaming' : ''}`}>
+              {renderFormattedText(msg.text)}
+              {msg.isStreaming && <span className="ai-stream-cursor" aria-hidden="true" />}
+            </div>
 
             {msg.role === 'assistant' && msg.effectApplied && (
               <div className="ai-effect-badge">
@@ -454,6 +546,26 @@ function AICompanionModal() {
                   {copiedId === msg.id ? <Check size={11} /> : <Copy size={11} />}
                   <span>{copiedId === msg.id ? t('game.ai.copied') : t('game.ai.copy')}</span>
                 </button>
+                <div className="ai-feedback-group">
+                  <button
+                    type="button"
+                    className={`ai-feedback-btn ${feedbackMap[msg.id] === 'up' ? 'active-up' : ''}`}
+                    onClick={() => handleFeedback(msg, 'up')}
+                    title={t('game.ai.feedback_helpful')}
+                    aria-label={t('game.ai.feedback_helpful')}
+                  >
+                    <ThumbsUp size={11} />
+                  </button>
+                  <button
+                    type="button"
+                    className={`ai-feedback-btn ${feedbackMap[msg.id] === 'down' ? 'active-down' : ''}`}
+                    onClick={() => handleFeedback(msg, 'down')}
+                    title={t('game.ai.feedback_unhelpful')}
+                    aria-label={t('game.ai.feedback_unhelpful')}
+                  >
+                    <ThumbsDown size={11} />
+                  </button>
+                </div>
               </div>
             )}
           </div>

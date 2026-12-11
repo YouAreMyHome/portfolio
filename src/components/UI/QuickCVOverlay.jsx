@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   FileText,
@@ -29,6 +29,7 @@ import {
 } from 'lucide-react'
 import useStore from '../../store/useStore'
 import { emitSound } from '../../utils/eventBus'
+import { useFocusTrap } from '../../utils/useFocusTrap'
 import {
   buildFallbackGitHubActivity,
   getDevPresence,
@@ -64,6 +65,8 @@ export default function QuickCVOverlay() {
   const [expandedProjectId, setExpandedProjectId] = useState(null)
   const [githubData, setGithubData] = useState(() => buildFallbackGitHubActivity())
   const [devPresence, setDevPresence] = useState(() => getDevPresence())
+  const dialogRef = useRef(null)
+  useFocusTrap(dialogRef, showQuickCV)
 
   // Dynamically hydrate CMS + Live GitHub data when opened (never pulling Supabase into initial bundle)
   useEffect(() => {
@@ -185,6 +188,7 @@ export default function QuickCVOverlay() {
 
   return (
     <div
+      ref={dialogRef}
       className={`quick-cv-backdrop ${isDark ? 'dark' : ''}`}
       onClick={(e) => {
         if (e.target === e.currentTarget) closeQuickCV()
@@ -538,40 +542,61 @@ export default function QuickCVOverlay() {
                       </button>
                     </div>
 
-                    {isExpanded && (
-                      <div className="quick-cv-case-body no-print">
-                        {project.image && (
-                          <img
-                            src={project.image}
-                            alt={project.title}
-                            className="quick-cv-case-thumb"
-                            loading="lazy"
-                          />
-                        )}
-                        {fullDesc && <p className="quick-cv-case-full">{fullDesc}</p>}
-                        {teamLabel && (
-                          <div className="quick-cv-case-team">
-                            <Users size={12} />
-                            <span>
-                              {t('game.quickcv.team_label')}: {teamLabel}
-                            </span>
-                          </div>
-                        )}
-                        {featuresList.length > 0 && (
-                          <div className="quick-cv-case-features-wrap">
-                            <div className="quick-cv-case-sub">{t('game.quickcv.key_highlights')}</div>
-                            <ul className="quick-cv-case-features">
-                              {featuresList.map((feat, fIdx) => (
-                                <li key={fIdx}>
-                                  <CheckCircle2 size={12} />
-                                  <span>{feat}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    {isExpanded && (() => {
+                      const caseStudy = isEN
+                        ? project.caseStudyEn || project.caseStudy
+                        : project.caseStudy || project.caseStudyEn
+                      return (
+                        <div className="quick-cv-case-body no-print">
+                          {project.image && (
+                            <img
+                              src={project.image}
+                              alt={project.title}
+                              className="quick-cv-case-thumb"
+                              loading="lazy"
+                            />
+                          )}
+                          {fullDesc && <p className="quick-cv-case-full">{fullDesc}</p>}
+                          {caseStudy && (
+                            <div className="quick-cv-case-grid">
+                              {[
+                                { label: t('panel.case_study_problem'), text: caseStudy.problem },
+                                { label: t('panel.case_study_arch'), text: caseStudy.architecture },
+                                { label: t('panel.case_study_impact'), text: caseStudy.impact },
+                              ]
+                                .filter((item) => item.text)
+                                .map((item) => (
+                                  <div key={item.label} className="quick-cv-case-pill">
+                                    <div className="quick-cv-case-sub">{item.label}</div>
+                                    <p>{item.text}</p>
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                          {teamLabel && (
+                            <div className="quick-cv-case-team">
+                              <Users size={12} />
+                              <span>
+                                {t('game.quickcv.team_label')}: {teamLabel}
+                              </span>
+                            </div>
+                          )}
+                          {featuresList.length > 0 && (
+                            <div className="quick-cv-case-features-wrap">
+                              <div className="quick-cv-case-sub">{t('game.quickcv.key_highlights')}</div>
+                              <ul className="quick-cv-case-features">
+                                {featuresList.map((feat, fIdx) => (
+                                  <li key={fIdx}>
+                                    <CheckCircle2 size={12} />
+                                    <span>{feat}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })()}
                   </div>
                 )
               })}

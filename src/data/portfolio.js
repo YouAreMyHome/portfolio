@@ -97,6 +97,16 @@ export const projects = [
     github: "https://github.com/Waito3007/SHNGear.git",
     demo: "https://github.com/Waito3007/SHNGear.git",
     featured: true,
+    caseStudy: {
+      problem: "Người mua gaming gear cần tìm kiếm nhanh theo phân khúc, quản lý giỏ hàng ổn định và thanh toán trực tuyến an toàn.",
+      architecture: "Frontend React + Tailwind giao tiếp REST API Node.js/MongoDB, xác thực JWT và webhook Stripe API tách lớp.",
+      impact: "Hoàn thiện trọn vẹn luồng mua hàng → thanh toán Stripe → dashboard quản lý đơn trong 4 tháng cùng nhóm 3 thành viên."
+    },
+    caseStudyEn: {
+      problem: "Gaming gear shoppers needed fast catalog filtering, reliable cart state, and secure online checkout.",
+      architecture: "React + Tailwind client backed by Node.js/MongoDB REST services, JWT auth, and integrated Stripe checkout.",
+      impact: "Delivered full storefront, Stripe payment flow, and order management admin dashboard in 4 months with a 3-member team."
+    },
   },
   {
     id: 2,
@@ -131,6 +141,16 @@ export const projects = [
     github: "https://github.com/Waito3007/WEB-DAT-PHONG.git",
     demo: "https://github.com/Waito3007/WEB-DAT-PHONG.git",
     featured: true,
+    caseStudy: {
+      problem: "Khách sạn vừa và nhỏ thiếu công cụ đồng bộ lịch phòng, hình ảnh thực tế và phân quyền nhân viên/quản trị.",
+      architecture: "React + Ant Design kết hợp backend Node.js/MongoDB, phân quyền JWT đa vai trò và lưu trữ ảnh qua Cloudinary API.",
+      impact: "Triển khai đầy đủ luồng tìm phòng, đặt lịch và quản trị lưu trú trong 3 tháng (dự án 2 thành viên tại HUFLIT)."
+    },
+    caseStudyEn: {
+      problem: "Mid-sized hotels lacked unified room availability tracking, rich media galleries, and role-based staff dashboards.",
+      architecture: "React + Ant Design frontend connected to Node.js/MongoDB, role-based JWT auth, and Cloudinary image pipeline.",
+      impact: "Shipped end-to-end hotel listing, booking, and admin management workflow in 3 months as a 2-person HUFLIT team."
+    },
   },
   {
     id: 3,
@@ -165,6 +185,16 @@ export const projects = [
     github: "https://github.com/YouAreMyHome/portfolio-Khai.git",
     demo: "https://portfolio-khai-eight.vercel.app",
     featured: true,
+    caseStudy: {
+      problem: "Cần một website portfolio gọn nhẹ, tải nhanh trên di động với chuyển động mượt và tối ưu SEO cho nhà tuyển dụng.",
+      architecture: "React + Tailwind CSS kết hợp Framer Motion, hỗ trợ Dark/Light mode, đa ngôn ngữ và deploy tự động lên Vercel.",
+      impact: "Hoàn thành độc lập trong 2 tháng với trải nghiệm nhất quán trên desktop và thiết bị di động."
+    },
+    caseStudyEn: {
+      problem: "Needed a fast, mobile-first portfolio showcasing projects and skills with smooth transitions and strong SEO.",
+      architecture: "React + Tailwind CSS paired with Framer Motion, theme toggling, localization, and Vercel edge hosting.",
+      impact: "Built solo in 2 months with responsive layouts and streamlined recruiter contact conversion."
+    },
   },
   {
     id: 4,
@@ -199,6 +229,16 @@ export const projects = [
     github: "https://github.com/YouAreMyHome/portfolio-1",
     demo: "https://www.nghiaroom.cv/",
     featured: true,
+    caseStudy: {
+      problem: "Portfolio truyền thống dạng cuộn dài khó tạo ấn tượng kỹ thuật về đồ họa thời gian thực, âm thanh và kiến trúc state.",
+      architecture: "React Three Fiber + Three.js (InstancedMesh, Flyweight Pool, lazy FX), Zustand slices, Event Bus và Supabase Edge AI.",
+      impact: "Tạo không gian 3D tương tác 60 FPS kèm Widow 11 OS, 6 game Arcade, Ban công Đêm, Quick-CV A4 PDF và trợ lý AI song ngữ."
+    },
+    caseStudyEn: {
+      problem: "Traditional static scroll portfolios rarely demonstrate real-time graphics, spatial audio, and scalable client architecture.",
+      architecture: "React Three Fiber + Three.js (InstancedMesh, Flyweight Pools, lazy FX), Zustand slices, Event Bus, and Supabase Edge AI.",
+      impact: "Built a 60 FPS interactive 3D world featuring Widow 11 OS, 6 TV arcade games, Night Balcony, A4 Quick-CV PDF, and bilingual AI."
+    },
   },
 ]
 

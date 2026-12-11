@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, memo } from 'react'
+import { Suspense, lazy, useRef, useEffect, useState, memo } from 'react'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { ContactShadows } from '@react-three/drei'
@@ -31,22 +31,24 @@ import FloorDetails from './FloorDetails'
 import RecordPlayer from './RecordPlayer'
 import PixelPerson from './PixelPerson'
 import VolumetricAtmosphere from './VolumetricAtmosphere'
-import VolumetricSunbeams from './VolumetricSunbeams'
-import AtmosphericParticles from './AtmosphericParticles'
-import ExplorerSenseFX from './ExplorerSenseFX'
-import HiddenCollectibles from './HiddenCollectibles'
-import GameVFX from './GameVFX'
 import ProximityPrompt3D from './ProximityPrompt3D'
-import StoryFirefly from './StoryFirefly'
-import MemoryShards from './MemoryShards'
-import SecretFloorRunes from './SecretFloorRunes'
-import FloorToys from './FloorToys'
 import HoloBlueprintOverlay from './HoloBlueprintOverlay'
-import GhostVisitors from './GhostVisitors'
 import GuestbookWall3D from './GuestbookWall3D'
 import GitHubWallBoard from './GitHubWallBoard'
-import SeasonalEffects from './SeasonalEffects'
-import CatLaserToy from './CatLaserToy'
+
+// Lazy-load Stage 2 & Stage 3 FX so initial index chunk & shader compilation stay lean
+const VolumetricSunbeams = lazy(() => import('./VolumetricSunbeams'))
+const AtmosphericParticles = lazy(() => import('./AtmosphericParticles'))
+const ExplorerSenseFX = lazy(() => import('./ExplorerSenseFX'))
+const HiddenCollectibles = lazy(() => import('./HiddenCollectibles'))
+const GameVFX = lazy(() => import('./GameVFX'))
+const StoryFirefly = lazy(() => import('./StoryFirefly'))
+const MemoryShards = lazy(() => import('./MemoryShards'))
+const SecretFloorRunes = lazy(() => import('./SecretFloorRunes'))
+const FloorToys = lazy(() => import('./FloorToys'))
+const GhostVisitors = lazy(() => import('./GhostVisitors'))
+const SeasonalEffects = lazy(() => import('./SeasonalEffects'))
+const CatLaserToy = lazy(() => import('./CatLaserToy'))
 
 // Flyweight Geometries & Materials for Room level fixtures
 const deskLampHitGeo = new THREE.BoxGeometry(0.3, 0.4, 0.3)
@@ -504,16 +506,16 @@ function Room({ graphics = {} }) {
             </>
           )}
           {fxStage >= 2 && (
-            <>
+            <Suspense fallback={null}>
               <ExplorerSenseFX />
               <HiddenCollectibles />
               <MemoryShards />
               <FloorToys />
               <GameVFX />
-            </>
+            </Suspense>
           )}
           {fxStage >= 3 && (
-            <>
+            <Suspense fallback={null}>
               <VolumetricSunbeams />
               <AtmosphericParticles />
               <SecretFloorRunes />
@@ -521,7 +523,7 @@ function Room({ graphics = {} }) {
               <GhostVisitors />
               <SeasonalEffects />
               <CatLaserToy />
-            </>
+            </Suspense>
           )}
         </group>
 

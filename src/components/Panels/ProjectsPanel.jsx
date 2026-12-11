@@ -163,66 +163,112 @@ export default function ProjectsPanel() {
                 </button>
               </div>
 
-              {isExpanded && (
-                <div
-                  style={{
-                    marginTop: '12px',
-                    paddingTop: '12px',
-                    borderTop: '1px dashed rgba(148, 163, 184, 0.25)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '8px',
-                  }}
-                >
-                  {project.image && (
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      style={{
-                        width: '100%',
-                        aspectRatio: '16 / 9',
-                        objectFit: 'cover',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(148, 163, 184, 0.2)',
-                      }}
-                    />
-                  )}
-                  {fullDesc && (
-                    <p style={{ fontSize: '12.5px', lineHeight: 1.55, color: '#cbd5e1', margin: 0 }}>
-                      {fullDesc}
-                    </p>
-                  )}
-                  {Array.isArray(features) && features.length > 0 && (
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        padding: 0,
-                        margin: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '4px',
-                      }}
-                    >
-                      {features.map((feat, idx) => (
-                        <li
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            fontSize: '12px',
-                            color: '#94a3b8',
-                          }}
-                        >
-                          <CheckCircle2 size={12} style={{ color: '#38bdf8', flexShrink: 0 }} />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
+              {isExpanded && (() => {
+                const caseStudy = lf(project.caseStudy, project.caseStudyEn)
+                return (
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      paddingTop: '12px',
+                      borderTop: '1px dashed rgba(148, 163, 184, 0.25)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '10px',
+                    }}
+                  >
+                    {project.image && (
+                      <img
+                        src={project.image}
+                        alt={project.title}
+                        loading="lazy"
+                        style={{
+                          width: '100%',
+                          aspectRatio: '16 / 9',
+                          objectFit: 'cover',
+                          borderRadius: '8px',
+                          border: '1px solid rgba(148, 163, 184, 0.2)',
+                        }}
+                      />
+                    )}
+                    {fullDesc && (
+                      <p style={{ fontSize: '12.5px', lineHeight: 1.55, color: '#cbd5e1', margin: 0 }}>
+                        {fullDesc}
+                      </p>
+                    )}
+                    {caseStudy && (
+                      <div
+                        style={{
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                          gap: '8px',
+                        }}
+                      >
+                        {[
+                          { label: t('panel.case_study_problem'), text: caseStudy.problem },
+                          { label: t('panel.case_study_arch'), text: caseStudy.architecture },
+                          { label: t('panel.case_study_impact'), text: caseStudy.impact },
+                        ]
+                          .filter((item) => item.text)
+                          .map((item) => (
+                            <div
+                              key={item.label}
+                              style={{
+                                padding: '8px 10px',
+                                borderRadius: '8px',
+                                background: 'rgba(15, 23, 42, 0.45)',
+                                border: '1px solid rgba(148, 163, 184, 0.2)',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontSize: '10.5px',
+                                  fontWeight: 700,
+                                  textTransform: 'uppercase',
+                                  letterSpacing: '0.04em',
+                                  color: '#38bdf8',
+                                  marginBottom: '4px',
+                                }}
+                              >
+                                {item.label}
+                              </div>
+                              <div style={{ fontSize: '11.5px', lineHeight: 1.45, color: '#cbd5e1' }}>
+                                {item.text}
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    )}
+                    {Array.isArray(features) && features.length > 0 && (
+                      <ul
+                        style={{
+                          listStyle: 'none',
+                          padding: 0,
+                          margin: 0,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '4px',
+                        }}
+                      >
+                        {features.map((feat, idx) => (
+                          <li
+                            key={idx}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                              fontSize: '12px',
+                              color: '#94a3b8',
+                            }}
+                          >
+                            <CheckCircle2 size={12} style={{ color: '#38bdf8', flexShrink: 0 }} />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )
+              })()}
             </div>
           )
         })}

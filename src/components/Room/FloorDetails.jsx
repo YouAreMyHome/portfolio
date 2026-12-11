@@ -2,6 +2,8 @@ import React from 'react'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
+import { geometryPool } from './pools/GeometryPool'
+import { materialPool } from './pools/MaterialPool'
 
 /**
  * FloorDetails - Các chi tiết phụ kiện sàn nhà chân thực & tinh xảo
@@ -11,13 +13,28 @@ import { COLORS } from './colors'
  * - Balo vải canvas có ngăn khóa kéo
  * - Ván trượt Skateboard gỗ phong đậm chất Streetwear / Developer
  */
-// ── Flyweight Assets cho Ván trượt Skateboard ──
-const skateBaseTruckGeo = new THREE.BoxGeometry(0.05, 0.012, 0.04)
-const skateAxleGeo = new THREE.CylinderGeometry(0.005, 0.005, 0.15, 8)
-const skateWheelGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.02, 14)
-const skateTruckMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.9, roughness: 0.25 })
-const skateAxleMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.92, roughness: 0.2 })
-const skateWheelMat = new THREE.MeshStandardMaterial({ color: '#f97316', roughness: 0.3 })
+// ── Flyweight Assets cho FloorDetails & Ván trượt Skateboard ──
+const skateBaseTruckGeo = geometryPool.getBox(0.05, 0.012, 0.04)
+const skateAxleGeo = geometryPool.getCylinder(0.005, 0.005, 0.15, 8)
+const skateWheelGeo = geometryPool.getCylinder(0.022, 0.022, 0.02, 14)
+const skateTruckMat = materialPool.getStandard({ color: '#94a3b8', metalness: 0.9, roughness: 0.25 })
+const skateAxleMat = materialPool.getStandard({ color: '#cbd5e1', metalness: 0.92, roughness: 0.2 })
+const skateWheelMat = materialPool.getStandard({ color: '#f97316', roughness: 0.3 })
+
+const magPageGeo = geometryPool.getBox(0.2, 0.006, 0.28)
+const magPageMat = materialPool.getStandard({ color: '#faf8f5', roughness: 0.7 })
+const padBtnGeo = geometryPool.getCylinder(0.0035, 0.0035, 0.006, 8)
+const padStickStemGeo = geometryPool.getCylinder(0.009, 0.007, 0.008, 12)
+const padStickCapGeo = geometryPool.getSphere(0.008, 10, 8)
+const padTriggerGeo = geometryPool.getBox(0.024, 0.012, 0.014)
+const padDarkMat = materialPool.getStandard({ color: '#0f172a', roughness: 0.5 })
+const padStickDarkMat = materialPool.getStandard({ color: '#0f172a', roughness: 0.9 })
+const padCapMat = materialPool.getStandard({ color: '#334155', roughness: 0.8 })
+const padTriggerMat = materialPool.getStandard({ color: '#334155', roughness: 0.5 })
+const slipperSoleLinerGeo = geometryPool.getPlane(0.08, 0.2)
+const slipperSoleLinerMat = materialPool.getStandard({ color: '#f7f5f0', roughness: 0.95 })
+const backpackStrapGeo = geometryPool.getBox(0.034, 0.28, 0.015)
+const backpackStrapMat = materialPool.getStandard({ color: '#1a2620', roughness: 0.9 })
 
 function FloorDetails() {
   return (
@@ -38,10 +55,7 @@ function FloorDetails() {
       <group position={[0.65, 0.007, 0.28]} rotation={[0, 0.35, 0]}>
         {/* Trang bên trái hơi cong nhẹ */}
         <group position={[-0.11, 0.004, 0]} rotation={[0, 0, 0.05]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[0.2, 0.006, 0.28]} />
-            <meshStandardMaterial color="#faf8f5" roughness={0.7} />
-          </mesh>
+          <mesh castShadow receiveShadow geometry={magPageGeo} material={magPageMat} />
           {/* Layout ảnh trên trang trái */}
           <mesh position={[0, 0.004, -0.04]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.16, 0.14]} />
@@ -58,10 +72,7 @@ function FloorDetails() {
 
         {/* Trang bên phải */}
         <group position={[0.11, 0.004, 0]} rotation={[0, 0, -0.05]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[0.2, 0.006, 0.28]} />
-            <meshStandardMaterial color="#faf8f5" roughness={0.7} />
-          </mesh>
+          <mesh castShadow receiveShadow geometry={magPageGeo} material={magPageMat} />
           {/* Layout ảnh nghệ thuật trang phải */}
           <mesh position={[0, 0.004, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.16, 0.2]} />
@@ -104,13 +115,11 @@ function FloorDetails() {
 
         {/* Cụm phím D-Pad chữ thập bên trái */}
         <group position={[-0.038, 0.016, 0.005]}>
-          <mesh>
+          <mesh material={padDarkMat}>
             <boxGeometry args={[0.018, 0.006, 0.006]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.5} />
           </mesh>
-          <mesh>
+          <mesh material={padDarkMat}>
             <boxGeometry args={[0.006, 0.006, 0.018]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.5} />
           </mesh>
         </group>
 
@@ -122,33 +131,21 @@ function FloorDetails() {
             [0, -0.007],
             [0, 0.007],
           ].map(([bx, bz], bi) => (
-            <mesh key={bi} position={[bx, 0, bz]}>
-              <cylinderGeometry args={[0.0035, 0.0035, 0.006, 8]} />
-              <meshStandardMaterial color="#0f172a" roughness={0.5} />
-            </mesh>
+            <mesh key={bi} position={[bx, 0, bz]} geometry={padBtnGeo} material={padDarkMat} />
           ))}
         </group>
 
         {/* 2 cần xoay Analog Thumbsticks (L3 / R3) */}
         {[-0.022, 0.022].map((sx, si) => (
           <group key={si} position={[sx, 0.018, 0.022]}>
-            <mesh position={[0, 0.004, 0]}>
-              <cylinderGeometry args={[0.009, 0.007, 0.008, 12]} />
-              <meshStandardMaterial color="#0f172a" roughness={0.9} />
-            </mesh>
-            <mesh position={[0, 0.008, 0]}>
-              <sphereGeometry args={[0.008, 10, 8]} />
-              <meshStandardMaterial color="#334155" roughness={0.8} />
-            </mesh>
+            <mesh position={[0, 0.004, 0]} geometry={padStickStemGeo} material={padStickDarkMat} />
+            <mesh position={[0, 0.008, 0]} geometry={padStickCapGeo} material={padCapMat} />
           </group>
         ))}
 
         {/* Phím vai Trigger L1/R1, L2/R2 */}
         {[-0.045, 0.045].map((tx, ti) => (
-          <mesh key={ti} position={[tx, 0.004, -0.042]} rotation={[-0.4, 0, 0]}>
-            <boxGeometry args={[0.024, 0.012, 0.014]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
-          </mesh>
+          <mesh key={ti} position={[tx, 0.004, -0.042]} rotation={[-0.4, 0, 0]} geometry={padTriggerGeo} material={padTriggerMat} />
         ))}
       </group>
 
@@ -164,10 +161,7 @@ function FloorDetails() {
               <meshStandardMaterial color="#d4c8b8" roughness={0.8} />
             </RoundedBox>
             {/* Lớp lót lông cừu bên trong */}
-            <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[0.08, 0.2]} />
-              <meshStandardMaterial color="#f7f5f0" roughness={0.95} />
-            </mesh>
+            <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={slipperSoleLinerGeo} material={slipperSoleLinerMat} />
             {/* Quai vòm bọc lông mềm phía trên (Fleece Upper) */}
             <group position={[0, 0.032, -0.03]} rotation={[0.4, 0, 0]}>
               <mesh rotation={[0, 0, -Math.PI / 2]}>
@@ -204,10 +198,7 @@ function FloorDetails() {
 
         {/* Hai dây đeo lưng phía sau có khóa cài */}
         {[-0.08, 0.08].map((sx, si) => (
-          <mesh key={si} position={[sx, 0.18, -0.095]}>
-            <boxGeometry args={[0.034, 0.28, 0.015]} />
-            <meshStandardMaterial color="#1a2620" roughness={0.9} />
-          </mesh>
+          <mesh key={si} position={[sx, 0.18, -0.095]} geometry={backpackStrapGeo} material={backpackStrapMat} />
         ))}
       </group>
 

@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
 import { texturePool } from './pools/TexturePool'
+import { geometryPool } from './pools/GeometryPool'
+import { materialPool } from './pools/MaterialPool'
 
 /**
  * Bed - Giường ngủ bệt Japandi cao cấp & Tủ đầu giường tiện nghi
@@ -13,10 +15,16 @@ import { texturePool } from './pools/TexturePool'
  * - Tủ đầu giường đầy đủ phụ kiện: ly thủy tinh, sổ tay, điện thoại tương tác và đèn ngủ vật lý IES
  */
 // Flyweight Assets cho Giường bệt Japandi
-const bedLegGeo = new THREE.CylinderGeometry(0.032, 0.038, 0.09, 12)
-const bedFerruleGeo = new THREE.CylinderGeometry(0.034, 0.038, 0.024, 12)
-const bedLegMat = new THREE.MeshStandardMaterial({ color: '#8a5e38', roughness: 0.6 })
-const bedBrassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })
+const bedLegGeo = geometryPool.getCylinder(0.032, 0.038, 0.09, 12)
+const bedFerruleGeo = geometryPool.getCylinder(0.034, 0.038, 0.024, 12)
+const bedLegMat = materialPool.getStandard({ color: '#8a5e38', roughness: 0.6 })
+const bedBrassMat = materialPool.getStandard({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })
+const pillowIndentGeo = geometryPool.getCircle(0.1, 16)
+const weaveStripeGeo = geometryPool.getBox(1.44, 0.003, 0.02)
+const weaveStripeMat = materialPool.getStandard({ color: '#9c4530', roughness: 0.95 })
+const throwFringeGeo = geometryPool.getCylinder(0.003, 0.003, 0.07, 6)
+const throwFringeMat = materialPool.getStandard({ color: '#b85842', roughness: 0.9 })
+const nightstandLegGeo = geometryPool.getCylinder(0.012, 0.016, 0.08, 8)
 
 // Reusable Color instances for phone glow (Zero GC in useFrame)
 const _phoneNightColor = new THREE.Color('#38bdf8')
@@ -270,8 +278,7 @@ function Bed() {
             />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
-          <mesh ref={pillowIndentRef} position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[0.1, 16]} />
+          <mesh ref={pillowIndentRef} position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={pillowIndentGeo}>
             <meshBasicMaterial color="#e5ded2" opacity={0.18} transparent />
           </mesh>
         </group>
@@ -287,8 +294,7 @@ function Bed() {
             />
           </RoundedBox>
           {/* Lõm nhẹ ở giữa gối do trọng lượng */}
-          <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <circleGeometry args={[0.1, 16]} />
+          <mesh position={[0, 0.065, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={pillowIndentGeo}>
             <meshBasicMaterial color="#f1eee7" opacity={0.3} transparent />
           </mesh>
         </group>
@@ -357,19 +363,13 @@ function Bed() {
             </RoundedBox>
             {/* Vân dệt nổi nhẹ (Waffle Weave) */}
             {[-0.16, 0, 0.16].map((z, widx) => (
-              <mesh key={widx} position={[0, 0.019, z]}>
-                <boxGeometry args={[1.44, 0.003, 0.02]} />
-                <meshStandardMaterial color="#9c4530" roughness={0.95} />
-              </mesh>
+              <mesh key={widx} position={[0, 0.019, z]} geometry={weaveStripeGeo} material={weaveStripeMat} />
             ))}
             {/* Tua rua len ở hai bên sườn (Fringes) */}
             {[-0.725, 0.725].map((fx, fidx) => (
               <group key={fidx} position={[fx, -0.04, 0]}>
                 {[...Array(9)].map((_, fi) => (
-                  <mesh key={fi} position={[0, 0, -0.2 + fi * 0.05]}>
-                    <cylinderGeometry args={[0.003, 0.003, 0.07, 6]} />
-                    <meshStandardMaterial color="#b85842" roughness={0.9} />
-                  </mesh>
+                  <mesh key={fi} position={[0, 0, -0.2 + fi * 0.05]} geometry={throwFringeGeo} material={throwFringeMat} />
                 ))}
               </group>
             ))}
@@ -398,10 +398,7 @@ function Bed() {
           [-0.18, 0.18],
           [0.18, 0.18],
         ].map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.04, z]}>
-            <cylinderGeometry args={[0.012, 0.016, 0.08, 8]} />
-            <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.25} />
-          </mesh>
+          <mesh key={i} position={[x, 0.04, z]} geometry={nightstandLegGeo} material={bedBrassMat} />
         ))}
 
         {/* Ngăn kéo có viền */}

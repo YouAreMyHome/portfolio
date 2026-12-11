@@ -155,6 +155,73 @@ function inferRoomEffect(message: string): RoomEffect | null {
   return null
 }
 
+function detectMultiRoomEffects(message: string): RoomEffect[] {
+  const q = message.toLowerCase()
+  const hasActionVerb =
+    /(bật|bat|chuyển|chuyen|đổi|doi|mở|mo|ra|bước|buoc|đi|di|dẫn|dan|chạy|chay|bắt đầu|bat dau|nghe|switch|turn|set|change|enable|open|go|step|visit|walk|play|start|run)/.test(
+      q
+    )
+  if (!hasActionVerb) return []
+
+  const effects: RoomEffect[] = []
+  const seen = new Set<string>()
+  const pushUnique = (eff: RoomEffect) => {
+    const key = `${eff.type}:${eff.target || ''}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      effects.push(eff)
+    }
+  }
+
+  if (/(ban đêm|ban dem|chế độ đêm|che do dem|buổi tối|buoi toi|night mode|\bnight\b)/.test(q)) {
+    pushUnique({ type: 'lighting', target: 'night' })
+  } else if (/(hoàng hôn|hoang hon|\bsunset\b)/.test(q)) {
+    pushUnique({ type: 'lighting', target: 'sunset' })
+  } else if (/(trời mưa|troi mua|\brainy\b)/.test(q)) {
+    pushUnique({ type: 'lighting', target: 'rainy' })
+  } else if (/(trời sáng|troi sang|ban ngày|ban ngay|\bmorning\b)/.test(q)) {
+    pushUnique({ type: 'lighting', target: 'morning' })
+  }
+
+  if (/(ban công|ban cong|balcony)/.test(q)) pushUnique({ type: 'balcony' })
+  if (/(nhạc|nhac|lo-?fi|music|đĩa than|vinyl)/.test(q)) pushUnique({ type: 'music' })
+  if (/(tour 3d|tour 60s|60s tour|express tour)/.test(q)) pushUnique({ type: 'tour_express' })
+
+  if (effects.length === 0) {
+    const single = inferRoomEffect(message)
+    if (single) pushUnique(single)
+  }
+
+  return effects
+}
+
+function formatSseEvent(event: string, data: unknown): string {
+  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`
+}
+
+function buildSingleMessageSseResponse(
+  meta: Record<string, unknown>,
+  replyText: string
+): Response {
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode(formatSseEvent('meta', meta)))
+      controller.enqueue(encoder.encode(formatSseEvent('delta', { text: replyText })))
+      controller.enqueue(encoder.encode(formatSseEvent('done', { ok: true })))
+      controller.close()
+    },
+  })
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache',
+    },
+  })
+}
+
 function inferActions(message: string, effect: RoomEffect | null): ActionPill[] {
   const q = message.toLowerCase()
   if (effect?.type === 'lighting' && effect.target) {
@@ -298,7 +365,9 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    const effect = inferRoomEffect(message)
+    const wantsStream = Boolean(body?.stream)
+    const effects = detectMultiRoomEffects(message)
+    const effect = effects[0] || inferRoomEffect(message)
     const actions = inferActions(message, effect)
     const followUps = inferFollowUps(message, lang)
     const apiKey = Deno.env.get('GEMINI_API_KEY')
@@ -307,14 +376,22 @@ Deno.serve(async (req: Request) => {
     const memoryLoaded = Boolean(memory)
 
     if (!apiKey) {
+      const fallbackText = buildFallbackReply(message, lang)
+      if (wantsStream) {
+        return buildSingleMessageSseResponse(
+          { mode: 'edge-fallback', memoryLoaded, actions, followUps, effect, effects },
+          fallbackText
+        )
+      }
       return new Response(
         JSON.stringify({
-          reply: buildFallbackReply(message, lang),
+          reply: fallbackText,
           mode: 'edge-fallback',
           memoryLoaded,
           actions,
           followUps,
           effect,
+          effects,
         }),
         { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       )
@@ -369,6 +446,90 @@ Deno.serve(async (req: Request) => {
       generationConfig.thinkingConfig = { thinkingBudget: 0 }
     }
 
+    if (wantsStream) {
+      const streamEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+      const upstream = await fetch(streamEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          generationConfig,
+        }),
+      })
+
+      if (!upstream.ok || !upstream.body) {
+        console.error('Gemini stream API error:', upstream.status)
+        return buildSingleMessageSseResponse(
+          { mode: 'edge-fallback', memoryLoaded, actions, followUps, effect, effects },
+          buildFallbackReply(message, lang)
+        )
+      }
+
+      const encoder = new TextEncoder()
+      const decoder = new TextDecoder()
+      const sseStream = new ReadableStream({
+        async start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              formatSseEvent('meta', {
+                mode: 'edge',
+                model,
+                memoryLoaded,
+                actions,
+                followUps,
+                effect,
+                effects,
+              })
+            )
+          )
+          const reader = upstream.body!.getReader()
+          let buffer = ''
+          try {
+            while (true) {
+              const { value, done } = await reader.read()
+              if (done) break
+              buffer += decoder.decode(value, { stream: true })
+              const lines = buffer.split('\n')
+              buffer = lines.pop() || ''
+              for (const rawLine of lines) {
+                const line = rawLine.trim()
+                if (!line.startsWith('data:')) continue
+                const rawJson = line.slice(5).trim()
+                if (!rawJson || rawJson === '[DONE]') continue
+                try {
+                  const chunk = JSON.parse(rawJson)
+                  const partText = chunk?.candidates?.[0]?.content?.parts?.[0]?.text
+                  if (typeof partText === 'string' && partText.length > 0) {
+                    controller.enqueue(encoder.encode(formatSseEvent('delta', { text: partText })))
+                  }
+                } catch {
+                  // Ignore partial JSON frames
+                }
+              }
+            }
+          } catch (streamErr) {
+            console.warn('Gemini SSE stream interrupted:', streamErr)
+          } finally {
+            controller.enqueue(encoder.encode(formatSseEvent('done', { ok: true })))
+            controller.close()
+          }
+        },
+      })
+
+      return new Response(sseStream, {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache',
+        },
+      })
+    }
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -393,6 +554,7 @@ Deno.serve(async (req: Request) => {
           actions,
           followUps,
           effect,
+          effects,
         }),
         { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
       )
@@ -410,6 +572,7 @@ Deno.serve(async (req: Request) => {
         actions,
         followUps,
         effect,
+        effects,
       }),
       { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     )

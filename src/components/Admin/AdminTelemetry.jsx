@@ -14,8 +14,11 @@ import {
   CheckCircle2,
   Image as ImageIcon,
   ExternalLink,
+  Bot,
+  ThumbsUp,
 } from 'lucide-react'
 import dataService from '../../services/dataService'
+import { getAIFeedbackSummary } from '../../services/aiCompanionService'
 import { emitSound } from '../../utils/eventBus'
 
 function formatSpeedrunMs(ms) {
@@ -34,6 +37,7 @@ export default function AdminTelemetry() {
   const [speedruns, setSpeedruns] = useState([])
   const [profiles, setProfiles] = useState([])
   const [photos, setPhotos] = useState([])
+  const [aiFeedback, setAiFeedback] = useState(() => getAIFeedbackSummary())
   const [loading, setLoading] = useState(true)
   const [checkingHealth, setCheckingHealth] = useState(false)
 
@@ -51,6 +55,7 @@ export default function AdminTelemetry() {
     setSpeedruns(sr || [])
     setProfiles(pr || [])
     setPhotos(ph || [])
+    setAiFeedback(getAIFeedbackSummary())
     setLoading(false)
   }, [])
 
@@ -273,6 +278,53 @@ export default function AdminTelemetry() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* 2B. AI Companion Feedback Insights */}
+      <section className="p-5 bg-slate-900 border border-slate-800 rounded-2xl space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Bot size={17} className="text-indigo-400" />
+            <h3 className="text-sm font-bold text-slate-100">
+              AI Companion Insights ({aiFeedback.total} đánh giá)
+            </h3>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400">
+            <ThumbsUp size={13} />
+            {aiFeedback.helpfulRate}% hữu ích ({aiFeedback.upCount}/{aiFeedback.total})
+          </span>
+        </div>
+
+        {aiFeedback.recent.length === 0 ? (
+          <p className="text-xs text-slate-400">
+            Chưa có phản hồi 👍/👎 từ khách trong phiên trình duyệt hiện tại.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {aiFeedback.recent.slice(0, 5).map((item) => (
+              <div
+                key={item.messageId}
+                className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="font-medium text-slate-200 truncate">
+                    {item.prompt || item.replyPreview}
+                  </div>
+                  <div className="text-[11px] text-slate-400 truncate">{item.replyPreview}</div>
+                </div>
+                <span
+                  className={`shrink-0 px-2 py-0.5 rounded-full font-semibold ${
+                    item.rating === 'up'
+                      ? 'bg-emerald-500/15 text-emerald-300'
+                      : 'bg-rose-500/15 text-rose-300'
+                  }`}
+                >
+                  {item.rating === 'up' ? '👍' : '👎'} • {item.mode}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. Speedrun Moderation Table */}

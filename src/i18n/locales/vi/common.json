@@ -91,7 +91,10 @@
     "contact_or": "hoặc liên hệ qua",
     "playground_desc": "Fun experiments và mini-games",
     "code": "Code",
-    "demo": "Demo"
+    "demo": "Demo",
+    "case_study_problem": "Bài toán",
+    "case_study_arch": "Kiến trúc",
+    "case_study_impact": "Kết quả"
   },
   "music": {
     "open": "Mở Music Player",
@@ -663,7 +666,9 @@
       "slot_empty": "Trống",
       "slot_save": "Lưu",
       "slot_apply": "Dùng",
-      "slot_clear": "Xoá"
+      "slot_clear": "Xoá",
+      "copy_mood_link": "Sao chép Link Mood Phòng",
+      "mood_copied": "Đã sao chép Link Mood!"
     },
     "tactile": {
       "keepsake_whisper": "Tìm thấy Băng Cassette Vàng ẩn trong ngăn kéo (+30 XP)!",
@@ -798,7 +803,9 @@
       "action_walk_books": "Đi tới Tủ Sách",
       "action_walk_recordplayer": "Đi tới Máy Đĩa Than",
       "action_walk_bed": "Đi tới Giường",
-      "action_walk_guestbook": "Đi tới Sổ Lưu Niệm"
+      "action_walk_guestbook": "Đi tới Sổ Lưu Niệm",
+      "feedback_helpful": "Hữu ích",
+      "feedback_unhelpful": "Chưa chuẩn"
     },
     "quickcv": {
       "title": "Hồ Sơ Nhanh 2D (Quick-CV)",
