@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, memo } from 'react'
+import { useRef, useEffect, useState, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, ContactShadows } from '@react-three/drei'
 import * as THREE from 'three'
@@ -12,8 +12,6 @@ import {
   buildFallbackGitHubActivity,
   getDevPresence,
 } from '../../services/githubService'
-
-const deskWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
  * Monitor Component - Micro-bezel 3D Display with High-DPI screen
@@ -34,7 +32,7 @@ const Monitor = ({
   return (
     <group position={position} rotation={rotation} onClick={onClick}>
       {/* Monitor chassis - Ultra-slim micro-bezel 2mm */}
-      <RoundedBox args={[0.686, 0.406, 0.02]} radius={0.005} smoothness={4} castShadow>
+      <RoundedBox args={[0.686, 0.406, 0.02]} radius={0.005} smoothness={2} castShadow>
         <meshStandardMaterial color="#0c0d12" roughness={0.25} metalness={0.85} />
       </RoundedBox>
 
@@ -243,6 +241,7 @@ function SpeakerWooferPulse({ isPlaying, leftRef, rightRef }) {
 }
 
 function DeskSetup({ onProjectClick }) {
+  const deskWoodMaps = useMemo(() => texturePool.getFurnitureWoodMaps(), [])
   const deskLampOn = useStore((state) => state.deskLampOn)
   const toggleDeskLamp = useStore((state) => state.toggleDeskLamp)
   const activePanel = useStore((state) => state.activePanel)
@@ -250,6 +249,8 @@ function DeskSetup({ onProjectClick }) {
   const deskLedTheme = useStore((state) => state.deskLedTheme)
   const goldenRigOn = useStore((state) => state.goldenRigOn)
   const isRecordPlaying = useStore((state) => state.isRecordPlaying)
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
+  const graphicsMode = useStore((state) => state.graphicsMode)
   const leftWooferRef = useRef()
   const rightWooferRef = useRef()
   const ledHex = goldenRigOn ? '#fbbf24' : DESK_LED_HEX[deskLedTheme] || DESK_LED_HEX.indigo
@@ -258,6 +259,8 @@ function DeskSetup({ onProjectClick }) {
   const [devPresence, setDevPresence] = useState(() => getDevPresence())
 
   useEffect(() => {
+    if (!hasEnteredRoom) return undefined
+
     let isMounted = true
     import('../../services/dataService')
       .then(({ default: ds }) => ds.getProjects())
@@ -284,7 +287,7 @@ function DeskSetup({ onProjectClick }) {
       isMounted = false
       clearInterval(presenceTimer)
     }
-  }, [])
+  }, [hasEnteredRoom])
 
   const currentProject =
     activePanel === 'projects' && projectList.length > 0
@@ -303,7 +306,7 @@ function DeskSetup({ onProjectClick }) {
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <group position={[1.08, 0, 0.08]}>
         {/* Thân case ATX */}
-        <RoundedBox args={[0.23, 0.52, 0.48]} radius={0.014} smoothness={4} castShadow position={[0, 0.26, 0]}>
+        <RoundedBox args={[0.23, 0.52, 0.48]} radius={0.014} smoothness={2} castShadow position={[0, 0.26, 0]}>
           <meshStandardMaterial color="#0c0c12" metalness={0.5} roughness={0.3} />
         </RoundedBox>
 
@@ -389,7 +392,7 @@ function DeskSetup({ onProjectClick }) {
       <group position={[0, DESK_H, 0]}>
 
         {/* Mặt bàn dark walnut */}
-        <RoundedBox args={[2.3, 0.05, 1.1]} radius={0.013} smoothness={4} castShadow receiveShadow>
+        <RoundedBox args={[2.3, 0.05, 1.1]} radius={0.013} smoothness={2} castShadow receiveShadow>
           <meshStandardMaterial
             color="#1c1008"
             map={deskWoodMaps?.map || null}
@@ -404,16 +407,18 @@ function DeskSetup({ onProjectClick }) {
           <meshStandardMaterial color="#2a180c" roughness={0.72} />
         </mesh>
 
-        {/* Micro Contact Shadows trên mặt bàn (Bóng tiếp xúc mềm cho màn hình, bàn phím, cốc cà phê) */}
-        <ContactShadows
-          position={[0, 0.027, 0]}
-          scale={[2.2, 1.05]}
-          opacity={0.38}
-          blur={1.8}
-          far={0.35}
-          resolution={256}
-          frames={1}
-        />
+        {/* Micro Contact Shadows trên mặt bàn (chỉ bật ở High quality sau khi vào phòng để giảm overhead FBO ban đầu) */}
+        {hasEnteredRoom && graphicsMode === 'high' && (
+          <ContactShadows
+            position={[0, 0.027, 0]}
+            scale={[2.2, 1.05]}
+            opacity={0.38}
+            blur={1.8}
+            far={0.35}
+            resolution={256}
+            frames={1}
+          />
+        )}
         {/* Cạnh trước accent strip */}
         <mesh position={[0, -0.003, 0.548]}>
           <boxGeometry args={[2.27, 0.044, 0.005]} />
@@ -464,7 +469,7 @@ function DeskSetup({ onProjectClick }) {
           </mesh>
           {/* Cánh tay trái */}
           <group position={[-0.24, 0.59, 0]}>
-            <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.008, 0.008, 0.48, 8]} />
               <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
             </mesh>
@@ -476,7 +481,7 @@ function DeskSetup({ onProjectClick }) {
           </group>
           {/* Cánh tay phải */}
           <group position={[0.24, 0.59, 0]}>
-            <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+            <mesh rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.008, 0.008, 0.48, 8]} />
               <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.2} />
             </mesh>
@@ -510,7 +515,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── KEYBOARD (mechanical, per-key RGB) ── */}
         <group position={[0, 0.036, 0.25]}>
-          <RoundedBox args={[0.46, 0.022, 0.165]} radius={0.012} smoothness={4} castShadow>
+          <RoundedBox args={[0.46, 0.022, 0.165]} radius={0.012} smoothness={2}>
             <meshStandardMaterial color="#0f172a" metalness={0.1} roughness={0.72} />
           </RoundedBox>
           {[
@@ -535,7 +540,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── MOUSE (ergonomic) ── */}
         <group position={[0.36, 0.04, 0.25]}>
-          <RoundedBox args={[0.062, 0.03, 0.105]} radius={0.018} smoothness={6} castShadow>
+          <RoundedBox args={[0.062, 0.03, 0.105]} radius={0.018} smoothness={2}>
             <meshStandardMaterial color="#0c0c12" roughness={0.35} metalness={0.2} />
           </RoundedBox>
           {/* Nút trái */}
@@ -562,7 +567,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── LOA TRÃI (Studio monitor, hÆ°á»›ng ra phÃ­a trÆ°á»›c) ── */}
         <group position={[-0.88, 0.125, -0.18]}>
-          <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} castShadow>
+          <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} smoothness={2} castShadow>
             <meshStandardMaterial color="#0a0a0c" roughness={0.62} metalness={0.1} />
           </RoundedBox>
           {/* Front face tweeter */}
@@ -597,7 +602,7 @@ function DeskSetup({ onProjectClick }) {
 
         {/* ── LOA PHẢI ── */}
         <group position={[0.68, 0.125, -0.18]}>
-          <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} castShadow>
+          <RoundedBox args={[0.088, 0.2, 0.12]} radius={0.01} smoothness={2} castShadow>
             <meshStandardMaterial color="#0a0a0c" roughness={0.62} metalness={0.1} />
           </RoundedBox>
           <mesh position={[0, 0.064, 0.061]}>
@@ -656,7 +661,7 @@ function DeskSetup({ onProjectClick }) {
               }}
               style={{ cursor: 'pointer' }}
             >
-              <RoundedBox args={[0.28, 0.02, 0.03]} radius={0.006} castShadow>
+              <RoundedBox args={[0.28, 0.02, 0.03]} radius={0.006} smoothness={2}>
                 <meshStandardMaterial color="#0f172a" metalness={0.6} roughness={0.2} />
               </RoundedBox>
               {/* Dải LED ấm */}
@@ -671,12 +676,12 @@ function DeskSetup({ onProjectClick }) {
         {/* ── LY CÀ PHÊ ── */}
         <group position={[0.82, 0.024, 0.34]}>
           {/* ÄÄ©a lÃ³t */}
-          <mesh position={[0, 0.007, 0]} castShadow>
+          <mesh position={[0, 0.007, 0]}>
             <cylinderGeometry args={[0.038, 0.042, 0.012, 18]} />
             <meshStandardMaterial color="#f1f5f9" roughness={0.22} />
           </mesh>
           {/* Thân ly */}
-          <mesh position={[0, 0.054, 0]} castShadow>
+          <mesh position={[0, 0.054, 0]}>
             <cylinderGeometry args={[0.019, 0.016, 0.062, 16]} />
             <meshStandardMaterial color="#f1f5f9" roughness={0.22} />
           </mesh>
@@ -697,18 +702,18 @@ function DeskSetup({ onProjectClick }) {
         {/* ── LAPTOP (đóng, trên laptop stand nhôm) ── */}
         <group position={[-0.87, 0.025, 0.1]}>
           {/* Stand bar trước */}
-          <mesh position={[0, 0.022, 0.038]} rotation={[-0.2, 0, 0]} castShadow>
+          <mesh position={[0, 0.022, 0.038]} rotation={[-0.2, 0, 0]}>
             <boxGeometry args={[0.21, 0.007, 0.055]} />
             <meshStandardMaterial color="#2d3748" metalness={0.74} roughness={0.2} />
           </mesh>
           {/* Stand bar sau */}
-          <mesh position={[0, 0.022, -0.04]} rotation={[0.42, 0, 0]} castShadow>
+          <mesh position={[0, 0.022, -0.04]} rotation={[0.42, 0, 0]}>
             <boxGeometry args={[0.21, 0.007, 0.065]} />
             <meshStandardMaterial color="#2d3748" metalness={0.74} roughness={0.2} />
           </mesh>
           {/* Laptop body */}
           <group position={[0, 0.048, -0.016]} rotation={[-0.07, 0, 0]}>
-            <RoundedBox args={[0.23, 0.012, 0.165]} radius={0.009} smoothness={4} castShadow>
+            <RoundedBox args={[0.23, 0.012, 0.165]} radius={0.009} smoothness={2} castShadow>
               <meshStandardMaterial color="#8fa3b8" metalness={0.82} roughness={0.1} />
             </RoundedBox>
             {/* Apple-style logo */}

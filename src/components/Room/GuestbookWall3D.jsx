@@ -29,6 +29,7 @@ const NOTE_SLOTS = [
 
 function GuestbookWall3D() {
   const openGuestbook = useStore((state) => state.openGuestbook)
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const [notes, setNotes] = useState([
     { id: 'seed_1', color: '#fef08a' },
     { id: 'seed_2', color: '#bae6fd' },
@@ -36,6 +37,17 @@ function GuestbookWall3D() {
   ])
 
   useEffect(() => {
+    const unsubLocal = eventBus.on(APP_EVENTS.GUESTBOOK_UPDATED, (newNote) => {
+      if (!newNote) return
+      setNotes((prev) => [newNote, ...prev].slice(0, 6))
+    })
+
+    if (!hasEnteredRoom) {
+      return () => {
+        unsubLocal()
+      }
+    }
+
     let active = true
     let unsubLive = null
 
@@ -54,17 +66,12 @@ function GuestbookWall3D() {
       })
       .catch(() => {})
 
-    const unsubLocal = eventBus.on(APP_EVENTS.GUESTBOOK_UPDATED, (newNote) => {
-      if (!newNote) return
-      setNotes((prev) => [newNote, ...prev].slice(0, 6))
-    })
-
     return () => {
       active = false
       unsubLocal()
       unsubLive?.()
     }
-  }, [])
+  }, [hasEnteredRoom])
 
   return (
     <InteractiveObject name="guestbook" onClick={openGuestbook} hoverLift={0.04}>

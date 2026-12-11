@@ -1,12 +1,10 @@
-import { useRef, memo } from 'react'
+import { useRef, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import { COLORS } from './colors'
 import useStore from '../../store/useStore'
 import { texturePool } from './pools/TexturePool'
-
-const linenMaps = texturePool.getLinenFabricMaps()
 
 /**
  * Bed - Giường ngủ bệt Japandi cao cấp & Tủ đầu giường tiện nghi
@@ -19,13 +17,6 @@ const bedLegGeo = new THREE.CylinderGeometry(0.032, 0.038, 0.09, 12)
 const bedFerruleGeo = new THREE.CylinderGeometry(0.034, 0.038, 0.024, 12)
 const bedLegMat = new THREE.MeshStandardMaterial({ color: '#8a5e38', roughness: 0.6 })
 const bedBrassMat = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })
-const headboardTuftMat = new THREE.MeshStandardMaterial({
-  color: '#ece5db',
-  map: linenMaps?.map || null,
-  bumpMap: linenMaps?.bumpMap || null,
-  bumpScale: 0.008,
-  roughness: 0.88,
-})
 
 // Reusable Color instances for phone glow (Zero GC in useFrame)
 const _phoneNightColor = new THREE.Color('#38bdf8')
@@ -52,6 +43,18 @@ function Bed() {
   const oakWood = '#b08053'
   const oakDark = '#8a5e38'
   const brassColor = '#d4af37'
+  const linenMaps = useMemo(() => texturePool.getLinenFabricMaps(), [])
+  const headboardTuftMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#ece5db',
+        map: linenMaps?.map || null,
+        bumpMap: linenMaps?.bumpMap || null,
+        bumpScale: 0.008,
+        roughness: 0.88,
+      }),
+    [linenMaps]
+  )
 
   // Phone notification pulse & Bed Duvet / Mattress / Pillow Dynamic Reactivity
   useFrame((state, delta) => {
@@ -183,7 +186,7 @@ function Bed() {
         <RoundedBox
           args={[1.68, 0.22, 2.16]}
           radius={0.03}
-          smoothness={4}
+          smoothness={2}
           position={[0, 0.11, 0]}
           castShadow
           receiveShadow
@@ -200,14 +203,14 @@ function Bed() {
         ].map(([x, z], i) => (
           <group key={i} position={[x, 0, z]}>
             <mesh position={[0, 0.045, 0]} castShadow geometry={bedLegGeo} material={bedLegMat} />
-            <mesh position={[0, 0.012, 0]} castShadow geometry={bedFerruleGeo} material={bedBrassMat} />
+            <mesh position={[0, 0.012, 0]} geometry={bedFerruleGeo} material={bedBrassMat} />
           </group>
         ))}
 
         {/* ── 2. ĐẦU GIƯỜNG BỌC NỆM MÚI DỌC (Upholstered Slatted Headboard) ── */}
         <group position={[0, 0.72, -1.04]}>
           {/* Khung gỗ viền đầu giường */}
-          <RoundedBox args={[1.68, 0.75, 0.08]} radius={0.02} smoothness={4} castShadow>
+          <RoundedBox args={[1.68, 0.75, 0.08]} radius={0.02} smoothness={2} castShadow>
             <meshStandardMaterial color={oakDark} roughness={0.6} metalness={0.04} />
           </RoundedBox>
 
@@ -217,9 +220,8 @@ function Bed() {
               key={i}
               args={[0.22, 0.65, 0.04]}
               radius={0.015}
-              smoothness={4}
+              smoothness={2}
               position={[x, 0, 0.04]}
-              castShadow
               material={headboardTuftMat}
             />
           ))}
@@ -230,7 +232,7 @@ function Bed() {
           <RoundedBox
             args={[1.52, 0.2, 1.98]}
             radius={0.04}
-            smoothness={4}
+            smoothness={2}
             position={[0, 0, 0]}
             castShadow
             receiveShadow
@@ -242,7 +244,7 @@ function Bed() {
           <RoundedBox
             args={[1.53, 0.08, 1.99]}
             radius={0.03}
-            smoothness={4}
+            smoothness={2}
             position={[0, -0.06, 0]}
           >
             <meshStandardMaterial
@@ -258,7 +260,7 @@ function Bed() {
         {/* ── 4. BỘ GỐI PHÂN TẦNG (Layered Cushions) ── */}
         {/* 2 gối ngủ chính có độ phồng êm */}
         <group ref={pillowLeftRef} position={[-0.38, 0.45, -0.68]} rotation={[-0.15, 0, 0]}>
-          <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={4} castShadow>
+          <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={2} castShadow>
             <meshStandardMaterial
               color="#ffffff"
               map={linenMaps?.map || null}
@@ -275,7 +277,7 @@ function Bed() {
         </group>
 
         <group ref={pillowRightRef} position={[0.38, 0.45, -0.68]} rotation={[-0.15, 0, 0]}>
-          <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={4} castShadow>
+          <RoundedBox args={[0.54, 0.13, 0.38]} radius={0.045} smoothness={2} castShadow>
             <meshStandardMaterial
               color="#ffffff"
               map={linenMaps?.map || null}
@@ -293,12 +295,12 @@ function Bed() {
 
         {/* 2 gối tựa trang trí nhỏ hơn màu xám ấm phía trước */}
         <group ref={cushionLeftRef} position={[-0.32, 0.49, -0.48]} rotation={[-0.3, 0, 0.08]}>
-          <RoundedBox args={[0.42, 0.1, 0.28]} radius={0.035} smoothness={4} castShadow>
+          <RoundedBox args={[0.42, 0.1, 0.28]} radius={0.035} smoothness={2}>
             <meshStandardMaterial color="#d4cbbe" roughness={0.88} />
           </RoundedBox>
         </group>
         <group position={[0.32, 0.49, -0.48]} rotation={[-0.3, 0, -0.08]}>
-          <RoundedBox args={[0.42, 0.1, 0.28]} radius={0.035} smoothness={4} castShadow>
+          <RoundedBox args={[0.42, 0.1, 0.28]} radius={0.035} smoothness={2}>
             <meshStandardMaterial color="#c9beb0" roughness={0.88} />
           </RoundedBox>
         </group>
@@ -309,7 +311,7 @@ function Bed() {
           <RoundedBox
             args={[1.44, 0.12, 1.34]}
             radius={0.05}
-            smoothness={4}
+            smoothness={2}
             position={[0, 0, 0]}
             castShadow
             receiveShadow
@@ -327,7 +329,7 @@ function Bed() {
           <RoundedBox
             args={[1.42, 0.08, 0.26]}
             radius={0.03}
-            smoothness={4}
+            smoothness={2}
             position={[0, 0.05, -0.62]}
             castShadow
             receiveShadow
@@ -344,7 +346,7 @@ function Bed() {
           {/* ── 6. DẢI CHĂN LEN TRANG TRÍ (Terracotta Waffle Throw Runner) ── */}
           <group position={[0, 0.062, 0.4]}>
             {/* Dải chăn vắt ngang đuôi giường */}
-            <RoundedBox args={[1.45, 0.035, 0.46]} radius={0.015} smoothness={4} castShadow receiveShadow>
+            <RoundedBox args={[1.45, 0.035, 0.46]} radius={0.015} smoothness={2} receiveShadow>
               <meshStandardMaterial
                 color="#b85842"
                 map={linenMaps?.map || null}
@@ -381,7 +383,7 @@ function Bed() {
         <RoundedBox
           args={[0.48, 0.46, 0.46]}
           radius={0.02}
-          smoothness={4}
+          smoothness={2}
           position={[0, 0.28, 0]}
           castShadow
           receiveShadow
@@ -396,19 +398,19 @@ function Bed() {
           [-0.18, 0.18],
           [0.18, 0.18],
         ].map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.04, z]} castShadow>
+          <mesh key={i} position={[x, 0.04, z]}>
             <cylinderGeometry args={[0.012, 0.016, 0.08, 8]} />
             <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.25} />
           </mesh>
         ))}
 
         {/* Ngăn kéo có viền */}
-        <mesh position={[0, 0.36, 0.235]} castShadow>
+        <mesh position={[0, 0.36, 0.235]}>
           <boxGeometry args={[0.42, 0.16, 0.015]} />
           <meshStandardMaterial color={oakDark} roughness={0.65} />
         </mesh>
         {/* Tay nắm núm tròn đồng thau (Brass Knob) */}
-        <mesh position={[0, 0.36, 0.25]} castShadow>
+        <mesh position={[0, 0.36, 0.25]}>
           <sphereGeometry args={[0.014, 12, 12]} />
           <meshStandardMaterial color={brassColor} metalness={0.92} roughness={0.2} />
         </mesh>
@@ -424,12 +426,12 @@ function Bed() {
           }}
         >
           {/* Chân đế kim loại vàng đồng */}
-          <mesh position={[0, 0.012, 0]} castShadow>
+          <mesh position={[0, 0.012, 0]}>
             <cylinderGeometry args={[0.048, 0.054, 0.024, 16]} />
             <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.22} />
           </mesh>
           {/* Trục thân đèn mạ vàng thanh mảnh */}
-          <mesh position={[0, 0.11, 0]} castShadow>
+          <mesh position={[0, 0.11, 0]}>
             <cylinderGeometry args={[0.008, 0.008, 0.18, 10]} />
             <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.22} />
           </mesh>
@@ -460,7 +462,7 @@ function Bed() {
             <meshStandardMaterial color="#c29b68" roughness={0.85} />
           </mesh>
           {/* Thân ly thủy tinh có khúc xạ ánh sáng */}
-          <mesh position={[0, 0.038, 0]} castShadow>
+          <mesh position={[0, 0.038, 0]}>
             <cylinderGeometry args={[0.024, 0.02, 0.065, 14, 1, true]} />
             <meshStandardMaterial
               color="#ffffff"
@@ -486,7 +488,7 @@ function Bed() {
 
         {/* C. Cuốn sổ tay bọc da (Leather Notebook with Bookmark) */}
         <group position={[0.08, 0.51, 0.1]} rotation={[0, 0.22, 0]}>
-          <RoundedBox args={[0.14, 0.016, 0.19]} radius={0.004} smoothness={4} castShadow>
+          <RoundedBox args={[0.14, 0.016, 0.19]} radius={0.004} smoothness={2}>
             <meshStandardMaterial color="#451a03" roughness={0.7} />
           </RoundedBox>
           <mesh position={[0.004, 0, 0]}>
@@ -505,7 +507,6 @@ function Bed() {
           ref={phoneRef}
           position={[-0.08, 0.52, 0.12]}
           rotation={[-Math.PI / 2, 0, 0.25]}
-          castShadow
         >
           <boxGeometry args={[0.085, 0.165, 0.009]} />
           <meshStandardMaterial color="#0f172a" emissive="#00ff00" emissiveIntensity={0.5} />

@@ -70,7 +70,7 @@ function FloorDetails() {
         </group>
 
         {/* Gáy tạp chí ở giữa */}
-        <mesh position={[0, 0.003, 0]} castShadow>
+        <mesh position={[0, 0.003, 0]}>
           <boxGeometry args={[0.018, 0.008, 0.282]} />
           <meshStandardMaterial color="#1a202c" roughness={0.6} />
         </mesh>
@@ -79,20 +79,20 @@ function FloorDetails() {
       {/* ── 3. Tay cầm chơi game công thái học thế hệ mới (Next-Gen Game Controller) ── */}
       <group position={[0.15, 0.022, 0.92]} rotation={[0, -0.4, 0]}>
         {/* Thân chính bo cong (Main Shell) */}
-        <RoundedBox args={[0.14, 0.03, 0.09]} radius={0.012} smoothness={4} castShadow>
+        <RoundedBox args={[0.14, 0.03, 0.09]} radius={0.012} smoothness={2} castShadow>
           <meshStandardMaterial color="#f1f5f9" roughness={0.3} metalness={0.1} />
         </RoundedBox>
 
         {/* 2 tay nắm vát công thái học (Grip Handles) */}
         {[-0.055, 0.055].map((gx, gi) => (
-          <mesh key={gi} position={[gx, -0.004, 0.03]} rotation={[0.2, 0, gi === 0 ? 0.25 : -0.25]} castShadow>
+          <mesh key={gi} position={[gx, -0.004, 0.03]} rotation={[0.2, 0, gi === 0 ? 0.25 : -0.25]}>
             <cylinderGeometry args={[0.016, 0.02, 0.06, 12]} />
             <meshStandardMaterial color="#1e293b" roughness={0.7} />
           </mesh>
         ))}
 
         {/* Bàn di cảm ứng trung tâm (Touchpad) */}
-        <RoundedBox args={[0.045, 0.004, 0.03]} radius={0.002} smoothness={4} position={[0, 0.016, -0.01]}>
+        <RoundedBox args={[0.045, 0.004, 0.03]} radius={0.002} smoothness={2} position={[0, 0.016, -0.01]}>
           <meshStandardMaterial color="#334155" roughness={0.4} />
         </RoundedBox>
 
@@ -160,7 +160,7 @@ function FloorDetails() {
         ].map((s, idx) => (
           <group key={idx} position={[s.x, 0, 0]} rotation={[0, s.rot, 0]}>
             {/* Đế dép cao su chống trượt */}
-            <RoundedBox args={[0.09, 0.014, 0.22]} radius={0.018} smoothness={4} castShadow>
+            <RoundedBox args={[0.09, 0.014, 0.22]} radius={0.018} smoothness={2}>
               <meshStandardMaterial color="#d4c8b8" roughness={0.8} />
             </RoundedBox>
             {/* Lớp lót lông cừu bên trong */}
@@ -170,7 +170,7 @@ function FloorDetails() {
             </mesh>
             {/* Quai vòm bọc lông mềm phía trên (Fleece Upper) */}
             <group position={[0, 0.032, -0.03]} rotation={[0.4, 0, 0]}>
-              <mesh rotation={[0, 0, -Math.PI / 2]} castShadow>
+              <mesh rotation={[0, 0, -Math.PI / 2]}>
                 <cylinderGeometry args={[0.048, 0.052, 0.12, 14, 1, false, 0, Math.PI]} />
                 <meshStandardMaterial color="#e5d0be" roughness={0.95} side={2} />
               </mesh>
@@ -182,12 +182,12 @@ function FloorDetails() {
       {/* ── 5. Balo Canvas cá nhân gần bàn làm việc (Canvas Backpack) ── */}
       <group position={[-3.25, 0, -1.85]} rotation={[0, 0.45, 0]}>
         {/* Thân balo vải canvas dày dặn */}
-        <RoundedBox args={[0.26, 0.36, 0.18]} radius={0.035} smoothness={4} position={[0, 0.18, 0]} castShadow>
+        <RoundedBox args={[0.26, 0.36, 0.18]} radius={0.035} smoothness={2} position={[0, 0.18, 0]} castShadow>
           <meshStandardMaterial color="#2c3e35" roughness={0.85} />
         </RoundedBox>
 
         {/* Ngăn phụ khóa kéo phía trước */}
-        <RoundedBox args={[0.22, 0.16, 0.06]} radius={0.02} smoothness={4} position={[0, 0.12, 0.11]} castShadow>
+        <RoundedBox args={[0.22, 0.16, 0.06]} radius={0.02} smoothness={2} position={[0, 0.12, 0.11]}>
           <meshStandardMaterial color="#384f44" roughness={0.85} />
         </RoundedBox>
         {/* Khóa kéo đồng */}
@@ -197,14 +197,14 @@ function FloorDetails() {
         </mesh>
 
         {/* Quai xách đỉnh balo */}
-        <mesh position={[0, 0.375, 0]} rotation={[0, 0, 0]} castShadow>
+        <mesh position={[0, 0.375, 0]} rotation={[0, 0, 0]}>
           <torusGeometry args={[0.035, 0.008, 6, 12, Math.PI]} />
           <meshStandardMaterial color="#1a2620" roughness={0.9} />
         </mesh>
 
         {/* Hai dây đeo lưng phía sau có khóa cài */}
         {[-0.08, 0.08].map((sx, si) => (
-          <mesh key={si} position={[sx, 0.18, -0.095]} castShadow>
+          <mesh key={si} position={[sx, 0.18, -0.095]}>
             <boxGeometry args={[0.034, 0.28, 0.015]} />
             <meshStandardMaterial color="#1a2620" roughness={0.9} />
           </mesh>
@@ -216,7 +216,7 @@ function FloorDetails() {
         <group rotation={[0, Math.PI / 2, 0]}>
           <group rotation={[Math.PI / 2, 0, 0]}>
             {/* Mặt ván gỗ phong bo cong (Nose & Tail Kick) */}
-            <RoundedBox args={[0.18, 0.014, 0.72]} radius={0.01} smoothness={4} position={[0, 0, 0]} castShadow receiveShadow>
+            <RoundedBox args={[0.18, 0.014, 0.72]} radius={0.01} smoothness={2} position={[0, 0, 0]} castShadow receiveShadow>
               <meshStandardMaterial color="#d4a373" roughness={0.6} />
             </RoundedBox>
 
@@ -235,7 +235,7 @@ function FloorDetails() {
                 <mesh position={[0, 0, 0]} rotation={[0, 0, Math.PI / 2]} geometry={skateAxleGeo} material={skateAxleMat} />
                 {/* 2 bánh xe Urethane vàng cam */}
                 {[-0.075, 0.075].map((wx, wi) => (
-                  <mesh key={wi} position={[wx, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow geometry={skateWheelGeo} material={skateWheelMat} />
+                  <mesh key={wi} position={[wx, 0, 0]} rotation={[0, 0, Math.PI / 2]} geometry={skateWheelGeo} material={skateWheelMat} />
                 ))}
               </group>
             ))}

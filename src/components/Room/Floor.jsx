@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
+import React, { useRef, useEffect, useMemo, forwardRef, useImperativeHandle } from 'react'
 import * as THREE from 'three'
 import { RoundedBox } from '@react-three/drei'
 import gsap from 'gsap'
@@ -18,14 +18,9 @@ import { texturePool } from './pools/TexturePool'
  * 4. Thảm len Japandi cuộn mở bung ra từ tâm phòng
  */
 
-const oakMaps = texturePool.getOakWoodMaps()
-const rugMaps = texturePool.getRugWeaveMaps()
-
-// Shared Flyweight Materials (Roughness 0.54 & Procedural Wood Grain)
+// Shared Flyweight Materials (Roughness 0.54 & Procedural Wood Grain — hydrated lazily on first mount)
 const mainFloorMat = new THREE.MeshStandardMaterial({
   color: '#7a522f',
-  map: oakMaps?.map || null,
-  bumpMap: oakMaps?.bumpMap || null,
   bumpScale: 0.008,
   roughness: 0.54,
   metalness: 0.0,
@@ -33,8 +28,6 @@ const mainFloorMat = new THREE.MeshStandardMaterial({
 
 const plankMatA = new THREE.MeshStandardMaterial({
   color: '#875d38',
-  map: oakMaps?.map || null,
-  bumpMap: oakMaps?.bumpMap || null,
   bumpScale: 0.008,
   roughness: 0.54,
   metalness: 0.0,
@@ -42,8 +35,6 @@ const plankMatA = new THREE.MeshStandardMaterial({
 
 const plankMatB = new THREE.MeshStandardMaterial({
   color: '#6e4726',
-  map: oakMaps?.map || null,
-  bumpMap: oakMaps?.bumpMap || null,
   bumpScale: 0.008,
   roughness: 0.54,
   metalness: 0.0,
@@ -58,19 +49,37 @@ const grooveMat = new THREE.MeshBasicMaterial({
 // Thảm len Japandi ấm cúng với bump dệt sợi
 const rugBaseMat = new THREE.MeshStandardMaterial({
   color: '#cfc5b4',
-  map: rugMaps?.map || null,
-  bumpMap: rugMaps?.bumpMap || null,
   bumpScale: 0.012,
   roughness: 0.95,
   metalness: 0.0,
 })
 const rugInnerMat = new THREE.MeshStandardMaterial({
   color: '#ede6db',
-  map: rugMaps?.map || null,
-  bumpMap: rugMaps?.bumpMap || null,
   bumpScale: 0.012,
   roughness: 0.96,
 })
+
+let _floorTexturesAttached = false
+function ensureFloorTextures() {
+  if (_floorTexturesAttached) return
+  _floorTexturesAttached = true
+  const oakMaps = texturePool.getOakWoodMaps()
+  const rugMaps = texturePool.getRugWeaveMaps()
+  if (oakMaps) {
+    for (const mat of [mainFloorMat, plankMatA, plankMatB]) {
+      mat.map = oakMaps.map || null
+      mat.bumpMap = oakMaps.bumpMap || null
+      mat.needsUpdate = true
+    }
+  }
+  if (rugMaps) {
+    for (const mat of [rugBaseMat, rugInnerMat]) {
+      mat.map = rugMaps.map || null
+      mat.bumpMap = rugMaps.bumpMap || null
+      mat.needsUpdate = true
+    }
+  }
+}
 const rugBorderMat = new THREE.MeshStandardMaterial({ color: '#8c4e3e', roughness: 0.92 })
 const rugStripeMatA = new THREE.MeshStandardMaterial({ color: '#a05442', roughness: 0.90 })
 const rugStripeMatB = new THREE.MeshStandardMaterial({ color: '#4f5f4e', roughness: 0.90 })
@@ -102,6 +111,7 @@ const RUG_THEMES = {
 const NUM_PLANKS = 16
 
 const Floor = forwardRef(function Floor({ timeline }, ref) {
+  useMemo(() => ensureFloorTextures(), [])
   const plinthRef = useRef()
   const baseFloorRef = useRef()
   const rugGroupRef = useRef()

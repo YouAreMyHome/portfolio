@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -6,9 +6,6 @@ import InteractiveObject from './InteractiveObject'
 import useStore from '../../store/useStore'
 import { texturePool } from './pools/TexturePool'
 import { emitSound } from '../../utils/eventBus'
-
-const oakMaps = texturePool.getOakWoodMaps()
-const linenMaps = texturePool.getLinenFabricMaps()
 
 // Module-level zero-allocation scratch helpers
 const _bpDummy = new THREE.Object3D()
@@ -23,7 +20,6 @@ const LOUNGE_ACCENTS = {
 // ── Shared Palette Materials ──
 const oakMat = new THREE.MeshStandardMaterial({
   color: '#a8784d',
-  map: oakMaps?.map || null,
   roughness: 0.58,
 })
 const darkWalnutMat = new THREE.MeshStandardMaterial({ color: '#332014', roughness: 0.65 })
@@ -36,8 +32,6 @@ const rubberMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 
 
 const cushionMat = new THREE.MeshStandardMaterial({
   color: '#efe8dd',
-  map: linenMaps?.map || null,
-  bumpMap: linenMaps?.bumpMap || null,
   bumpScale: 0.01,
   roughness: 0.94,
 })
@@ -45,9 +39,27 @@ const pillowPrimaryMat = new THREE.MeshStandardMaterial({ color: '#a8553f', roug
 const pillowSecondaryMat = new THREE.MeshStandardMaterial({ color: '#556b58', roughness: 0.9 })
 const blanketMat = new THREE.MeshStandardMaterial({
   color: '#c26d53',
-  map: linenMaps?.map || null,
   roughness: 0.96,
 })
+
+let _balconyPropsTexturesAttached = false
+function ensureBalconyPropsTextures() {
+  if (_balconyPropsTexturesAttached) return
+  _balconyPropsTexturesAttached = true
+  const oakMaps = texturePool.getOakWoodMaps()
+  const linenMaps = texturePool.getLinenFabricMaps()
+  if (oakMaps) {
+    oakMat.map = oakMaps.map || null
+    oakMat.needsUpdate = true
+  }
+  if (linenMaps) {
+    cushionMat.map = linenMaps.map || null
+    cushionMat.bumpMap = linenMaps.bumpMap || null
+    cushionMat.needsUpdate = true
+    blanketMat.map = linenMaps.map || null
+    blanketMat.needsUpdate = true
+  }
+}
 const creamLinenMat = new THREE.MeshStandardMaterial({ color: '#f5efe6', roughness: 0.88 })
 
 const ceramicWhiteMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.32 })
@@ -334,6 +346,7 @@ const STEAM_OFFSETS = [
 ]
 
 export const BalconyACUnit = memo(function BalconyACUnit() {
+  useMemo(() => ensureBalconyPropsTextures(), [])
   const louversRef = useRef(null)
   const fanRef = useRef(null)
 
@@ -372,7 +385,7 @@ export const BalconyACUnit = memo(function BalconyACUnit() {
 
       {/* Main casing & beveled cap */}
       <mesh castShadow receiveShadow geometry={acBodyGeo} material={acShellMat} />
-      <mesh position={[0, 0.26, 0]} castShadow geometry={acTopCapGeo} material={acCapMat} />
+      <mesh position={[0, 0.26, 0]} geometry={acTopCapGeo} material={acCapMat} />
 
       {/* Fan shroud & spinning 4-blade impeller */}
       <mesh position={[0.198, 0, -0.1]} rotation={[0, 0, Math.PI / 2]} geometry={acShroudGeo} material={acShroudMat} />
@@ -413,9 +426,9 @@ export const BalconyHerbShelf = memo(function BalconyHerbShelf() {
 
       {/* Detailed Brass Watering Can */}
       <group position={[0.01, 0.075, -0.21]} rotation={[0, 0.35, 0]}>
-        <mesh castShadow geometry={waterCanBodyGeo} material={brassMat} />
+        <mesh geometry={waterCanBodyGeo} material={brassMat} />
         <mesh position={[-0.02, 0.045, 0]} rotation={[0, Math.PI / 2, 0]} geometry={waterCanHandleGeo} material={brassMat} />
-        <mesh position={[0.072, 0.02, 0]} rotation={[0, 0, -0.78]} castShadow geometry={waterCanSpoutGeo} material={brassMat} />
+        <mesh position={[0.072, 0.02, 0]} rotation={[0, 0, -0.78]} geometry={waterCanSpoutGeo} material={brassMat} />
         <mesh position={[0.125, 0.068, 0]} rotation={[0, 0, 2.35]} geometry={waterCanRoseGeo} material={copperMat} />
       </group>
 
@@ -426,7 +439,7 @@ export const BalconyHerbShelf = memo(function BalconyHerbShelf() {
         { z: 0.31, potMat: sagePotMat, isSucculent: false },
       ].map((p, idx) => (
         <group key={idx} position={[0.01, 0.052, p.z]}>
-          <mesh castShadow geometry={miniPotGeo} material={p.potMat} />
+          <mesh geometry={miniPotGeo} material={p.potMat} />
           <mesh position={[0, 0.036, 0]} geometry={miniPotRimGeo} material={p.potMat} />
           <mesh position={[0, 0.039, 0]} geometry={miniSoilGeo} material={soilMat} />
           {p.isSucculent ? (
@@ -503,6 +516,7 @@ export const BalconyWindChime = memo(function BalconyWindChime() {
 })
 
 export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
+  useMemo(() => ensureBalconyPropsTextures(), [])
   const slatsRef = useRef(null)
 
   useEffect(() => {
@@ -551,10 +565,10 @@ export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
           [0.86, -0.32],
           [0.86, 0.32],
         ].map(([px, pz], idx) => (
-          <mesh key={idx} position={[px, 0.35, pz]} castShadow geometry={benchArmPostGeo} material={oakMat} />
+          <mesh key={idx} position={[px, 0.35, pz]} geometry={benchArmPostGeo} material={oakMat} />
         ))}
-        <mesh position={[-0.86, 0.5, -0.36]} castShadow geometry={benchBackPostGeo} material={oakMat} />
-        <mesh position={[0.86, 0.5, -0.36]} castShadow geometry={benchBackPostGeo} material={oakMat} />
+        <mesh position={[-0.86, 0.5, -0.36]} geometry={benchBackPostGeo} material={oakMat} />
+        <mesh position={[0.86, 0.5, -0.36]} geometry={benchBackPostGeo} material={oakMat} />
         <mesh position={[0, 0.72, -0.36]} castShadow geometry={benchBackRailGeo} material={oakMat} />
         <instancedMesh
           ref={slatsRef}
@@ -567,7 +581,7 @@ export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
         <RoundedBox
           args={[1.64, 0.11, 0.66]}
           radius={0.03}
-          smoothness={3}
+          smoothness={2}
           position={[0, 0.35, 0.02]}
           castShadow
           receiveShadow
@@ -578,22 +592,20 @@ export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
         <RoundedBox
           args={[0.36, 0.27, 0.12]}
           radius={0.035}
-          smoothness={3}
+          smoothness={2}
           position={[-0.54, 0.51, -0.18]}
           rotation={[-0.22, 0.24, 0.06]}
-          castShadow
           material={pillowPrimaryMat}
         />
         <RoundedBox
           args={[0.31, 0.24, 0.11]}
           radius={0.035}
-          smoothness={3}
+          smoothness={2}
           position={[-0.22, 0.49, -0.21]}
           rotation={[-0.18, -0.12, -0.04]}
-          castShadow
           material={pillowSecondaryMat}
         />
-        <mesh position={[0.52, 0.46, -0.14]} rotation={[0, 0, Math.PI / 2]} castShadow geometry={bolsterGeo} material={creamLinenMat} />
+        <mesh position={[0.52, 0.46, -0.14]} rotation={[0, 0, Math.PI / 2]} geometry={bolsterGeo} material={creamLinenMat} />
 
         {/* Draped Knitted Throw Blanket over Right Edge */}
         <group position={[0.64, 0.415, 0.04]}>
@@ -603,13 +615,13 @@ export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
 
         {/* Dev's Cassette Walkman & Over-Ear Headphones on Bench */}
         <group position={[0.14, 0.418, 0.14]} rotation={[0, -0.28, 0]}>
-          <mesh castShadow geometry={walkmanGeo} material={walkmanBodyMat} />
+          <mesh geometry={walkmanGeo} material={walkmanBodyMat} />
           <mesh position={[0, 0.014, 0.01]} geometry={walkmanWinGeo} material={silverMat} />
         </group>
         <group position={[0.3, 0.422, 0.18]} rotation={[Math.PI / 2, 0.15, 0.45]}>
           <mesh geometry={hpBandGeo} material={headphonePadMat} />
-          <mesh position={[-0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow geometry={hpCupGeo} material={headphonePadMat} />
-          <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow geometry={hpCupGeo} material={headphonePadMat} />
+          <mesh position={[-0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} geometry={hpCupGeo} material={headphonePadMat} />
+          <mesh position={[0.075, 0, 0]} rotation={[0, 0, Math.PI / 2]} geometry={hpCupGeo} material={headphonePadMat} />
         </group>
       </group>
 
@@ -627,19 +639,19 @@ export const BalconyLounge = memo(function BalconyLounge({ rugTheme }) {
         />
         <group rotation={[0, 0.25, 0]}>
           <mesh position={[0, 0.009, 0]} receiveShadow geometry={crateBottomGeo} material={cedarMat} />
-          <mesh position={[0, 0.1, -0.13]} castShadow geometry={crateSideGeo} material={cedarMat} />
-          <mesh position={[0, 0.1, 0.13]} castShadow geometry={crateSideGeo} material={cedarMat} />
-          <mesh position={[-0.15, 0.1, 0]} castShadow geometry={crateEndGeo} material={cedarMat} />
-          <mesh position={[0.15, 0.1, 0]} castShadow geometry={crateEndGeo} material={cedarMat} />
-          <mesh position={[-0.08, 0.13, 0]} rotation={[0, 0, 0.12]} castShadow geometry={magBookGeo} material={magRedMat} />
-          <mesh position={[-0.03, 0.13, 0.01]} rotation={[0, 0.08, 0.05]} castShadow geometry={magBookGeo} material={magAmberMat} />
-          <mesh position={[0.03, 0.13, -0.01]} rotation={[0, -0.05, -0.08]} castShadow geometry={magBookGeo} material={magBlueMat} />
+          <mesh position={[0, 0.1, -0.13]} geometry={crateSideGeo} material={cedarMat} />
+          <mesh position={[0, 0.1, 0.13]} geometry={crateSideGeo} material={cedarMat} />
+          <mesh position={[-0.15, 0.1, 0]} geometry={crateEndGeo} material={cedarMat} />
+          <mesh position={[0.15, 0.1, 0]} geometry={crateEndGeo} material={cedarMat} />
+          <mesh position={[-0.08, 0.13, 0]} rotation={[0, 0, 0.12]} geometry={magBookGeo} material={magRedMat} />
+          <mesh position={[-0.03, 0.13, 0.01]} rotation={[0, 0.08, 0.05]} geometry={magBookGeo} material={magAmberMat} />
+          <mesh position={[0.03, 0.13, -0.01]} rotation={[0, -0.05, -0.08]} geometry={magBookGeo} material={magBlueMat} />
         </group>
       </group>
 
       {/* Steaming Coffee Mug perched on Right Oak Handrail */}
       <group position={[2.9, 0.96, 0.42]}>
-        <mesh castShadow geometry={railMugGeo} material={ceramicWhiteMat} />
+        <mesh geometry={railMugGeo} material={ceramicWhiteMat} />
         <mesh position={[0.035, 0, 0]} rotation={[0, 0, -Math.PI / 2]} geometry={railMugHandleGeo} material={ceramicWhiteMat} />
         <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={railMugCoffeeGeo} material={coffeeMat} />
       </group>
@@ -696,8 +708,8 @@ export const BalconyTeaTable = memo(function BalconyTeaTable({ isLit }) {
           <mesh castShadow geometry={kyusuBodyGeo} material={stonewareMat} />
           <mesh position={[0, 0.056, 0]} geometry={kyusuLidGeo} material={stonewareMat} />
           <mesh position={[0, 0.068, 0]} geometry={kyusuKnobGeo} material={oakMat} />
-          <mesh position={[0.065, 0.015, 0]} rotation={[0, 0, -0.78]} castShadow geometry={kyusuSpoutGeo} material={stonewareMat} />
-          <mesh position={[0, 0.012, -0.072]} rotation={[Math.PI / 2.2, 0, 0]} castShadow geometry={kyusuHandleGeo} material={oakMat} />
+          <mesh position={[0.065, 0.015, 0]} rotation={[0, 0, -0.78]} geometry={kyusuSpoutGeo} material={stonewareMat} />
+          <mesh position={[0, 0.012, -0.072]} rotation={[Math.PI / 2.2, 0, 0]} geometry={kyusuHandleGeo} material={oakMat} />
         </group>
 
         {/* 2 Yunomi Matcha Cups on Walnut Coasters */}
@@ -707,7 +719,7 @@ export const BalconyTeaTable = memo(function BalconyTeaTable({ isLit }) {
         ].map(([cx, cz], idx) => (
           <group key={idx} position={[cx, 0.012, cz]}>
             <mesh geometry={coasterGeo} material={darkWalnutMat} />
-            <mesh position={[0, 0.024, 0]} castShadow geometry={yunomiGeo} material={ceramicWhiteMat} />
+            <mesh position={[0, 0.024, 0]} geometry={yunomiGeo} material={ceramicWhiteMat} />
             <mesh position={[0, 0.044, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={teaSurfaceGeo} material={matchaTeaMat} />
           </group>
         ))}
@@ -715,8 +727,8 @@ export const BalconyTeaTable = memo(function BalconyTeaTable({ isLit }) {
         {/* Small Wagashi Mochi Sweets Dish */}
         <group position={[0.11, 0.014, -0.05]}>
           <mesh receiveShadow geometry={mochiPlateGeo} material={ceramicWhiteMat} />
-          <mesh position={[-0.016, 0.016, 0.01]} scale={[1.1, 0.72, 1.1]} castShadow geometry={mochiGeo} material={wagashiPinkMat} />
-          <mesh position={[0.018, 0.016, -0.01]} scale={[1.05, 0.72, 1.05]} castShadow geometry={mochiGeo} material={wagashiGreenMat} />
+          <mesh position={[-0.016, 0.016, 0.01]} scale={[1.1, 0.72, 1.1]} geometry={mochiGeo} material={wagashiPinkMat} />
+          <mesh position={[0.018, 0.016, -0.01]} scale={[1.05, 0.72, 1.05]} geometry={mochiGeo} material={wagashiGreenMat} />
         </group>
       </group>
 
@@ -735,11 +747,11 @@ export const BalconyTeaTable = memo(function BalconyTeaTable({ isLit }) {
 
       {/* Open Field Sketchbook, Bookmark & Brass Fountain Pen */}
       <group position={[-0.28, 0.305, 0.08]} rotation={[0, 0.28, 0]}>
-        <mesh position={[-0.072, 0, 0]} rotation={[0, 0, 0.06]} castShadow geometry={sketchbookPageGeo} material={creamLinenMat} />
-        <mesh position={[0.072, 0, 0]} rotation={[0, 0, -0.06]} castShadow geometry={sketchbookPageGeo} material={creamLinenMat} />
+        <mesh position={[-0.072, 0, 0]} rotation={[0, 0, 0.06]} geometry={sketchbookPageGeo} material={creamLinenMat} />
+        <mesh position={[0.072, 0, 0]} rotation={[0, 0, -0.06]} geometry={sketchbookPageGeo} material={creamLinenMat} />
         <mesh position={[-0.072, 0.008, -0.02]} rotation={[0, 0, 0.06]} geometry={sketchbookInkGeo} material={stoneMat} />
         <mesh position={[0, 0, 0]} geometry={sketchbookSpineGeo} material={darkWalnutMat} />
-        <mesh position={[0.06, 0.015, 0.02]} rotation={[Math.PI / 2, 0, -0.45]} castShadow geometry={penGeo} material={brassMat} />
+        <mesh position={[0.06, 0.015, 0.02]} rotation={[Math.PI / 2, 0, -0.45]} geometry={penGeo} material={brassMat} />
         <mesh position={[0.02, 0.004, 0.08]} geometry={sketchbookSpineGeo} scale={[0.45, 0.3, 0.45]} material={ribbonMat} />
       </group>
 
@@ -755,7 +767,7 @@ export const BalconyTeaTable = memo(function BalconyTeaTable({ isLit }) {
         ].map(([rx, rz], idx) => (
           <mesh key={idx} position={[rx, 0.095, rz]} geometry={lanternRodGeo} material={brassMat} />
         ))}
-        <mesh position={[0, 0.175, 0]} castShadow geometry={lanternDomeGeo} material={darkBronzeMat} />
+        <mesh position={[0, 0.175, 0]} geometry={lanternDomeGeo} material={darkBronzeMat} />
         <mesh position={[0, 0.205, 0]} geometry={lanternRingGeo} material={brassMat} />
 
         {isLit && (
@@ -786,12 +798,12 @@ export const BalconyTelescope = memo(function BalconyTelescope({ onClick }) {
         ))}
 
         {/* Triangular Accessory Tray + Spare Eyepieces */}
-        <mesh position={[0, 0.44, 0]} rotation={[0, 0.3 + Math.PI / 6, 0]} castShadow geometry={tripodTrayGeo} material={darkBronzeMat} />
+        <mesh position={[0, 0.44, 0]} rotation={[0, 0.3 + Math.PI / 6, 0]} geometry={tripodTrayGeo} material={darkBronzeMat} />
         <mesh position={[0.04, 0.47, 0.02]} geometry={eyepieceGeo} material={brassMat} />
         <mesh position={[-0.04, 0.47, -0.02]} geometry={eyepieceGeo} material={steelMat} />
 
         {/* Alt-Azimuth Brass Mount Hub */}
-        <mesh position={[0, TRIPOD_HUB_Y, 0]} castShadow geometry={tripodHubGeo} material={brassMat} />
+        <mesh position={[0, TRIPOD_HUB_Y, 0]} geometry={tripodHubGeo} material={brassMat} />
 
         {/* Yaw-Aligned Yoke & Skyward-Pitched Optical Tube Assembly */}
         <group rotation={[0, -1.05, 0]}>
@@ -800,7 +812,7 @@ export const BalconyTelescope = memo(function BalconyTelescope({ onClick }) {
 
           <group position={[0, TRIPOD_HUB_Y + 0.11, 0]} rotation={[0.42, 0, 0]}>
             <mesh rotation={[Math.PI / 2, 0, 0]} castShadow geometry={scopeBarrelGeo} material={creamLinenMat} />
-            <mesh position={[0, 0, -0.32]} rotation={[Math.PI / 2, 0, 0]} castShadow geometry={scopeDewShieldGeo} material={brassMat} />
+            <mesh position={[0, 0, -0.32]} rotation={[Math.PI / 2, 0, 0]} geometry={scopeDewShieldGeo} material={brassMat} />
             <mesh position={[0, 0, -0.12]} rotation={[Math.PI / 2, 0, 0]} geometry={scopeRingGeo} material={brassMat} />
             <mesh position={[0, 0, 0.14]} rotation={[Math.PI / 2, 0, 0]} geometry={scopeRingGeo} material={brassMat} />
             <mesh position={[0, 0, -0.412]} rotation={[0, Math.PI, 0]} geometry={scopeLensGeo} material={lensMat} />
@@ -946,7 +958,7 @@ export const BalconyGarden = memo(function BalconyGarden({ isLit, activePreset }
       <group position={[2.16, 0.025, -1.24]}>
         <mesh position={[0, 0.012, 0]} receiveShadow geometry={potSaucerGeo} material={terracottaMat} />
         <mesh position={[0, 0.17, 0]} castShadow receiveShadow geometry={potTallGeo} material={terracottaMat} />
-        <mesh position={[0, 0.32, 0]} castShadow geometry={potCollarGeo} material={terracottaMat} />
+        <mesh position={[0, 0.32, 0]} geometry={potCollarGeo} material={terracottaMat} />
         <mesh position={[0, 0.328, 0]} geometry={potSoilGeo} material={soilMat} />
 
         <instancedMesh
@@ -957,8 +969,8 @@ export const BalconyGarden = memo(function BalconyGarden({ isLit, activePreset }
 
         {/* Multi-Limb Curved Wooden Trunk + 24 Stylized Maple Leaf Clusters */}
         <mesh castShadow geometry={bonsaiTrunkMainGeo} material={darkWalnutMat} />
-        <mesh castShadow geometry={bonsaiBranchLeftGeo} material={darkWalnutMat} />
-        <mesh castShadow geometry={bonsaiBranchRightGeo} material={darkWalnutMat} />
+        <mesh geometry={bonsaiBranchLeftGeo} material={darkWalnutMat} />
+        <mesh geometry={bonsaiBranchRightGeo} material={darkWalnutMat} />
         <instancedMesh
           ref={mapleLeavesRef}
           args={[canopyLeafGeo, foliageInstMat, MAPLE_LEAVES.length]}
@@ -968,7 +980,7 @@ export const BalconyGarden = memo(function BalconyGarden({ isLit, activePreset }
 
         {/* Carved Hexagonal Stone Toro Lantern */}
         <group position={[-0.48, 0, -0.18]}>
-          <mesh position={[0, 0.02, 0]} castShadow geometry={toroStepGeo} material={stoneMat} />
+          <mesh position={[0, 0.02, 0]} geometry={toroStepGeo} material={stoneMat} />
           <mesh position={[0, 0.11, 0]} castShadow geometry={toroShaftGeo} material={stoneMat} />
           <mesh position={[0, 0.185, 0]} geometry={toroStepGeo} scale={[0.85, 0.7, 0.85]} material={stoneMat} />
           {[
@@ -987,7 +999,7 @@ export const BalconyGarden = memo(function BalconyGarden({ isLit, activePreset }
               toneMapped={!isLit}
             />
           </mesh>
-          <mesh position={[0, 0.315, 0]} castShadow geometry={toroRoofGeo} material={stoneMat} />
+          <mesh position={[0, 0.315, 0]} geometry={toroRoofGeo} material={stoneMat} />
           <mesh position={[0, 0.365, 0]} geometry={toroFinialGeo} material={stoneMat} />
         </group>
       </group>
@@ -1034,7 +1046,7 @@ export const BalconyGarden = memo(function BalconyGarden({ isLit, activePreset }
 
         {/* Secondary Compact Cream Umbrella */}
         <group position={[0.022, 0.02, 0.018]} rotation={[-0.05, -0.4, 0.06]} scale={[0.9, 0.86, 0.9]}>
-          <mesh position={[0, 0.24, 0]} castShadow geometry={umbrellaCanopyGeo} material={creamLinenMat} />
+          <mesh position={[0, 0.24, 0]} geometry={umbrellaCanopyGeo} material={creamLinenMat} />
           <mesh position={[0, 0.3, 0]} geometry={umbrellaStrapGeo} material={cedarMat} />
           <mesh position={[0, 0.54, 0]} geometry={umbrellaShaftGeo} material={brassMat} />
           <mesh position={[0.024, 0.61, 0]} geometry={umbrellaHookGeo} material={darkWalnutMat} />

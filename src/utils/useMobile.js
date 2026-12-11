@@ -4,45 +4,65 @@ import { useState, useEffect } from 'react'
  * Hook to detect mobile device and screen size
  * Used for performance optimization and UI adjustments
  */
+function detectDeviceMetrics() {
+  if (typeof window === 'undefined') {
+    return {
+      isMobile: false,
+      isTablet: false,
+      isTouchDevice: false,
+      isLandscapeMobile: false,
+      isCompactViewport: false,
+      screenSize: 'desktop',
+    }
+  }
+
+  const width = window.innerWidth
+  const height = window.innerHeight
+
+  // Touch detection
+  const isTouchDevice =
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0 ||
+    (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches)
+
+  // Screen size categories
+  const isMobile = width <= 480
+  const isTablet = width > 480 && width <= 1024
+  const isLandscapeMobile = Boolean(
+    width > height && ((isTouchDevice && height <= 520) || (height <= 500 && width <= 960))
+  )
+  const isCompactViewport = Boolean(width <= 768 || (height <= 520 && width > height))
+  const screenSize = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop'
+
+  return {
+    isMobile,
+    isTablet,
+    isTouchDevice,
+    isLandscapeMobile,
+    isCompactViewport,
+    screenSize,
+  }
+}
+
 export function useMobile() {
-  const [isMobile, setIsMobile] = useState(false)
-  const [isTablet, setIsTablet] = useState(false)
-  const [isTouchDevice, setIsTouchDevice] = useState(false)
-  const [isLandscapeMobile, setIsLandscapeMobile] = useState(false)
-  const [isCompactViewport, setIsCompactViewport] = useState(false)
-  const [screenSize, setScreenSize] = useState('desktop')
+  const [metrics, setMetrics] = useState(() => detectDeviceMetrics())
 
   useEffect(() => {
     const checkDevice = () => {
-      const width = window.innerWidth
-      const height = window.innerHeight
-
-      // Touch detection
-      const hasTouch = 'ontouchstart' in window ||
-        navigator.maxTouchPoints > 0 ||
-        window.matchMedia('(pointer: coarse)').matches
-
-      // Screen size categories
-      const mobile = width <= 480
-      const tablet = width > 480 && width <= 1024
-      const landscapeMobile = Boolean(
-        width > height && ((hasTouch && height <= 520) || (height <= 500 && width <= 960))
-      )
-      const compactViewport = Boolean(width <= 768 || (height <= 520 && width > height))
-
-      setIsMobile(mobile)
-      setIsTablet(tablet)
-      setIsTouchDevice(hasTouch)
-      setIsLandscapeMobile(landscapeMobile)
-      setIsCompactViewport(compactViewport)
-
-      if (mobile) {
-        setScreenSize('mobile')
-      } else if (tablet) {
-        setScreenSize('tablet')
-      } else {
-        setScreenSize('desktop')
-      }
+      const next = detectDeviceMetrics()
+      setMetrics((prev) => {
+        if (
+          prev.isMobile === next.isMobile &&
+          prev.isTablet === next.isTablet &&
+          prev.isTouchDevice === next.isTouchDevice &&
+          prev.isLandscapeMobile === next.isLandscapeMobile &&
+          prev.isCompactViewport === next.isCompactViewport &&
+          prev.screenSize === next.screenSize
+        ) {
+          return prev
+        }
+        return next
+      })
     }
 
     checkDevice()
@@ -56,13 +76,8 @@ export function useMobile() {
   }, [])
 
   return {
-    isMobile,
-    isTablet,
-    isTouchDevice,
-    isLandscapeMobile,
-    isCompactViewport,
-    screenSize,
-    isSmallScreen: isMobile || isTablet
+    ...metrics,
+    isSmallScreen: metrics.isMobile || metrics.isTablet
   }
 }
 

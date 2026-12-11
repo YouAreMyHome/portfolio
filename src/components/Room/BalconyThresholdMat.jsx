@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Html } from '@react-three/drei'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +8,6 @@ import useStore from '../../store/useStore'
 import playerState from '../../utils/playerState'
 import { texturePool } from './pools/TexturePool'
 import { isFullscreenOverlayOpen } from '../../utils/uiLayoutState'
-
-const matOutTex = texturePool.getBalconyMatTexture('out')
 
 const MAT_POS = [3.42, 0.004, 0.55]
 const PROXIMITY_RADIUS_SQ = 1.32 // ~1.15m
@@ -25,10 +23,20 @@ const sandalStrapGeo = new THREE.BoxGeometry(0.092, 0.022, 0.068)
 
 const matBaseMat = new THREE.MeshStandardMaterial({ color: '#cbb79c', roughness: 0.94 })
 const matTopMat = new THREE.MeshStandardMaterial({
-  map: matOutTex || null,
   roughness: 0.9,
   metalness: 0.0,
 })
+
+let _thresholdTextureAttached = false
+function ensureThresholdMatTexture() {
+  if (_thresholdTextureAttached) return
+  _thresholdTextureAttached = true
+  const matOutTex = texturePool.getBalconyMatTexture('out')
+  if (matOutTex) {
+    matTopMat.map = matOutTex
+    matTopMat.needsUpdate = true
+  }
+}
 const matTrimMat = new THREE.MeshStandardMaterial({ color: '#8c4e3e', roughness: 0.88 })
 const trackBaseMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.38, metalness: 0.78 })
 const trackRailMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.28, metalness: 0.88 })
@@ -60,6 +68,7 @@ const GLOW_COLORS = {
  * đặt tại mép tường bị khuất bên phải (x = +4) trong phòng chính.
  */
 function BalconyThresholdMat() {
+  useMemo(() => ensureThresholdMatTexture(), [])
   const { t } = useTranslation()
   const activeSpace = useStore((state) => state.activeSpace)
   const gameMode = useStore((state) => state.gameMode)

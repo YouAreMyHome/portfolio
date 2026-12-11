@@ -50,12 +50,15 @@ const _ghColor = new THREE.Color()
 
 function GitHubWallBoard() {
   const openQuickCV = useStore((state) => state.openQuickCV)
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const cellsRef = useRef(null)
   const ledMatRef = useRef(null)
   const [githubData, setGithubData] = useState(() => buildFallbackGitHubActivity())
   const [devPresence, setDevPresence] = useState(() => getDevPresence())
 
   useEffect(() => {
+    if (!hasEnteredRoom) return undefined
+
     let active = true
     getGitHubActivity()
       .then((activity) => {
@@ -71,7 +74,7 @@ function GitHubWallBoard() {
       active = false
       clearInterval(presenceTimer)
     }
-  }, [])
+  }, [hasEnteredRoom])
 
   useLayoutEffect(() => {
     const mesh = cellsRef.current
@@ -124,27 +127,32 @@ function GitHubWallBoard() {
         {/* Matte OLED Dark Backplate */}
         <mesh position={[0, 0, 0.012]} geometry={boardBackplateGeo} material={boardBackplateMat} />
 
-        {/* Header Username Label */}
-        <Text
-          position={[-0.39, 0.155, 0.022]}
-          fontSize={0.028}
-          color="#cbd5e1"
-          anchorX="left"
-          anchorY="middle"
-        >
-          {`@${githubData.username || 'YouAreMyHome'} • GitHub`}
-        </Text>
+        {/* Lazy-mount troika Text labels after entering room to avoid SDF font generation on frame 1 */}
+        {hasEnteredRoom && (
+          <>
+            {/* Header Username Label */}
+            <Text
+              position={[-0.39, 0.155, 0.022]}
+              fontSize={0.028}
+              color="#cbd5e1"
+              anchorX="left"
+              anchorY="middle"
+            >
+              {`@${githubData.username || 'YouAreMyHome'} • GitHub`}
+            </Text>
 
-        {/* Commit Summary Count */}
-        <Text
-          position={[0.33, 0.155, 0.022]}
-          fontSize={0.024}
-          color="#4ade80"
-          anchorX="right"
-          anchorY="middle"
-        >
-          {`${githubData.totalContributions ?? 0} commits`}
-        </Text>
+            {/* Commit Summary Count */}
+            <Text
+              position={[0.33, 0.155, 0.022]}
+              fontSize={0.024}
+              color="#4ade80"
+              anchorX="right"
+              anchorY="middle"
+            >
+              {`${githubData.totalContributions ?? 0} commits`}
+            </Text>
+          </>
+        )}
 
         {/* Synchronized Dev Presence LED */}
         <mesh position={[0.37, 0.155, 0.022]} geometry={statusDotGeo}>

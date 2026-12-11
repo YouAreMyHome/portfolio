@@ -18,7 +18,7 @@ const CatVoxel = React.memo(function CatVoxel({ position, args, material, rotati
       args={args}
       rotation={rotation}
       radius={0.02}
-      smoothness={4}
+      smoothness={2}
       castShadow
       receiveShadow
     >
@@ -132,6 +132,7 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
   const hoveredObject = useStore((state) => state.hoveredObject)
   const catPetTotal = useStore((state) => state.catPetTotal)
   const catTheme = useStore((state) => state.catTheme)
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const { playSound } = useSounds()
 
   const prevPetTotalRef = useRef(catPetTotal)
@@ -646,12 +647,12 @@ function Cat({ homePosition = [0.3, 0.007, 0.5], catScale = 0.8, ...props }) {
           </group>
         </group>
 
-        {/* === 5. HIỆU ỨNG TƯƠNG TÁC (Zzz khi ngủ, Trái tim ♥ & Nốt nhạc ♪ khi được vuốt ve) === */}
+        {/* === 5. HIỆU ỨNG TƯƠNG TÁC (Zzz khi ngủ sau khi vào phòng, Trái tim ♥ & Nốt nhạc ♪ khi được vuốt ve) === */}
         {isBeingPet ? (
           <group position={[0.05, 0.42, 0.2]}>
             <PurrFloatingEffects />
           </group>
-        ) : !isHovered && !isAwake ? (
+        ) : hasEnteredRoom && !isHovered && !isAwake ? (
           <group position={[0.15, 0.35, 0.25]}>
             <ZzzBubble delay={0} basePosition={[0, 0, 0]} />
             <ZzzBubble delay={1} basePosition={[0.08, 0.05, 0]} />

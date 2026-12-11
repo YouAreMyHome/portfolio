@@ -614,14 +614,14 @@ export function useMonitorTexture(type, activeProject = null, githubData = null,
 
   const { canvas, texture } = useMemo(() => {
     const cvs = document.createElement('canvas')
-    cvs.width = 1024
-    cvs.height = 600
+    cvs.width = 640
+    cvs.height = 375
 
     const tex = new THREE.CanvasTexture(cvs)
     tex.minFilter = THREE.LinearMipmapLinearFilter
     tex.magFilter = THREE.LinearFilter
     tex.generateMipmaps = true
-    tex.anisotropy = 16
+    tex.anisotropy = 4
     tex.colorSpace = THREE.SRGBColorSpace
 
     return { canvas: cvs, texture: tex }
@@ -645,6 +645,7 @@ export function useMonitorTexture(type, activeProject = null, githubData = null,
         avatarImgRef.current = img
         if (canvasRef.current && textureRef.current) {
           const ctx = canvasRef.current.getContext('2d')
+          ctx.setTransform(640 / 1024, 0, 0, 375 / 600, 0, 0)
           drawProfileScreen(ctx, img, githubRef.current, presenceRef.current)
           textureRef.current.needsUpdate = true
         }
@@ -658,6 +659,7 @@ export function useMonitorTexture(type, activeProject = null, githubData = null,
   useEffect(() => {
     if (!canvasRef.current) return
     const ctx = canvasRef.current.getContext('2d')
+    ctx.setTransform(640 / 1024, 0, 0, 375 / 600, 0, 0)
     if (type === 'profile') {
       drawProfileScreen(ctx, avatarImgRef.current, githubData, presence)
     } else {

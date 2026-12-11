@@ -65,14 +65,14 @@ function GamingChair(props) {
         {/* A. Đệm ngồi công thái học (Ergonomic Seat Cushion) */}
         <group position={[0, 0.48, 0]}>
           {/* Lòng đệm chính bo viền */}
-          <RoundedBox args={[0.48, 0.08, 0.5]} radius={0.03} smoothness={4} castShadow receiveShadow>
+          <RoundedBox args={[0.48, 0.08, 0.5]} radius={0.03} smoothness={2} castShadow receiveShadow>
             <meshStandardMaterial color={CHAIR_COLORS.cushionInner} roughness={0.75} />
           </RoundedBox>
 
           {/* 2 cánh đệm nâng đỡ hông (Side Bolsters) */}
           {[-0.23, 0.23].map((bx, bi) => (
             <group key={bi} position={[bx, 0.035, 0]} rotation={[0, 0, bi === 0 ? 0.22 : -0.22]}>
-              <RoundedBox args={[0.08, 0.065, 0.48]} radius={0.02} smoothness={4} castShadow receiveShadow>
+              <RoundedBox args={[0.08, 0.065, 0.48]} radius={0.02} smoothness={2} receiveShadow>
                 <meshStandardMaterial color={CHAIR_COLORS.leather} roughness={0.65} />
               </RoundedBox>
               {/* Chỉ viền thể thao tương phản */}
@@ -87,7 +87,7 @@ function GamingChair(props) {
         {/* B. Lưng ghế đa tầng uốn lượn (Contoured Backrest) */}
         <group position={[0, 0.88, -0.22]} rotation={[-0.08, 0, 0]}>
           {/* Khung lưng chính */}
-          <RoundedBox args={[0.44, 0.78, 0.06]} radius={0.025} smoothness={4} castShadow>
+          <RoundedBox args={[0.44, 0.78, 0.06]} radius={0.025} smoothness={2} castShadow>
             <meshStandardMaterial color={CHAIR_COLORS.leather} roughness={0.65} />
           </RoundedBox>
 
@@ -95,7 +95,7 @@ function GamingChair(props) {
           <group position={[0, 0.22, 0.02]}>
             {[-0.24, 0.24].map((wx, wi) => (
               <group key={wi} position={[wx, 0, 0.04]} rotation={[0, wi === 0 ? 0.32 : -0.32, 0]}>
-                <RoundedBox args={[0.11, 0.28, 0.035]} radius={0.015} smoothness={4} castShadow>
+                <RoundedBox args={[0.11, 0.28, 0.035]} radius={0.015} smoothness={2}>
                   <meshStandardMaterial color={CHAIR_COLORS.leather} roughness={0.65} />
                 </RoundedBox>
                 {/* Viền đỏ thể thao bên vai */}
@@ -109,7 +109,7 @@ function GamingChair(props) {
 
           {/* Gối đệm tựa đầu (Headrest Pillow) */}
           <group position={[0, 0.3, 0.06]}>
-            <RoundedBox args={[0.26, 0.12, 0.065]} radius={0.02} smoothness={4} castShadow>
+            <RoundedBox args={[0.26, 0.12, 0.065]} radius={0.02} smoothness={2}>
               <meshStandardMaterial color={CHAIR_COLORS.leather} roughness={0.6} />
             </RoundedBox>
             {/* Logo dập nổi trên gối đầu */}
@@ -121,7 +121,7 @@ function GamingChair(props) {
 
           {/* Đệm đỡ thắt lưng công thái học (Lumbar Support Cushion) */}
           <group position={[0, -0.14, 0.055]}>
-            <RoundedBox args={[0.32, 0.16, 0.06]} radius={0.02} smoothness={4} castShadow>
+            <RoundedBox args={[0.32, 0.16, 0.06]} radius={0.02} smoothness={2}>
               <meshStandardMaterial color={CHAIR_COLORS.cushionInner} roughness={0.7} />
             </RoundedBox>
             {/* Dây đai gài gối thắt lưng */}
@@ -136,19 +136,19 @@ function GamingChair(props) {
         {[-0.28, 0.28].map((ax, ai) => (
           <group key={ai} position={[ax, 0.64, -0.04]}>
             {/* Trục nâng kim loại mạ chrome */}
-            <mesh position={[0, -0.09, 0]} castShadow>
+            <mesh position={[0, -0.09, 0]}>
               <cylinderGeometry args={[0.016, 0.018, 0.22, 12]} />
               <meshStandardMaterial color={CHAIR_COLORS.chrome} metalness={0.95} roughness={0.15} />
             </mesh>
             {/* Bệ tì tay bọc đệm êm mềm PU */}
-            <RoundedBox args={[0.085, 0.032, 0.25]} radius={0.012} smoothness={4} castShadow>
+            <RoundedBox args={[0.085, 0.032, 0.25]} radius={0.012} smoothness={2} castShadow>
               <meshStandardMaterial color="#27272a" roughness={0.88} />
             </RoundedBox>
           </group>
         ))}
 
         {/* Khớp đỡ kim loại dưới gầm ghế */}
-        <mesh position={[0, 0.42, 0]} castShadow>
+        <mesh position={[0, 0.42, 0]}>
           <boxGeometry args={[0.26, 0.05, 0.26]} />
           <meshStandardMaterial color={CHAIR_COLORS.metalDark} metalness={0.85} roughness={0.3} />
         </mesh>
@@ -181,7 +181,7 @@ function GamingChair(props) {
               <mesh position={[0, 0, 0]} rotation={[Math.PI / 2, 0, 0]} geometry={casterRimGeo} material={chromeMat} />
               {/* 2 bánh lăn cao su đen chống trầy sàn */}
               {[-0.018, 0.018].map((wz, wi) => (
-                <mesh key={wi} position={[0, 0, wz]} rotation={[Math.PI / 2, 0, 0]} castShadow geometry={casterWheelGeo} material={wheelMat} />
+                <mesh key={wi} position={[0, 0, wz]} rotation={[Math.PI / 2, 0, 0]} geometry={casterWheelGeo} material={wheelMat} />
               ))}
             </group>
           </group>

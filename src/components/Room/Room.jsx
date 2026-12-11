@@ -116,8 +116,8 @@ function Room({ graphics = {} }) {
 
   // Quản lý hiển thị của các tầng công nghệ thi công
   const [showConstructionFX, setShowConstructionFX] = useState(() => !useStore.getState().hasEnteredRoom)
-  // Chỉ kích hoạt nướng bóng tiếp xúc sau khi nội thất đã hạ cánh vững chãi (triệt tiêu lag frame 1)
-  const [bakeShadows, setBakeShadows] = useState(() => useStore.getState().hasEnteredRoom)
+  // Staged FX hydration (0 -> 1: ContactShadows + cues, 2: gameplay FX, 3: atmosphere & multiplayer)
+  const [fxStage, setFxStage] = useState(() => (useStore.getState().hasEnteredRoom ? 3 : 0))
 
   const handleWindowClick = () => {
     const cycle = { morning: 'sunset', sunset: 'rainy', rainy: 'night', night: 'morning' }
@@ -339,8 +339,14 @@ function Room({ graphics = {} }) {
       )
     }
 
-    // [2.05s] Kích hoạt nướng bóng tiếp xúc khi toàn bộ nội thất đã yên vị trên sàn (loại bỏ nghẽn frame 1)
-    masterTl.call(() => setBakeShadows(true), [], 2.05)
+    const fxTimers = []
+
+    // [2.05s] Kích hoạt Stage 1 (ContactShadows + cues), sau đó rải Stage 2 (+280ms) & Stage 3 (+650ms)
+    masterTl.call(() => {
+      setFxStage((prev) => Math.max(prev, 1))
+      fxTimers.push(setTimeout(() => setFxStage((prev) => Math.max(prev, 2)), 280))
+      fxTimers.push(setTimeout(() => setFxStage((prev) => Math.max(prev, 3)), 650))
+    }, [], 2.05)
     if (shadowsGroupRef.current) {
       masterTl.to(
         shadowsGroupRef.current.scale,
@@ -371,6 +377,7 @@ function Room({ graphics = {} }) {
 
     return () => {
       masterTl.kill()
+      fxTimers.forEach(clearTimeout)
     }
   }, [])
 
@@ -487,22 +494,30 @@ function Room({ graphics = {} }) {
           </InteractiveObject>
         </group>
 
-        {/* ── 12. HIỆU ỨNG KHÔNG KHÍ & GAMEPLAY 3D (Atmosphere, Shaders, VFX) ── */}
+        {/* ── 12. HIỆU ỨNG KHÔNG KHÍ & GAMEPLAY 3D (Staged FX Hydration) ── */}
         <group ref={atmosphereGroupRef}>
           <VolumetricAtmosphere />
-          {bakeShadows && (
+          {fxStage >= 1 && (
+            <>
+              <HoloBlueprintOverlay />
+              <ProximityPrompt3D />
+            </>
+          )}
+          {fxStage >= 2 && (
+            <>
+              <ExplorerSenseFX />
+              <HiddenCollectibles />
+              <MemoryShards />
+              <FloorToys />
+              <GameVFX />
+            </>
+          )}
+          {fxStage >= 3 && (
             <>
               <VolumetricSunbeams />
               <AtmosphericParticles />
               <SecretFloorRunes />
-              <HoloBlueprintOverlay />
-              <ExplorerSenseFX />
-              <HiddenCollectibles />
-              <MemoryShards />
               <StoryFirefly />
-              <FloorToys />
-              <GameVFX />
-              <ProximityPrompt3D />
               <GhostVisitors />
               <SeasonalEffects />
               <CatLaserToy />
@@ -511,7 +526,7 @@ function Room({ graphics = {} }) {
         </group>
 
         {/* ── 13. BÓNG TIẾP XÚC (Contact Shadows - Nướng khi nội thất đã hạ cánh) ── */}
-        {contactShadows && bakeShadows && (
+        {contactShadows && fxStage >= 1 && (
           <group ref={shadowsGroupRef}>
             {/* Floor Level Contact AO */}
             <ContactShadows

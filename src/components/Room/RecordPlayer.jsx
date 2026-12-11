@@ -187,7 +187,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
       {/* ========================================================================= */}
       <group position={[0, 0.4075, 0]}>
         {/* Main console body - Walnut carcass */}
-        <RoundedBox args={[0.56, 0.58, 0.42]} radius={0.015} smoothness={4} castShadow receiveShadow>
+        <RoundedBox args={[0.56, 0.58, 0.42]} radius={0.015} smoothness={2} castShadow receiveShadow>
           <meshStandardMaterial color={walnutWood} roughness={0.68} metalness={0.05} />
         </RoundedBox>
 
@@ -204,12 +204,12 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
         </mesh>
 
         {/* Small top compartment drawer face */}
-        <mesh position={[0, 0.19, 0.211]} castShadow>
+        <mesh position={[0, 0.19, 0.211]}>
           <planeGeometry args={[0.46, 0.09]} />
           <meshStandardMaterial color={walnutWarm} roughness={0.65} />
         </mesh>
         {/* Minimalist brass pull tab */}
-        <mesh position={[0, 0.19, 0.218]} castShadow>
+        <mesh position={[0, 0.19, 0.218]}>
           <boxGeometry args={[0.06, 0.008, 0.012]} />
           <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
         </mesh>
@@ -239,7 +239,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
       {/* ========================================================================= */}
       <group position={[0, 0.6975, 0]}>
         {/* Plinth (Chassis) - Walnut with beveled edges */}
-        <RoundedBox args={[0.5, 0.055, 0.38]} radius={0.012} smoothness={4} position={[0, 0.0275, 0]} castShadow receiveShadow>
+        <RoundedBox args={[0.5, 0.055, 0.38]} radius={0.012} smoothness={2} position={[0, 0.0275, 0]} castShadow receiveShadow>
           <meshStandardMaterial color={walnutWood} roughness={0.55} metalness={0.08} />
         </RoundedBox>
 
@@ -256,7 +256,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
           [-0.24, 0.18],
           [0.24, 0.18],
         ].map(([x, z], i) => (
-          <mesh key={i} position={[x, 0.015, z]} castShadow>
+          <mesh key={i} position={[x, 0.015, z]}>
             <cylinderGeometry args={[0.012, 0.012, 0.03, 12]} />
             <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
           </mesh>
@@ -265,7 +265,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
         {/* Turntable Platter - Heavy die-cast metal */}
         <group position={[-0.04, 0.032, 0.01]}>
           {/* Sub-platter */}
-          <mesh castShadow position={[0, 0.008, 0]}>
+          <mesh position={[0, 0.008, 0]}>
             <cylinderGeometry args={[0.138, 0.14, 0.014, 48]} />
             <meshStandardMaterial color="#b0b5bc" metalness={0.85} roughness={0.25} />
           </mesh>
@@ -285,7 +285,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
           {/* === ROTATING VINYL DISC === */}
           <group ref={discRef} position={[0, 0.019, 0]}>
             {/* Main 12" Vinyl Disc */}
-            <mesh castShadow receiveShadow>
+            <mesh receiveShadow>
               <cylinderGeometry args={[0.125, 0.125, 0.0035, 48]} />
               <meshStandardMaterial color="#0c0d0e" roughness={0.28} metalness={0.35} />
             </mesh>
@@ -315,7 +315,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
         {/* ===================================================================== */}
         <group position={[0.165, 0.035, -0.09]}>
           {/* Heavy Brass Tonearm Base & Gimbal */}
-          <mesh castShadow position={[0, 0.012, 0]}>
+          <mesh position={[0, 0.012, 0]}>
             <cylinderGeometry args={[0.022, 0.025, 0.024, 18]} />
             <meshStandardMaterial color={champagneBrass} metalness={0.9} roughness={0.2} />
           </mesh>
@@ -329,13 +329,13 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
           {/* Pivoting Tonearm Wand */}
           <group ref={armRef} position={[0, 0.032, 0]}>
             {/* Gimbal bearing ring */}
-            <mesh castShadow>
+            <mesh>
               <sphereGeometry args={[0.012, 16, 16]} />
               <meshStandardMaterial color={champagneBrass} metalness={0.9} roughness={0.2} />
             </mesh>
 
             {/* Rear Counterweight */}
-            <mesh castShadow position={[0.05, 0, -0.02]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh position={[0.05, 0, -0.02]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.016, 0.016, 0.03, 18]} />
               <meshStandardMaterial color="#2d3748" metalness={0.7} roughness={0.3} />
             </mesh>
@@ -346,14 +346,14 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
             </mesh>
 
             {/* Curved Aluminum Arm Wand (S-shaped or curved) */}
-            <mesh castShadow position={[-0.08, 0.002, 0.05]} rotation={[0, 0.28, 0]}>
+            <mesh position={[-0.08, 0.002, 0.05]} rotation={[0, 0.28, 0]}>
               <cylinderGeometry args={[0.0032, 0.0032, 0.19, 12]} />
               <meshStandardMaterial color={brushedSteel} metalness={0.85} roughness={0.2} />
             </mesh>
 
             {/* Premium Gold Headshell & Cartridge */}
             <group position={[-0.175, -0.006, 0.095]} rotation={[0, 0.35, 0]}>
-              <mesh castShadow>
+              <mesh>
                 <boxGeometry args={[0.028, 0.009, 0.016]} />
                 <meshStandardMaterial color={champagneBrass} metalness={0.9} roughness={0.2} />
               </mesh>
@@ -376,7 +376,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
         {/* ===================================================================== */}
         {/* Power / Start Button */}
         <group position={[-0.18, 0.033, 0.12]}>
-          <mesh castShadow>
+          <mesh>
             <cylinderGeometry args={[0.016, 0.018, 0.01, 16]} />
             <meshStandardMaterial
               color={isPlaying ? '#10b981' : '#64748b'}
@@ -395,7 +395,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
 
         {/* Speed Selector (33 / 45 RPM) */}
         <group position={[-0.11, 0.033, 0.12]}>
-          <mesh castShadow>
+          <mesh>
             <cylinderGeometry args={[0.012, 0.013, 0.012, 14]} />
             <meshStandardMaterial color={champagneBrass} metalness={0.85} roughness={0.25} />
           </mesh>
@@ -407,7 +407,7 @@ function RecordPlayer({ position = [-0.3, 0, -3.6] }) {
 
         {/* Volume & Pitch Rotary Dials */}
         <group position={[0.18, 0.033, 0.12]}>
-          <mesh castShadow>
+          <mesh>
             <cylinderGeometry args={[0.015, 0.016, 0.014, 16]} />
             <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.3} />
           </mesh>

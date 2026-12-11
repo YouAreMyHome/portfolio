@@ -103,7 +103,7 @@ function Shelf() {
       <RoundedBox
         args={[1.15, 0.038, 0.26]}
         radius={0.008}
-        smoothness={4}
+        smoothness={2}
         position={[0, 0, 0]}
         receiveShadow
       >
@@ -139,7 +139,7 @@ function Shelf() {
             return (
               <group key={idx} position={[posX, 0.019 + b.h / 2, 0]}>
                 {/* Bìa cứng ngoài */}
-                <RoundedBox args={[b.w, b.h, b.d]} radius={0.006} smoothness={4}>
+                <RoundedBox args={[b.w, b.h, b.d]} radius={0.006} smoothness={2}>
                   <meshStandardMaterial color={b.color} roughness={0.72} />
                 </RoundedBox>
 
@@ -168,7 +168,7 @@ function Shelf() {
 
           {/* Cuốn sách tựa nghiêng tự nhiên (Leaning Book) */}
           <group position={[curX + 0.04, 0.075, 0.01]} rotation={[0, 0, -0.22]}>
-            <RoundedBox args={[0.038, 0.17, 0.15]} radius={0.005} smoothness={4}>
+            <RoundedBox args={[0.038, 0.17, 0.15]} radius={0.005} smoothness={2}>
               <meshStandardMaterial color="#0f766e" roughness={0.7} />
             </RoundedBox>
             <mesh position={[0, 0, 0.003]} material={bookPaperMat}>
@@ -178,7 +178,7 @@ function Shelf() {
 
           {/* Cuốn sách nằm bẹp phía dưới */}
           <group position={[curX + 0.13, 0.035, 0.01]}>
-            <RoundedBox args={[0.15, 0.032, 0.18]} radius={0.004} smoothness={4}>
+            <RoundedBox args={[0.15, 0.032, 0.18]} radius={0.004} smoothness={2}>
               <meshStandardMaterial color="#374151" roughness={0.75} />
             </RoundedBox>
             <mesh position={[0.003, 0, 0]} material={bookPaperMat}>
@@ -218,7 +218,7 @@ function Shelf() {
       {/* ── 6. Tượng điêu khắc nghệ thuật hình học (Polyhedron Art Piece) ── */}
       <group position={[0.42, 0.02, 0]}>
         {/* Bệ đỡ bằng đá hoa cương đen */}
-        <RoundedBox args={[0.08, 0.025, 0.08]} radius={0.004} position={[0, 0.012, 0]}>
+        <RoundedBox args={[0.08, 0.025, 0.08]} radius={0.004} smoothness={2} position={[0, 0.012, 0]}>
           <meshStandardMaterial color="#0f172a" roughness={0.3} metalness={0.4} />
         </RoundedBox>
         {/* Khối đa diện 12 mặt bằng đồng vàng */}

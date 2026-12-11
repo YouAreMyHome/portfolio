@@ -1,12 +1,10 @@
-import React, { useRef, useLayoutEffect } from 'react'
+import React, { useRef, useLayoutEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import useStore from '../../store/useStore'
 import ArcadeTrophies from './ArcadeTrophies'
 import { texturePool } from './pools/TexturePool'
-
-const cabinetWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
  * Cabinet - Tủ ngăn kéo nan sóng phong cách Bắc Âu (Fluted Tambour Credenza)
@@ -123,6 +121,7 @@ function Cabinet() {
   const oakColor = '#b38455'
   const brassColor = '#d4af37'
   const cabinetDrawerOpen = useStore((state) => state.cabinetDrawerOpen)
+  const cabinetWoodMaps = useMemo(() => texturePool.getFurnitureWoodMaps(), [])
   const drawerRefs = useRef([])
   const springsRef = useRef([
     { p: 0, v: 0 },
@@ -162,7 +161,7 @@ function Cabinet() {
       <RoundedBox
         args={[0.88, 0.96, 0.52]}
         radius={0.02}
-        smoothness={4}
+        smoothness={2}
         position={[0, 0.58, 0]}
         castShadow
         receiveShadow
@@ -181,7 +180,7 @@ function Cabinet() {
       <RoundedBox
         args={[0.92, 0.025, 0.56]}
         radius={0.01}
-        smoothness={4}
+        smoothness={2}
         position={[0, 1.07, 0]}
         castShadow
         receiveShadow
@@ -207,7 +206,7 @@ function Cabinet() {
           {/* Chân gỗ côn */}
           <mesh position={[0, 0.06, 0]} rotation={[rx, 0, rz]} castShadow geometry={cabinetLegGeo} material={cabinetLegMat} />
           {/* Chụp đồng đáy chân (Brass Ferrule) */}
-          <mesh position={[0, 0.015, 0]} rotation={[rx, 0, rz]} castShadow geometry={cabinetFerruleGeo} material={cabinetBrassMat} />
+          <mesh position={[0, 0.015, 0]} rotation={[rx, 0, rz]} geometry={cabinetFerruleGeo} material={cabinetBrassMat} />
         </group>
       ))}
 
@@ -227,8 +226,8 @@ function Cabinet() {
           }}
         >
           {/* Khoang hộp gỗ ngăn kéo (Solid Drawer Box) */}
-          <mesh position={[-0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} castShadow />
-          <mesh position={[0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} castShadow />
+          <mesh position={[-0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} />
+          <mesh position={[0.37, -0.02, -0.12]} geometry={drawerSideGeo} material={drawerBoxMat} />
           <mesh position={[0, -0.02, -0.23]} geometry={drawerBackGeo} material={drawerBoxMat} />
           <mesh position={[0, -0.095, -0.12]} geometry={drawerBottomGeo} material={drawerBoxMat} receiveShadow />
 
@@ -236,27 +235,29 @@ function Cabinet() {
           {i === 2 && (
             <group position={[0, -0.075, -0.11]}>
               <group position={[-0.12, 0, 0.01]} rotation={[0, 0.24, 0]}>
-                <mesh geometry={cassetteBodyGeo} material={cassetteGoldMat} castShadow />
+                <mesh geometry={cassetteBodyGeo} material={cassetteGoldMat} />
                 <mesh position={[0, 0.012, 0]} geometry={cassetteLabelGeo} material={noteMat} />
                 <mesh position={[-0.03, 0.002, 0]} geometry={cassetteReelGeo} material={cassetteReelMat} />
                 <mesh position={[0.03, 0.002, 0]} geometry={cassetteReelGeo} material={cassetteReelMat} />
               </group>
               <mesh position={[0.14, -0.004, -0.01]} rotation={[0, -0.18, 0]} geometry={noteGeo} material={noteMat} />
-              <Text
-                position={[0.14, 0.002, -0.01]}
-                rotation={[-Math.PI / 2, 0, -0.18]}
-                fontSize={0.036}
-                color="#0f172a"
-                anchorX="center"
-                anchorY="middle"
-              >
-                ② VA
-              </Text>
+              {cabinetDrawerOpen[2] && (
+                <Text
+                  position={[0.14, 0.002, -0.01]}
+                  rotation={[-Math.PI / 2, 0, -0.18]}
+                  fontSize={0.036}
+                  color="#0f172a"
+                  anchorX="center"
+                  anchorY="middle"
+                >
+                  ② VA
+                </Text>
+              )}
             </group>
           )}
 
           {/* Mặt ngăn kéo nền */}
-          <RoundedBox args={[0.82, h - 0.02, 0.015]} radius={0.008} smoothness={4} castShadow>
+          <RoundedBox args={[0.82, h - 0.02, 0.015]} radius={0.008} smoothness={2} castShadow>
             <meshStandardMaterial color={cabinetDrawerOpen[i] ? '#cca073' : '#c29465'} roughness={0.65} />
           </RoundedBox>
 
@@ -265,7 +266,7 @@ function Cabinet() {
 
           {/* Tay nắm thanh đồng thau dài sang trọng (Brushed Brass Bar Pull) */}
           <group position={[0, 0, 0.024]}>
-            <RoundedBox args={[0.22, 0.014, 0.014]} radius={0.004} smoothness={4} castShadow>
+            <RoundedBox args={[0.22, 0.014, 0.014]} radius={0.004} smoothness={2}>
               <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.22} />
             </RoundedBox>
             {/* 2 chốt chân gắn tay nắm */}
@@ -292,7 +293,7 @@ function Cabinet() {
             <sphereGeometry args={[0.068, 16, 16]} />
             <meshStandardMaterial color="#e8ded1" roughness={0.85} />
           </mesh>
-          <mesh position={[0, 0.13, 0]} castShadow>
+          <mesh position={[0, 0.13, 0]}>
             <cylinderGeometry args={[0.024, 0.045, 0.07, 14]} />
             <meshStandardMaterial color="#e8ded1" roughness={0.85} />
           </mesh>
@@ -315,7 +316,6 @@ function Cabinet() {
                   rotation={[0.3, lidx * 0.8, 0.2]}
                   geometry={eucalyptusLeafGeo}
                   material={eucalyptusLeafMats[stem.matIdx]}
-                  castShadow
                 />
               ))}
             </group>
@@ -325,11 +325,11 @@ function Cabinet() {
         {/* B. Khay đá Marble + Lọ tinh dầu khuếch tán (Reed Diffuser) */}
         <group position={[0.06, 0, -0.06]}>
           {/* Khay đá cẩm thạch vát cạnh */}
-          <RoundedBox args={[0.22, 0.012, 0.16]} radius={0.005} smoothness={4} position={[0, 0.006, 0]} receiveShadow>
+          <RoundedBox args={[0.22, 0.012, 0.16]} radius={0.005} smoothness={2} position={[0, 0.006, 0]} receiveShadow>
             <meshStandardMaterial color="#f0ece6" roughness={0.25} metalness={0.1} />
           </RoundedBox>
           {/* Lọ thủy tinh màu hổ phách */}
-          <mesh position={[-0.05, 0.045, 0]} castShadow>
+          <mesh position={[-0.05, 0.045, 0]}>
             <cylinderGeometry args={[0.026, 0.026, 0.065, 12]} />
             <meshStandardMaterial
               color="#d97706"
@@ -354,7 +354,7 @@ function Cabinet() {
           ))}
 
           {/* Cốc nến thơm sáp đậu nành */}
-          <mesh position={[0.05, 0.035, 0.02]} castShadow>
+          <mesh position={[0.05, 0.035, 0.02]}>
             <cylinderGeometry args={[0.028, 0.026, 0.055, 12]} />
             <meshStandardMaterial color="#fdfbf7" roughness={0.8} />
           </mesh>
@@ -374,7 +374,7 @@ function Cabinet() {
         {/* C. Khung tranh kỷ niệm mặt kính phản chiếu (Framed Art) */}
         <group position={[0.26, 0, 0.04]} rotation={[0, -0.18, 0]}>
           {/* Khung gỗ óc chó vát góc */}
-          <RoundedBox args={[0.15, 0.2, 0.018]} radius={0.004} smoothness={4} position={[0, 0.1, 0]} castShadow>
+          <RoundedBox args={[0.15, 0.2, 0.018]} radius={0.004} smoothness={2} position={[0, 0.1, 0]}>
             <meshStandardMaterial color="#4a3525" roughness={0.5} />
           </RoundedBox>
           {/* Bo viền giấy trắng (Passe-partout) */}

@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -15,10 +15,6 @@ import {
   BalconyTelescope,
   BalconyGarden,
 } from './BalconyProps'
-
-const oakMaps = texturePool.getOakWoodMaps()
-const plasterMaps = texturePool.getPlasterWallMaps()
-const matInTex = texturePool.getBalconyMatTexture('in')
 
 const WALL_PALETTES = {
   cream: '#efe9df',
@@ -115,8 +111,6 @@ const slabMat = new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.
 const curbMat = new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.78 })
 const plankMat = new THREE.MeshStandardMaterial({
   color: '#ffffff',
-  map: oakMaps?.map || null,
-  bumpMap: oakMaps?.bumpMap || null,
   bumpScale: 0.006,
   roughness: 0.68,
 })
@@ -132,15 +126,12 @@ const puddleMat = new THREE.MeshStandardMaterial({
 
 const facadeWallMat = new THREE.MeshStandardMaterial({
   color: WALL_PALETTES.cream,
-  map: plasterMaps?.map || null,
-  bumpMap: plasterMaps?.bumpMap || null,
   bumpScale: 0.006,
   roughness: 0.9,
 })
 const darkTrimMat = new THREE.MeshStandardMaterial({ color: '#2b1b11', roughness: 0.65 })
 const oakMat = new THREE.MeshStandardMaterial({
   color: '#a8784d',
-  map: oakMaps?.map || null,
   roughness: 0.58,
 })
 const steelMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.36, metalness: 0.82 })
@@ -178,9 +169,33 @@ const doorGlowMat = new THREE.MeshStandardMaterial({
 })
 const returnMatTrimMat = new THREE.MeshStandardMaterial({ color: '#8c4e3e', roughness: 0.9 })
 const returnMatMaterial = new THREE.MeshStandardMaterial({
-  map: matInTex || null,
   roughness: 0.92,
 })
+
+let _balconyTexturesAttached = false
+function ensureBalconyTextures() {
+  if (_balconyTexturesAttached) return
+  _balconyTexturesAttached = true
+  const oakMaps = texturePool.getOakWoodMaps()
+  const plasterMaps = texturePool.getPlasterWallMaps()
+  const matInTex = texturePool.getBalconyMatTexture('in')
+  if (oakMaps) {
+    plankMat.map = oakMaps.map || null
+    plankMat.bumpMap = oakMaps.bumpMap || null
+    plankMat.needsUpdate = true
+    oakMat.map = oakMaps.map || null
+    oakMat.needsUpdate = true
+  }
+  if (plasterMaps) {
+    facadeWallMat.map = plasterMaps.map || null
+    facadeWallMat.bumpMap = plasterMaps.bumpMap || null
+    facadeWallMat.needsUpdate = true
+  }
+  if (matInTex) {
+    returnMatMaterial.map = matInTex
+    returnMatMaterial.needsUpdate = true
+  }
+}
 const climbingIvyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.76 })
 
 // Module-level zero-allocation scratch buffers
@@ -188,6 +203,7 @@ const _balDummy = new THREE.Object3D()
 const _balColor = new THREE.Color()
 
 function BalconyDiorama() {
+  useMemo(() => ensureBalconyTextures(), [])
   const isNightMode = useStore((state) => state.isNightMode)
   const lightingPreset = useStore((state) => state.lightingPreset)
   const stringLightsOn = useStore((state) => state.stringLightsOn)

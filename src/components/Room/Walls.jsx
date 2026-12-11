@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
+import React, { useRef, useEffect, useMemo, forwardRef, useImperativeHandle } from 'react'
 import * as THREE from 'three'
 import gsap from 'gsap'
 import { COLORS } from './colors'
@@ -11,8 +11,6 @@ const WALL_PALETTES = {
   midnight: { back: '#243044', left: '#1a2435' },
   sakura: { back: '#f5e6ea', left: '#e7d2d8' },
 }
-
-const plasterMaps = texturePool.getPlasterWallMaps()
 
 /**
  * Walls - Tường phòng thi công bằng công nghệ in 3D Laser (Procedural Wall Extrusion)
@@ -40,8 +38,6 @@ const laserBeamMat = new THREE.MeshBasicMaterial({
 
 const backWallMat = new THREE.MeshStandardMaterial({
   color: COLORS.wall,
-  map: plasterMaps?.map || null,
-  bumpMap: plasterMaps?.bumpMap || null,
   bumpScale: 0.006,
   roughness: 0.9,
   metalness: 0.02,
@@ -49,12 +45,25 @@ const backWallMat = new THREE.MeshStandardMaterial({
 
 const leftWallMat = new THREE.MeshStandardMaterial({
   color: COLORS.wallDark,
-  map: plasterMaps?.map || null,
-  bumpMap: plasterMaps?.bumpMap || null,
   bumpScale: 0.006,
   roughness: 0.9,
   metalness: 0.02,
 })
+
+let _wallTexturesAttached = false
+function ensureWallTextures() {
+  if (_wallTexturesAttached) return
+  _wallTexturesAttached = true
+  const plasterMaps = texturePool.getPlasterWallMaps()
+  if (plasterMaps) {
+    backWallMat.map = plasterMaps.map || null
+    backWallMat.bumpMap = plasterMaps.bumpMap || null
+    backWallMat.needsUpdate = true
+    leftWallMat.map = plasterMaps.map || null
+    leftWallMat.bumpMap = plasterMaps.bumpMap || null
+    leftWallMat.needsUpdate = true
+  }
+}
 
 const crownMat = new THREE.MeshStandardMaterial({
   color: '#ffffff',
@@ -69,6 +78,7 @@ const baseboardMat = new THREE.MeshStandardMaterial({
 })
 
 const Walls = forwardRef(function Walls({ timeline }, ref) {
+  useMemo(() => ensureWallTextures(), [])
   const wallTheme = useStore((state) => state.wallTheme)
   const backWallGroupRef = useRef()
   const leftWallGroupRef = useRef()

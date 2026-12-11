@@ -8,11 +8,9 @@ import { Hand, RotateCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ErrorBoundary, WebGLErrorBoundary } from './components/UI/ErrorBoundary'
 import Room from './components/Room/Room'
-import BalconyDiorama from './components/Room/BalconyDiorama'
 import SpatialAudioBridge from './components/Room/SpatialAudioBridge'
 import SceneLighting from './components/Room/SceneLighting'
 import CameraController from './components/Room/CameraController'
-import PostProcessingEffects from './components/Room/PostProcessingEffects'
 import AdaptiveFpsGovernor from './components/Room/AdaptiveFpsGovernor'
 import HUD from './components/UI/HUD'
 import GameHUD from './components/UI/GameHUD'
@@ -32,6 +30,10 @@ import { clearLoadingMarks, mark, measure } from './utils/loadingMetrics'
 import { eventBus, APP_EVENTS } from './utils/eventBus'
 import { setCameraInteracting, updateCameraInteractionTime } from './utils/cameraState'
 import { shouldHideBottomHints, selectIsStudioDark } from './utils/uiLayoutState'
+
+// Lazy load heavy 3D sub-systems (only mounted when needed)
+const BalconyDiorama = lazy(() => import('./components/Room/BalconyDiorama'))
+const PostProcessingEffects = lazy(() => import('./components/Room/PostProcessingEffects'))
 
 // Lazy load UI overlay components
 const PanelOverlay = lazy(() => import('./components/UI/PanelOverlay'))
@@ -240,11 +242,15 @@ function Scene({ isNightMode, graphics = {} }) {
     if (!isSceneReady) {
       mark('loading:first-frame')
       setSceneReady()
-      // Pre-compile toàn bộ shader programs trên GPU ngay tại frame 1 để triệt tiêu hiện tượng đứng hình khi vật thể xuất hiện
+      // Pre-compile toàn bộ shader programs bất đồng bộ để triệt tiêu hiện tượng đứng hình tại frame đầu tiên
       if (gl && scene && camera) {
-        try {
-          gl.compile(scene, camera)
-        } catch { }
+        if (typeof gl.compileAsync === 'function') {
+          gl.compileAsync(scene, camera).catch(() => {})
+        } else {
+          try {
+            gl.compile(scene, camera)
+          } catch { }
+        }
       }
     }
   })
@@ -275,8 +281,10 @@ function Scene({ isNightMode, graphics = {} }) {
         {/* Room (Unmounted cleanly when stepping out to Balcony so 0 indoor raycasts or keyboard leaks occur) */}
         {activeSpace === 'room' && <Room graphics={graphics} />}
 
-        {/* Dedicated Night Balcony Diorama (Rendered only when stepping out to Balcony) */}
-        {activeSpace === 'balcony' && <BalconyDiorama />}
+        {/* Dedicated Night Balcony Diorama (Lazy-loaded & rendered only when stepping out to Balcony) */}
+        <Suspense fallback={null}>
+          {activeSpace === 'balcony' && <BalconyDiorama />}
+        </Suspense>
 
         {/* Dynamic Ambient Soundscape Bridge across both spaces */}
         <SpatialAudioBridge />
@@ -284,8 +292,8 @@ function Scene({ isNightMode, graphics = {} }) {
         {/* Camera Controller - animate camera for TV view */}
         <CameraController controlsRef={controlsRef} />
 
-        {/* Adaptive FPS Governor & Synchronous Photo Capture */}
-        <AdaptiveFpsGovernor />
+        {/* Adaptive FPS Governor, Progressive DPR Ramp-up & Synchronous Photo Capture */}
+        <AdaptiveFpsGovernor targetDpr={graphics.pixelRatio} />
 
         {/* OrbitControls - Quán tính xoay mượt mà chuẩn Awwwards */}
         <OrbitControls
@@ -313,9 +321,11 @@ function Scene({ isNightMode, graphics = {} }) {
           onChange={handleOrbitChange}
         />
 
-        {/* Post-processing Effects */}
+        {/* Post-processing Effects (Lazy-loaded in isolated Suspense so main Room renders immediately) */}
         {postProcessing && (
-          <PostProcessingEffects graphics={graphics} />
+          <Suspense fallback={null}>
+            <PostProcessingEffects graphics={graphics} />
+          </Suspense>
         )}
       </Suspense>
     </>
@@ -337,6 +347,7 @@ function AppContent() {
   const graphicsMode = useStore((state) => state.graphicsMode)
   const { isMobile, isTablet, isTouchDevice, isCompactViewport } = useMobile()
   const graphics = getGraphicsSettings(isMobile, isTablet, graphicsMode)
+  const [initialDpr] = useState(() => Math.min(graphics.pixelRatio || 1, 1.0))
 
   // Smart idle: dừng render loop khi tab trình duyệt bị ẩn
   const [isTabHidden, setIsTabHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
@@ -419,29 +430,21 @@ function AppContent() {
     }))
   }, [isSceneReady, isCriticalAssetsReady, setLoadingMetrics])
 
-  // Trì hoãn nạp trước các chunks UI nặng đến khi phòng đã xây xong và CPU ở trạng thái rảnh rỗi (idle)
-  // Loại bỏ hoàn toàn nguyên nhân gây khựng/đứng hình khi phòng đang diễn hoạt mọc lên
+  // Chỉ nạp trước các overlays phổ biến nhất sau khi phòng đã ổn định (giảm bandwidth/main-thread jitter lúc khởi tạo)
   useEffect(() => {
     if (!hasEnteredRoom) return
 
     const timer = setTimeout(() => {
       const idleCallback = typeof window !== 'undefined' && window.requestIdleCallback
         ? window.requestIdleCallback
-        : (cb) => setTimeout(cb, 600)
+        : (cb) => setTimeout(cb, 800)
 
       idleCallback(() => {
         import('./components/UI/PanelOverlay')
-        import('./components/UI/TVGameOverlay')
-        import('./components/UI/KanbanOverlay')
-        import('./components/UI/MusicPlayer')
-        import('./components/UI/PolaroidLightbox')
-        import('./components/UI/ExplorationJournal')
-        import('./components/UI/CustomizerModal')
-        import('./components/UI/SocialDock')
         import('./components/UI/QuickCVOverlay')
         import('./components/UI/CommandPalette')
       })
-    }, 1200)
+    }, 2500)
 
     return () => clearTimeout(timer)
   }, [hasEnteredRoom])
@@ -543,7 +546,7 @@ function AppContent() {
             stencil: false,
             depth: true
           }}
-          dpr={graphics.pixelRatio}
+          dpr={initialDpr}
           onCreated={({ gl, camera }) => {
             gl.toneMappingExposure = 1.06
             camera.lookAt(0, 0, 0)
@@ -554,47 +557,21 @@ function AppContent() {
       </WebGLErrorBoundary>
 
       <Suspense fallback={<OverlayFallback />}>
-        {/* HTML Overlay Panels */}
-        <PanelOverlay />
-
-        {/* 3D Computer Workstation Overlay (Image 2) */}
-        <WorkstationOverlay />
-
-        {/* TV Game Overlay - Retro game console */}
-        <TVGameOverlay />
-
-        {/* Kanban Board Overlay */}
-        <KanbanOverlay />
-
-        {/* Guestbook Sticky Notes Overlay */}
-        <GuestbookOverlay />
-
-        {/* Arcade Leaderboard Overlay */}
-        <LeaderboardOverlay />
-
-        {/* Polaroid Camera Photo Mode */}
-        <PhotoMode />
-
-        {/* Exploration Journal & Codex */}
-        <ExplorationJournal />
-
-        {/* Avatar & Rug Studio Customizer */}
-        <CustomizerModal />
-
-        {/* Live Cloud & Social Room Dock */}
-        <SocialDock />
-
-        {/* AI Portfolio Companion */}
-        <AICompanionModal />
-
-        {/* Recruiter Quick-CV 2D Mode */}
-        <QuickCVOverlay />
-
-        {/* Global Ctrl+K Command Palette */}
-        <CommandPalette />
-
-        {/* Camera Director Showcase Overlay */}
-        <CameraDirectorOverlay />
+        {/* State-gated HTML Overlay Hosts (0 JS parsed/mounted until activated) */}
+        <PanelOverlayHost />
+        <WorkstationOverlayHost />
+        <TVGameOverlayHost />
+        <KanbanOverlayHost />
+        <GuestbookOverlayHost />
+        <LeaderboardOverlayHost />
+        <PhotoModeHost />
+        <ExplorationJournalHost />
+        <CustomizerModalHost />
+        <SocialDockHost />
+        <AICompanionModalHost />
+        <QuickCVOverlayHost />
+        <CommandPaletteHost />
+        <CameraDirectorOverlayHost />
 
         {/* Widow 11 Pro Max Full-Viewport Desktop */}
         <PortfolioOSHost />
@@ -614,8 +591,8 @@ function AppContent() {
       <HUD isTouchDevice={isTouchDevice} />
 
       <Suspense fallback={<OverlayFallback />}>
-        {/* Music Player - Spotify style, background playback */}
-        <MusicPlayer />
+        {/* Music Player - Sticky host once opened or playing so Lo-Fi persists */}
+        <MusicPlayerHost />
       </Suspense>
 
       {/* Clock Time Display */}
@@ -626,7 +603,7 @@ function AppContent() {
 
       <Suspense fallback={<OverlayFallback />}>
         {/* Polaroid Lightbox */}
-        <PolaroidLightbox />
+        <PolaroidLightboxHost />
       </Suspense>
 
       {/* Mobile touch hint */}
@@ -702,6 +679,113 @@ function App() {
       <AppContent />
     </ErrorBoundary>
   )
+}
+
+function PanelOverlayHost() {
+  const activePanel = useStore((state) => state.activePanel)
+  const showEasterEgg = useStore((state) => state.showEasterEgg)
+  if (!((activePanel && activePanel !== 'playground' && activePanel !== 'projects') || showEasterEgg)) return null
+  return <PanelOverlay />
+}
+
+function WorkstationOverlayHost() {
+  const activePanel = useStore((state) => state.activePanel)
+  if (activePanel !== 'projects') return null
+  return <WorkstationOverlay />
+}
+
+function TVGameOverlayHost() {
+  const activePanel = useStore((state) => state.activePanel)
+  if (activePanel !== 'playground') return null
+  return <TVGameOverlay />
+}
+
+function KanbanOverlayHost() {
+  const showKanbanBoard = useStore((state) => state.showKanbanBoard)
+  if (!showKanbanBoard) return null
+  return <KanbanOverlay />
+}
+
+function GuestbookOverlayHost() {
+  const showGuestbook = useStore((state) => state.showGuestbook)
+  if (!showGuestbook) return null
+  return <GuestbookOverlay />
+}
+
+function LeaderboardOverlayHost() {
+  const showLeaderboard = useStore((state) => state.showLeaderboard)
+  if (!showLeaderboard) return null
+  return <LeaderboardOverlay />
+}
+
+function PhotoModeHost() {
+  const showPhotoMode = useStore((state) => state.showPhotoMode)
+  if (!showPhotoMode) return null
+  return <PhotoMode />
+}
+
+function ExplorationJournalHost() {
+  const showJournal = useStore((state) => state.showJournal)
+  if (!showJournal) return null
+  return <ExplorationJournal />
+}
+
+function CustomizerModalHost() {
+  const showCustomizer = useStore((state) => state.showCustomizer)
+  if (!showCustomizer) return null
+  return <CustomizerModal />
+}
+
+function SocialDockHost() {
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
+  const showSocialPanel = useStore((state) => state.showSocialPanel)
+  if (!hasEnteredRoom && !showSocialPanel) return null
+  return <SocialDock />
+}
+
+function AICompanionModalHost() {
+  const showAICompanion = useStore((state) => state.showAICompanion)
+  if (!showAICompanion) return null
+  return <AICompanionModal />
+}
+
+function QuickCVOverlayHost() {
+  const showQuickCV = useStore((state) => state.showQuickCV)
+  if (!showQuickCV) return null
+  return <QuickCVOverlay />
+}
+
+function CommandPaletteHost() {
+  const showCommandPalette = useStore((state) => state.showCommandPalette)
+  if (!showCommandPalette) return null
+  return <CommandPalette />
+}
+
+function CameraDirectorOverlayHost() {
+  const directorMode = useStore((state) => state.directorMode)
+  if (!directorMode) return null
+  return <CameraDirectorOverlay />
+}
+
+function MusicPlayerHost() {
+  const showMusicPlayer = useStore((state) => state.showMusicPlayer)
+  const isRecordPlaying = useStore((state) => state.isRecordPlaying)
+  const [hasActivated, setHasActivated] = useState(() => Boolean(showMusicPlayer || isRecordPlaying))
+
+  useEffect(() => {
+    if (showMusicPlayer || isRecordPlaying) {
+      setHasActivated(true)
+    }
+  }, [showMusicPlayer, isRecordPlaying])
+
+  if (!hasActivated) return null
+  return <MusicPlayer />
+}
+
+function PolaroidLightboxHost() {
+  const polaroidImages = useStore((state) => state.polaroidImages)
+  if (!polaroidImages || polaroidImages.length === 0) return null
+  return <PolaroidLightbox />
 }
 
 function PortfolioOSHost() {

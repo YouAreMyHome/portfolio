@@ -733,13 +733,13 @@ function Window() {
       <CurtainSway activePreset={activePreset} />
 
       {/* Khung viền ngoài - Đỉnh */}
-      <RoundedBox args={[1.34, 0.055, 0.06]} radius={0.008} smoothness={4} position={[0, 0.81, 0.065]}>
+      <RoundedBox args={[1.34, 0.055, 0.06]} radius={0.008} smoothness={2} position={[0, 0.81, 0.065]}>
         <meshStandardMaterial color="#f8fafc" roughness={0.65} />
       </RoundedBox>
 
       {/* Khung viền ngoài - Hai bên */}
       {[-0.60, 0.60].map((wx, wi) => (
-        <RoundedBox key={wi} args={[0.055, 1.56, 0.06]} radius={0.008} smoothness={4} position={[wx, 0.04, 0.065]}>
+        <RoundedBox key={wi} args={[0.055, 1.56, 0.06]} radius={0.008} smoothness={2} position={[wx, 0.04, 0.065]}>
           <meshStandardMaterial color="#f8fafc" roughness={0.65} />
         </RoundedBox>
       ))}
@@ -755,7 +755,7 @@ function Window() {
       </mesh>
 
       {/* ── 5. BỆ CỬA SỔ GỖ SỒI CHÂN THỰC (Oak Window Sill) ── */}
-      <RoundedBox args={[1.42, 0.045, 0.16]} radius={0.01} smoothness={4} position={[0, -0.73, 0.09]} receiveShadow>
+      <RoundedBox args={[1.42, 0.045, 0.16]} radius={0.01} smoothness={2} position={[0, -0.73, 0.09]} receiveShadow>
         <meshStandardMaterial color="#b38455" roughness={0.55} metalness={0.04} />
       </RoundedBox>
 

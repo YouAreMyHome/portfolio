@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import InteractiveObject from './InteractiveObject'
+import useStore from '../../store/useStore'
 import { eventBus, APP_EVENTS } from '../../utils/eventBus'
 
 /**
@@ -39,6 +40,7 @@ function DigitalGallery({
   autoSlide = true,
   slideInterval = 8000, // 8 giây
 }) {
+  const hasEnteredRoom = useStore((state) => state.hasEnteredRoom)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [isHovered, setIsHovered] = useState(false)
@@ -57,6 +59,8 @@ function DigitalGallery({
   const imageCount = allImageUrls.length
 
   useEffect(() => {
+    if (!hasEnteredRoom) return undefined
+
     let mounted = true
     const loadCommunity = () => {
       import('../../services/dataService')
@@ -84,7 +88,7 @@ function DigitalGallery({
       clearTimeout(idleTimer)
       unsub()
     }
-  }, [])
+  }, [hasEnteredRoom])
 
   useEffect(() => {
     if (imageCount === 0) {

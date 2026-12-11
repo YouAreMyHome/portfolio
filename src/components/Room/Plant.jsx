@@ -185,17 +185,17 @@ function MonsteraPlant({ worldPosition = [0, 0, 0] }) {
           <meshStandardMaterial color="#f1ede6" roughness={0.5} metalness={0.04} />
         </mesh>
         {/* Miệng chậu bo viền */}
-        <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-          <torusGeometry args={[0.14, 0.012, 10, 24]} />
-          <meshStandardMaterial color="#e5ded3" roughness={0.5} />
-        </mesh>
-        {/* Lớp đất trồng cây màu nâu thẫm */}
-        <mesh position={[0, 0.236, 0]}>
-          <cylinderGeometry args={[0.13, 0.13, 0.02, 18]} />
-          <meshStandardMaterial color="#22150e" roughness={0.95} />
-        </mesh>
-        {/* Lớp sỏi trang trí rải mặt chậu (InstancedMesh - 1 Draw Call) */}
-        <MonsteraPebbles />
+          <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.14, 0.012, 10, 24]} />
+            <meshStandardMaterial color="#e5ded3" roughness={0.5} />
+          </mesh>
+          {/* Lớp đất trồng cây màu nâu thẫm */}
+          <mesh position={[0, 0.236, 0]}>
+            <cylinderGeometry args={[0.13, 0.13, 0.02, 18]} />
+            <meshStandardMaterial color="#22150e" roughness={0.95} />
+          </mesh>
+          {/* Lớp sỏi trang trí rải mặt chậu (InstancedMesh - 1 Draw Call) */}
+          <MonsteraPebbles />
       </group>
 
       {/* ── Cụm tán lá Monstera uốn lượn tự nhiên ── */}
@@ -204,102 +204,102 @@ function MonsteraPlant({ worldPosition = [0, 0, 0] }) {
           <group key={idx} rotation={[0, leaf.ry, 0]}>
             {/* Cuống lá (Petiole) vươn cong ra ngoài */}
             <group rotation={[leaf.tilt * 0.6, 0, 0]}>
-              <mesh position={[0, leaf.len * 0.2, 0]} castShadow>
-                <cylinderGeometry args={[0.007, 0.012, leaf.len * 0.42, 8]} />
-                <meshStandardMaterial color="#1e5c2b" roughness={0.6} />
-              </mesh>
+                <mesh position={[0, leaf.len * 0.2, 0]}>
+                  <cylinderGeometry args={[0.007, 0.012, leaf.len * 0.42, 8]} />
+                  <meshStandardMaterial color="#1e5c2b" roughness={0.6} />
+                </mesh>
             </group>
 
             {/* Phiến lá Monstera xẻ rãnh */}
             <group position={[0, leaf.len * 0.35, 0]} rotation={[leaf.tilt, 0, 0]}>
               {/* Sống lá chính giữa */}
-              <mesh position={[0, leaf.len * 0.3, 0.006]} castShadow>
-                <boxGeometry args={[0.012, leaf.len * 0.6, 0.008]} />
-                <meshStandardMaterial color="#4ade80" roughness={0.5} />
-              </mesh>
+                <mesh position={[0, leaf.len * 0.3, 0.006]}>
+                  <boxGeometry args={[0.012, leaf.len * 0.6, 0.008]} />
+                  <meshStandardMaterial color="#4ade80" roughness={0.5} />
+                </mesh>
 
-              {/* Thân lá trung tâm */}
-              <mesh position={[0, leaf.len * 0.3, 0]} castShadow>
-                <boxGeometry args={[leaf.w * 0.55, leaf.len * 0.58, 0.006]} />
-                <meshStandardMaterial color={leaf.color} roughness={0.5} side={2} />
-              </mesh>
-
-              {/* Các dải lá xẻ đối xứng hai bên (Leaf Fenestrations) */}
-              {[-0.14, 0.14].map((sideX, sIdx) => (
-                <group key={sIdx} position={[sideX, leaf.len * 0.28, 0]}>
-                  {[-0.1, 0, 0.1].map((fy, fIdx) => (
-                    <mesh key={fIdx} position={[0, fy, 0]} rotation={[0, 0, sIdx === 0 ? -0.2 : 0.2]} castShadow>
-                      <boxGeometry args={[leaf.w * 0.42, 0.065, 0.006]} />
-                      <meshStandardMaterial color={leaf.color} roughness={0.5} side={2} />
-                    </mesh>
-                  ))}
-                </group>
-              ))}
-
-              {/* Chóp đầu lá rủ nhẹ xuống */}
-              <group position={[0, leaf.len * 0.58, 0]} rotation={[0.3, 0, 0]}>
-                <mesh position={[0, 0.06, 0]} castShadow>
-                  <coneGeometry args={[leaf.w * 0.28, 0.14, 4]} />
+                {/* Thân lá trung tâm */}
+                <mesh position={[0, leaf.len * 0.3, 0]} castShadow>
+                  <boxGeometry args={[leaf.w * 0.55, leaf.len * 0.58, 0.006]} />
                   <meshStandardMaterial color={leaf.color} roughness={0.5} side={2} />
                 </mesh>
-              </group>
-            </group>
+
+                {/* Các dải lá xẻ đối xứng hai bên (Leaf Fenestrations) */}
+                {[-0.14, 0.14].map((sideX, sIdx) => (
+                  <group key={sIdx} position={[sideX, leaf.len * 0.28, 0]}>
+                    {[-0.1, 0, 0.1].map((fy, fIdx) => (
+                        <mesh key={fIdx} position={[0, fy, 0]} rotation={[0, 0, sIdx === 0 ? -0.2 : 0.2]}>
+                          <boxGeometry args={[leaf.w * 0.42, 0.065, 0.006]} />
+                          <meshStandardMaterial color={leaf.color} roughness={0.5} side={2} />
+                        </mesh>
+                  ))}
+                      </group>
+                    ))}
+
+                    {/* Chóp đầu lá rủ nhẹ xuống */}
+                    <group position={[0, leaf.len * 0.58, 0]} rotation={[0.3, 0, 0]}>
+                        <mesh position={[0, 0.06, 0]}>
+                          <coneGeometry args={[leaf.w * 0.28, 0.14, 4]} />
+                          <meshStandardMaterial color={leaf.color} roughness={0.5} side={2} />
+                        </mesh>
+                    </group>
+                  </group>
           </group>
         ))}
 
-        {/* Hoa nở rộ khi cây được tưới nước (Instanced Petals) */}
-        <group ref={bloomRef} scale={0.001} visible={false}>
-          <MonsteraBlossomPetals />
-          {BLOSSOM_CLUSTERS.map((fl, fIdx) => (
-            <mesh
-              key={fIdx}
-              position={[fl.pos[0], fl.pos[1] + 0.008, fl.pos[2]]}
-              geometry={blossomCenterGeo}
-              material={blossomMatCenter}
-            />
-          ))}
-        </group>
-      </group>
+            {/* Hoa nở rộ khi cây được tưới nước (Instanced Petals) */}
+            <group ref={bloomRef} scale={0.001} visible={false}>
+              <MonsteraBlossomPetals />
+              {BLOSSOM_CLUSTERS.map((fl, fIdx) => (
+                <mesh
+                  key={fIdx}
+                  position={[fl.pos[0], fl.pos[1] + 0.008, fl.pos[2]]}
+                  geometry={blossomCenterGeo}
+                  material={blossomMatCenter}
+                />
+              ))}
+            </group>
+          </group>
     </group>
-  )
+      )
 }
 
-/* ─────────────────────────────────────────────────────────────────
-   2. SUCCULENT PLANTER (Chậu sen đá Jade Plant mọng nước cạnh giường)
-   - Chậu đất nung Terracotta dập nổi hoa văn hình học
-   - Các nhánh sen đá xếp cánh mọng nước chuyển màu xanh ngọc pha phớt hồng
-───────────────────────────────────────────────────────────────── */
-// ── Flyweight Assets cho Sen Đá (Succulent) ──
-const succulentLowerConeGeo = new THREE.ConeGeometry(0.048, 0.11, 6)
-const succulentLowerSphereGeo = new THREE.SphereGeometry(0.014, 6, 6)
-const succulentUpperConeGeo = new THREE.ConeGeometry(0.036, 0.09, 6)
-const succulentUpperSphereGeo = new THREE.SphereGeometry(0.011, 6, 6)
-const succulentCenterGeo = new THREE.SphereGeometry(0.03, 8, 8)
+      /* ─────────────────────────────────────────────────────────────────
+         2. SUCCULENT PLANTER (Chậu sen đá Jade Plant mọng nước cạnh giường)
+         - Chậu đất nung Terracotta dập nổi hoa văn hình học
+         - Các nhánh sen đá xếp cánh mọng nước chuyển màu xanh ngọc pha phớt hồng
+      ───────────────────────────────────────────────────────────────── */
+      // ── Flyweight Assets cho Sen Đá (Succulent) ──
+      const succulentLowerConeGeo = new THREE.ConeGeometry(0.048, 0.11, 6)
+      const succulentLowerSphereGeo = new THREE.SphereGeometry(0.014, 6, 6)
+      const succulentUpperConeGeo = new THREE.ConeGeometry(0.036, 0.09, 6)
+      const succulentUpperSphereGeo = new THREE.SphereGeometry(0.011, 6, 6)
+      const succulentCenterGeo = new THREE.SphereGeometry(0.03, 8, 8)
 
-const succulentLowerMat = new THREE.MeshStandardMaterial({ color: '#4ade80', roughness: 0.6 })
-const succulentLowerTipMat = new THREE.MeshStandardMaterial({ color: '#fb7185', roughness: 0.5 })
-const succulentUpperMat = new THREE.MeshStandardMaterial({ color: '#86efac', roughness: 0.55 })
-const succulentUpperTipMat = new THREE.MeshStandardMaterial({ color: '#f43f5e', roughness: 0.5 })
-const succulentCenterMat = new THREE.MeshStandardMaterial({ color: '#bbf7d0', roughness: 0.5 })
+      const succulentLowerMat = new THREE.MeshStandardMaterial({color: '#4ade80', roughness: 0.6 })
+      const succulentLowerTipMat = new THREE.MeshStandardMaterial({color: '#fb7185', roughness: 0.5 })
+      const succulentUpperMat = new THREE.MeshStandardMaterial({color: '#86efac', roughness: 0.55 })
+      const succulentUpperTipMat = new THREE.MeshStandardMaterial({color: '#f43f5e', roughness: 0.5 })
+      const succulentCenterMat = new THREE.MeshStandardMaterial({color: '#bbf7d0', roughness: 0.5 })
 
-function SucculentRosetteInstanced() {
+      function SucculentRosetteInstanced() {
   const lowerConesRef = useRef()
-  const lowerTipsRef = useRef()
-  const upperConesRef = useRef()
-  const upperTipsRef = useRef()
+      const lowerTipsRef = useRef()
+      const upperConesRef = useRef()
+      const upperTipsRef = useRef()
 
   useLayoutEffect(() => {
     const lCones = lowerConesRef.current
-    const lTips = lowerTipsRef.current
-    const uCones = upperConesRef.current
-    const uTips = upperTipsRef.current
-    if (!lCones || !lTips || !uCones || !uTips) return
+      const lTips = lowerTipsRef.current
+      const uCones = upperConesRef.current
+      const uTips = upperTipsRef.current
+      if (!lCones || !lTips || !uCones || !uTips) return
 
-    _plParent.add(_plDummy)
-    _plDummy.scale.set(1, 1, 1)
+      _plParent.add(_plDummy)
+      _plDummy.scale.set(1, 1, 1)
 
-    for (let i = 0; i < 6; i++) {
-      _plParent.position.set(0, 0, 0)
+      for (let i = 0; i < 6; i++) {
+        _plParent.position.set(0, 0, 0)
       _plParent.rotation.set(0, (i / 6) * Math.PI * 2, 0)
 
       _plDummy.position.set(0.07, 0.03, 0)
@@ -312,8 +312,8 @@ function SucculentRosetteInstanced() {
       lTips.setMatrixAt(i, _plDummy.matrixWorld)
     }
 
-    for (let i = 0; i < 5; i++) {
-      _plParent.position.set(0, 0, 0)
+      for (let i = 0; i < 5; i++) {
+        _plParent.position.set(0, 0, 0)
       _plParent.rotation.set(0, (i / 5) * Math.PI * 2 + 0.4, 0)
 
       _plDummy.position.set(0.045, 0.08, 0)
@@ -326,105 +326,105 @@ function SucculentRosetteInstanced() {
       uTips.setMatrixAt(i, _plDummy.matrixWorld)
     }
 
-    _plParent.remove(_plDummy)
-    lCones.instanceMatrix.needsUpdate = true
-    lTips.instanceMatrix.needsUpdate = true
-    uCones.instanceMatrix.needsUpdate = true
-    uTips.instanceMatrix.needsUpdate = true
+      _plParent.remove(_plDummy)
+      lCones.instanceMatrix.needsUpdate = true
+      lTips.instanceMatrix.needsUpdate = true
+      uCones.instanceMatrix.needsUpdate = true
+      uTips.instanceMatrix.needsUpdate = true
   }, [])
 
-  return (
-    <>
-      <instancedMesh ref={lowerConesRef} args={[succulentLowerConeGeo, succulentLowerMat, 6]} castShadow frustumCulled={false} />
-      <instancedMesh ref={lowerTipsRef} args={[succulentLowerSphereGeo, succulentLowerTipMat, 6]} frustumCulled={false} />
-      <instancedMesh ref={upperConesRef} args={[succulentUpperConeGeo, succulentUpperMat, 5]} castShadow frustumCulled={false} />
-      <instancedMesh ref={upperTipsRef} args={[succulentUpperSphereGeo, succulentUpperTipMat, 5]} frustumCulled={false} />
-    </>
-  )
+      return (
+      <>
+        <instancedMesh ref={lowerConesRef} args={[succulentLowerConeGeo, succulentLowerMat, 6]} castShadow frustumCulled={false} />
+        <instancedMesh ref={lowerTipsRef} args={[succulentLowerSphereGeo, succulentLowerTipMat, 6]} frustumCulled={false} />
+        <instancedMesh ref={upperConesRef} args={[succulentUpperConeGeo, succulentUpperMat, 5]} castShadow frustumCulled={false} />
+        <instancedMesh ref={upperTipsRef} args={[succulentUpperSphereGeo, succulentUpperTipMat, 5]} frustumCulled={false} />
+      </>
+      )
 }
 
-function SucculentPlant({ worldPosition = [0, 0, 0] }) {
+      function SucculentPlant({worldPosition = [0, 0, 0]}) {
   const plantRef = useRef()
-  const swayRef = useRef({ angle: 0, vel: 0, lastRustleAt: 0 })
+      const swayRef = useRef({angle: 0, vel: 0, lastRustleAt: 0 })
 
-  useFrame(({ clock }, delta) => {
+      useFrame(({clock}, delta) => {
     if (!plantRef.current) return
-    const dt = Math.min(delta, 0.05)
-    const t = clock.elapsedTime
-    const s = swayRef.current
+      const dt = Math.min(delta, 0.05)
+      const t = clock.elapsedTime
+      const s = swayRef.current
 
-    if (playerState.isMoving) {
+      if (playerState.isMoving) {
       const dx = worldPosition[0] - playerState.position.x
       const dz = worldPosition[2] - playerState.position.z
       if (dx * dx + dz * dz < 0.72) {
         s.vel += Math.sin(t * 15) * 0.6 * dt + 0.12
         if (t - s.lastRustleAt > 1.3) {
-          s.lastRustleAt = t
+        s.lastRustleAt = t
           emitSound('plantRustle')
-          _plantVfxPos[0] = worldPosition[0]
-          _plantVfxPos[1] = 0.42
-          _plantVfxPos[2] = worldPosition[2]
-          emitVfxBurst({ position: _plantVfxPos, color: '#86efac', type: 'footstep', count: 3 })
+      _plantVfxPos[0] = worldPosition[0]
+      _plantVfxPos[1] = 0.42
+      _plantVfxPos[2] = worldPosition[2]
+      emitVfxBurst({position: _plantVfxPos, color: '#86efac', type: 'footstep', count: 3 })
         }
       }
     }
 
-    const accel = -55 * s.angle - 5.5 * s.vel
-    s.vel += accel * dt
-    s.angle = THREE.MathUtils.clamp(s.angle + s.vel * dt, -0.22, 0.22)
-    plantRef.current.rotation.y = Math.sin(t * 0.3) * 0.01
-    plantRef.current.rotation.z = s.angle
+      const accel = -55 * s.angle - 5.5 * s.vel
+      s.vel += accel * dt
+      s.angle = THREE.MathUtils.clamp(s.angle + s.vel * dt, -0.22, 0.22)
+      plantRef.current.rotation.y = Math.sin(t * 0.3) * 0.01
+      plantRef.current.rotation.z = s.angle
   })
 
-  return (
-    <group>
-      {/* ── Đĩa lót chậu đất nung (Terracotta Saucer) ── */}
-      <mesh position={[0, 0.015, 0]} receiveShadow>
-        <cylinderGeometry args={[0.22, 0.19, 0.03, 18]} />
-        <meshStandardMaterial color="#c26a45" roughness={0.85} />
-      </mesh>
+      return (
+      <group>
+        {/* ── Đĩa lót chậu đất nung (Terracotta Saucer) ── */}
+        <mesh position={[0, 0.015, 0]} receiveShadow>
+          <cylinderGeometry args={[0.22, 0.19, 0.03, 18]} />
+          <meshStandardMaterial color="#c26a45" roughness={0.85} />
+        </mesh>
 
-      {/* ── Thân chậu đất nung gờ miệng nổi ── */}
-      <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.18, 0.13, 0.3, 18]} />
-        <meshStandardMaterial color="#c8704b" roughness={0.85} />
-      </mesh>
-      {/* Vành miệng chậu dày dặn */}
-      <mesh position={[0, 0.335, 0]} castShadow>
-        <cylinderGeometry args={[0.195, 0.185, 0.035, 18]} />
-        <meshStandardMaterial color="#b9623e" roughness={0.85} />
-      </mesh>
+        {/* ── Thân chậu đất nung gờ miệng nổi ── */}
+        <mesh position={[0, 0.18, 0]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.18, 0.13, 0.3, 18]} />
+          <meshStandardMaterial color="#c8704b" roughness={0.85} />
+        </mesh>
+        {/* Vành miệng chậu dày dặn */}
+          <mesh position={[0, 0.335, 0]}>
+            <cylinderGeometry args={[0.195, 0.185, 0.035, 18]} />
+            <meshStandardMaterial color="#b9623e" roughness={0.85} />
+          </mesh>
 
-      {/* ── Lớp sỏi núi lửa phủ mặt ── */}
-      <mesh position={[0, 0.33, 0]}>
-        <cylinderGeometry args={[0.17, 0.17, 0.02, 16]} />
-        <meshStandardMaterial color="#382a22" roughness={0.95} />
-      </mesh>
+          {/* ── Lớp sỏi núi lửa phủ mặt ── */}
+          <mesh position={[0, 0.33, 0]}>
+            <cylinderGeometry args={[0.17, 0.17, 0.02, 16]} />
+            <meshStandardMaterial color="#382a22" roughness={0.95} />
+          </mesh>
 
-      {/* ── Cụm hoa sen đá mọng nước (InstancedMesh - 4 Draw Calls) ── */}
-      <group ref={plantRef} position={[0, 0.35, 0]}>
-        <SucculentRosetteInstanced />
+          {/* ── Cụm hoa sen đá mọng nước (InstancedMesh - 4 Draw Calls) ── */}
+          <group ref={plantRef} position={[0, 0.35, 0]}>
+            <SucculentRosetteInstanced />
 
-        {/* Búp non giữa tâm sen đá */}
-        <mesh position={[0, 0.13, 0]} castShadow geometry={succulentCenterGeo} material={succulentCenterMat} />
+            {/* Búp non giữa tâm sen đá */}
+            <mesh position={[0, 0.13, 0]} geometry={succulentCenterGeo} material={succulentCenterMat} />
+          </group>
       </group>
-    </group>
-  )
+      )
 }
 
-/**
- * Plant Component tổng hợp
- */
-function Plant({ variant = 'tropical', position = [0, 0, 0], ...props }) {
+      /**
+       * Plant Component tổng hợp
+       */
+      function Plant({variant = 'tropical', position = [0, 0, 0], ...props }) {
   return (
-    <group position={position} {...props}>
-      {variant === 'tropical' ? (
-        <MonsteraPlant worldPosition={position} />
-      ) : (
-        <SucculentPlant worldPosition={position} />
-      )}
-    </group>
-  )
+      <group position={position} {...props}>
+        {variant === 'tropical' ? (
+          <MonsteraPlant worldPosition={position} />
+        ) : (
+          <SucculentPlant worldPosition={position} />
+        )}
+      </group>
+      )
 }
 
-export default React.memo(Plant)
+      export default React.memo(Plant)

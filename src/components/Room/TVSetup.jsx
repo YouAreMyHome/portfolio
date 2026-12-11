@@ -1,12 +1,10 @@
-import { useRef, memo } from 'react'
+import { useRef, useMemo, memo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
 import TVScreen from './TVScreen'
 import useStore from '../../store/useStore'
 import { texturePool } from './pools/TexturePool'
-
-const tvWoodMaps = texturePool.getFurnitureWoodMaps()
 
 /**
  * TVSetup - Entertainment Console & Smart TV (Japandi / Modern Hi-Fi Media Bench)
@@ -21,6 +19,7 @@ const _currentColor = new THREE.Color()
 
 function TVSetup(props) {
   const haloRef = useRef()
+  const tvWoodMaps = useMemo(() => texturePool.getFurnitureWoodMaps(), [])
 
   // Check if game is active - subscribe to boolean only
   const isGameActive = useStore((state) => state.activePanel === 'playground')
@@ -71,7 +70,7 @@ function TVSetup(props) {
         ].map(([x, z], i) => (
           <group key={i} position={[x, 0, z]}>
             {/* Chụp đế đồng thau chạm sàn (y: 0 đến 0.03) */}
-            <mesh position={[0, 0.015, 0]} castShadow>
+            <mesh position={[0, 0.015, 0]}>
               <cylinderGeometry args={[0.018, 0.015, 0.03, 10]} />
               <meshStandardMaterial color={brassColor} metalness={0.9} roughness={0.25} />
             </mesh>
@@ -84,7 +83,7 @@ function TVSetup(props) {
         ))}
 
         {/* Thân tủ chính (y = 0.12 đến 0.44, tâm tại 0.28) */}
-        <RoundedBox args={[1.46, 0.32, 0.4]} radius={0.016} smoothness={4} position={[0, 0.28, 0]} castShadow receiveShadow>
+        <RoundedBox args={[1.46, 0.32, 0.4]} radius={0.016} smoothness={2} position={[0, 0.28, 0]} castShadow receiveShadow>
           <meshStandardMaterial
             color={oakWood}
             map={tvWoodMaps?.map || null}
@@ -96,7 +95,7 @@ function TVSetup(props) {
         </RoundedBox>
 
         {/* Mặt trên bàn vát cạnh (tại y = 0.44) */}
-        <RoundedBox args={[1.48, 0.018, 0.42]} radius={0.008} smoothness={4} position={[0, 0.44, 0]} receiveShadow>
+        <RoundedBox args={[1.48, 0.018, 0.42]} radius={0.008} smoothness={2} position={[0, 0.44, 0]} receiveShadow>
           <meshStandardMaterial
             color={oakDark}
             map={tvWoodMaps?.map || null}
@@ -125,7 +124,7 @@ function TVSetup(props) {
 
         {/* Tay nắm kim loại đồng thau cao cấp */}
         {[-0.38, 0.38].map((x, i) => (
-          <mesh key={i} position={[x, 0.32, 0.21]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <mesh key={i} position={[x, 0.32, 0.21]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.008, 0.008, 0.06, 8]} />
             <meshStandardMaterial color={brassColor} metalness={0.88} roughness={0.25} />
           </mesh>
@@ -135,7 +134,7 @@ function TVSetup(props) {
       {/* ── 2. CHÂN ĐẾ TIVI ĐẶT BÀN (Heavy-Duty Titanium Pedestal TV Stand) ── */}
       {/* Đế kim loại nguyên khối đặt phẳng trên mặt kệ tivi (y = 0.45) */}
       <group position={[0, 0.45, 0]}>
-        <RoundedBox args={[0.46, 0.014, 0.22]} radius={0.006} smoothness={4} position={[0, 0.007, 0]} castShadow receiveShadow>
+        <RoundedBox args={[0.46, 0.014, 0.22]} radius={0.006} smoothness={2} position={[0, 0.007, 0]} castShadow receiveShadow>
           <meshStandardMaterial color={titaniumBlack} metalness={0.85} roughness={0.25} />
         </RoundedBox>
         {/* Trụ đứng kim loại nâng đỡ TV vững chãi */}
@@ -152,7 +151,7 @@ function TVSetup(props) {
 
       {/* ── 3. DÀN LOA SOUNDBAR TRUNG TÂM DƯỚI TV (y = 0.47) ── */}
       <group position={[0, 0.47, 0.08]}>
-        <RoundedBox args={[0.68, 0.042, 0.075]} radius={0.008} smoothness={4} castShadow receiveShadow>
+        <RoundedBox args={[0.68, 0.042, 0.075]} radius={0.008} smoothness={2} castShadow receiveShadow>
           <meshStandardMaterial color="#18181b" roughness={0.82} metalness={0.15} />
         </RoundedBox>
         {/* Lưới vải âm thanh mặt trước */}
@@ -170,15 +169,15 @@ function TVSetup(props) {
       {/* ── 4. NEXT-GEN PS5 CONSOLE (Đặt trên kệ bên trái, y = 0.45) ── */}
       <group position={[-0.52, 0.60, 0.03]} rotation={[0, 0.15, 0]}>
         {/* Lõi đen bóng */}
-        <RoundedBox args={[0.038, 0.29, 0.22]} radius={0.006} smoothness={4} castShadow>
+        <RoundedBox args={[0.038, 0.29, 0.22]} radius={0.006} smoothness={2} castShadow>
           <meshStandardMaterial color="#09090b" roughness={0.15} metalness={0.4} />
         </RoundedBox>
         {/* Cánh ốp trắng khí động học */}
-        <mesh position={[-0.022, 0, 0]} rotation={[0, 0, 0.05]} castShadow>
+        <mesh position={[-0.022, 0, 0]} rotation={[0, 0, 0.05]}>
           <boxGeometry args={[0.007, 0.3, 0.23]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
-        <mesh position={[0.022, 0, 0]} rotation={[0, 0, -0.05]} castShadow>
+        <mesh position={[0.022, 0, 0]} rotation={[0, 0, -0.05]}>
           <boxGeometry args={[0.007, 0.3, 0.23]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.3} />
         </mesh>
@@ -191,7 +190,7 @@ function TVSetup(props) {
 
       {/* ── 5. LOA STUDIO MONITOR (Đặt trên kệ bên phải, y = 0.45) ── */}
       <group position={[0.54, 0.56, 0.03]}>
-        <RoundedBox args={[0.16, 0.22, 0.16]} radius={0.012} smoothness={4} castShadow receiveShadow>
+        <RoundedBox args={[0.16, 0.22, 0.16]} radius={0.012} smoothness={2} castShadow receiveShadow>
           <meshStandardMaterial color="#18181b" roughness={0.65} metalness={0.1} />
         </RoundedBox>
         {/* Loa Bass (Woofer) màu vàng sợi kevlar */}
@@ -219,7 +218,7 @@ function TVSetup(props) {
         </mesh>
 
         {/* Khung viền TV siêu mỏng (Ultra-slim Bezel) */}
-        <RoundedBox args={[1.22, 0.72, 0.035]} radius={0.014} smoothness={4} receiveShadow>
+        <RoundedBox args={[1.22, 0.72, 0.035]} radius={0.014} smoothness={2} receiveShadow>
           <meshStandardMaterial color="#0a0a0c" roughness={0.25} metalness={0.8} />
         </RoundedBox>
 

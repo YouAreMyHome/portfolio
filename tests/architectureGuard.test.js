@@ -140,4 +140,51 @@ describe('GEMINI.md 3D performance & architecture invariants', () => {
       )
     }
   })
+
+  it('enforces startup performance invariants (lazy 3D subsystems, compileAsync, sync viewport detection, lean shadows/geometry)', () => {
+    const appSrc = fs.readFileSync(path.resolve('src/App.jsx'), 'utf8')
+    assert.match(appSrc, /lazy\(\(\)\s*=>\s*import\(['"]\.\/components\/Room\/BalconyDiorama['"]\)\)/)
+    assert.match(appSrc, /lazy\(\(\)\s*=>\s*import\(['"]\.\/components\/Room\/PostProcessingEffects['"]\)\)/)
+    assert.match(appSrc, /gl\.compileAsync\(/)
+
+    const mobileSrc = fs.readFileSync(path.resolve('src/utils/useMobile.js'), 'utf8')
+    assert.match(mobileSrc, /function\s+detectDeviceMetrics\s*\(/)
+    assert.match(mobileSrc, /useState\(\(\)\s*=>\s*detectDeviceMetrics\(\)\)/)
+
+    const roomFiles = walkFiles(path.resolve('src/components/Room'), ['.js', '.jsx'])
+    const heavySmoothness = []
+    const eagerTexturePool = []
+    let castShadowCount = 0
+
+    for (const file of roomFiles) {
+      const rel = path.relative(process.cwd(), file).replace(/\\/g, '/')
+      const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/)
+      lines.forEach((line, idx) => {
+        if (/smoothness=\{[46]\}/.test(line)) {
+          heavySmoothness.push(`${rel}:${idx + 1}`)
+        }
+        if (/^[^ \t].*texturePool\.get/.test(line)) {
+          eagerTexturePool.push(`${rel}:${idx + 1}`)
+        }
+        if (/castShadow/.test(line)) {
+          castShadowCount += 1
+        }
+      })
+    }
+
+    assert.deepEqual(
+      heavySmoothness,
+      [],
+      `Found high RoundedBox smoothness (>2) in: ${heavySmoothness.join(', ')}`
+    )
+    assert.deepEqual(
+      eagerTexturePool,
+      [],
+      `Found top-level module TexturePool call in: ${eagerTexturePool.join(', ')}`
+    )
+    assert.ok(
+      castShadowCount <= 130,
+      `Expected Room castShadow count <= 130 to limit shadow map passes, got ${castShadowCount}`
+    )
+  })
 })

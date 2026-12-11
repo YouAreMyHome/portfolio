@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
 /**
  * GeometryPool - Flyweight Pattern for Three.js Geometries
@@ -13,6 +14,7 @@ class GeometryPool {
     this.spherePool = new Map()
     this.planePool = new Map()
     this.circlePool = new Map()
+    this.roundedBoxPool = new Map()
   }
 
   getBox(w, h, d) {
@@ -55,17 +57,27 @@ class GeometryPool {
     return this.circlePool.get(key)
   }
 
+  getRoundedBox(w, h, d, segments = 2, radius = 0.02) {
+    const key = `${w}_${h}_${d}_${segments}_${radius}`
+    if (!this.roundedBoxPool.has(key)) {
+      this.roundedBoxPool.set(key, new RoundedBoxGeometry(w, h, d, segments, radius))
+    }
+    return this.roundedBoxPool.get(key)
+  }
+
   clear() {
     this.boxPool.forEach((geo) => geo.dispose())
     this.cylinderPool.forEach((geo) => geo.dispose())
     this.spherePool.forEach((geo) => geo.dispose())
     this.planePool.forEach((geo) => geo.dispose())
     this.circlePool.forEach((geo) => geo.dispose())
+    this.roundedBoxPool.forEach((geo) => geo.dispose())
     this.boxPool.clear()
     this.cylinderPool.clear()
     this.spherePool.clear()
     this.planePool.clear()
     this.circlePool.clear()
+    this.roundedBoxPool.clear()
   }
 }
 
